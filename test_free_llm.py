@@ -284,7 +284,8 @@ def main():
     print("=" * 80)
 
     # Lưu kết quả JSON
-    output_json = WORKSPACE_DIR / "llm_test_results.json"
+    output_json = WORKSPACE_DIR / "Document" / "evidence" / "model-smoke-tests" / "llm_test_results.json"
+    output_json.parent.mkdir(parents=True, exist_ok=True)
     with open(output_json, "w", encoding="utf-8") as f:
         json.dump(
             {

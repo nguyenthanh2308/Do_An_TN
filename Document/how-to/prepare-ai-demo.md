@@ -53,4 +53,4 @@ Quota Gemini áp dụng theo project, không theo từng key. RPD reset lúc 0 g
 
 Xem `checkpoint_json.provider_events` và `question_provenance` trong dữ liệu QA/vận hành được cấp quyền. Không in `.env`, Authorization header hoặc toàn bộ provider payload. Khi `provider_model=mixed`, dùng provenance từng slot để biết model thực tế.
 
-Xem [báo cáo fallback](../GROQ_FALLBACK_REPORT_20261023.md) để biết thời gian đã đo và chất lượng còn mở. Xem [cấu hình](../reference/configuration.md) để phân biệt ngân sách ứng dụng với quota nhà cung cấp.
+Xem [báo cáo fallback](../reports/GROQ_FALLBACK_REPORT_20261023.md) để biết thời gian đã đo và chất lượng còn mở. Xem [cấu hình](../reference/configuration.md) để phân biệt ngân sách ứng dụng với quota nhà cung cấp.

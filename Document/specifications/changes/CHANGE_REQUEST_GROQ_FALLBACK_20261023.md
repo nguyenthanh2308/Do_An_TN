@@ -36,6 +36,6 @@ Có một provider request tại một thời điểm trong một tiến trình.
 
 ## Liên quan
 
-- [Cấu hình](reference/configuration.md).
-- [Chuẩn bị demo](how-to/prepare-ai-demo.md).
-- [Kết quả kiểm thử và đánh giá](GROQ_FALLBACK_REPORT_20261023.md).
+- [Cấu hình](../../reference/configuration.md).
+- [Chuẩn bị demo](../../how-to/prepare-ai-demo.md).
+- [Kết quả kiểm thử và đánh giá](../../reports/GROQ_FALLBACK_REPORT_20261023.md).

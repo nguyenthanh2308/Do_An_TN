@@ -1,6 +1,6 @@
 # Tra cứu nhanh hợp đồng API dự kiến
 
-Đối tượng: người triển khai frontend, backend và kiểm thử. Các endpoint dưới đây lấy từ [kiến trúc v1.3 mục 6](../SYSTEM_ARCHITECTURE.md) và [SRS v1.4 mục 6](../SRS.md). Đây chưa phải OpenAPI đã triển khai.
+Đối tượng: người triển khai frontend, backend và kiểm thử. Các endpoint dưới đây lấy từ [kiến trúc v1.3 mục 6](../specifications/SYSTEM_ARCHITECTURE.md) và [SRS v1.4 mục 6](../specifications/SRS.md). Trang này tóm tắt hợp đồng thiết kế, không thay cho OpenAPI của bản đang chạy. Tra schema thực tế tại `http://localhost:8000/openapi.json` hoặc Swagger `/docs`; ghi nhận chênh lệch thay vì coi tài liệu này là bằng chứng kiểm thử API.
 
 ## Quy ước
 

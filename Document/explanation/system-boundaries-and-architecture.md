@@ -1,6 +1,6 @@
 # Vì sao hệ thống dùng hai kho dữ liệu và tác vụ nền một tiến trình
 
-Trang này dành cho người cần hiểu phương án kiến trúc để phục vụ triển khai. Phương án kiến trúc đã được giảng viên hướng dẫn chốt; [SRS v1.4](../SRS.md) và [kiến trúc v1.3](../SYSTEM_ARCHITECTURE.md) giữ các ràng buộc chi tiết.
+Trang này dành cho người cần hiểu phương án kiến trúc để phục vụ triển khai. Phương án kiến trúc đã được giảng viên hướng dẫn chốt; [SRS v1.4](../specifications/SRS.md) và [kiến trúc v1.3](../specifications/SYSTEM_ARCHITECTURE.md) giữ các ràng buộc chi tiết.
 
 ## Bài toán nằm trong phạm vi nào?
 

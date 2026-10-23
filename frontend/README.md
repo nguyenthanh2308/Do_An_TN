@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend — Exam Studio
 
-## Getting Started
+Giao diện Next.js, TypeScript và Tailwind CSS kết nối backend FastAPI.
+Đọc [README gốc](../README.md) để cài cấu hình, chạy BE/FE và cấp tài khoản.
 
-First, run the development server:
+## Chạy frontend đã cài dependencies
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Mở PowerShell khi backend đã chạy ở cổng 8000:
+
+```powershell
+Set-Location C:\Users\MSI\Do_An_TN\frontend
+$env:NEXT_PUBLIC_API_URL = "http://localhost:8000/api/v1"
+npm.cmd run dev -- --hostname localhost --port 3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở `http://localhost:3000`. Giữ cổng 3000 để khớp cấu hình CORS hiện tại.
+Không đưa khóa AI hoặc JWT secret vào frontend.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Kiểm thử và tài liệu
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- [Checklist test tay](../Document/how-to/manual-test.md).
+- [Chuẩn bị demo và quota](../Document/how-to/prepare-ai-demo.md).
+- [Tham chiếu API](../Document/reference/api-contract.md).
+- [Chạy bản build](../README.md#5-chạy-frontend-bằng-bản-build).
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Các script hiện có: `dev`, `build`, `start`, `lint`.
+Khi đổi `NEXT_PUBLIC_API_URL`, khởi động lại dev server hoặc build lại trước khi start.

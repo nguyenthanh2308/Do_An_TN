@@ -1,6 +1,6 @@
 # Tra cứu cấu hình và giới hạn
 
-Generation có thêm [Groq dự phòng](../CHANGE_REQUEST_GROQ_FALLBACK_20261023.md) theo yêu cầu mới ngày 23/10. Gemini vẫn primary, embedding giữ nguyên. Xem [hướng dẫn demo](../how-to/prepare-ai-demo.md) trước khi lập ngân sách theo quota.
+Generation có thêm [Groq dự phòng](../specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md) theo yêu cầu mới ngày 23/10. Gemini vẫn primary, embedding giữ nguyên. Xem [hướng dẫn demo](../how-to/prepare-ai-demo.md) trước khi lập ngân sách theo quota.
 
 ## Generation fallback và pacing
 
@@ -20,9 +20,9 @@ Groq dùng `tiktoken==0.14.0`, encoding `o200k_harmony` cho model GPT-OSS; cộn
 
 `provider_model` sau checkpoint là model thực tế hoặc `mixed`; `checkpoint_json.question_provenance` ghi từng slot. API/exam schema không đổi. Cooldown quota ngày bảo thủ 24 h và lỗi tạm sau retry 60 s nằm trong RAM, mất khi restart; không đại diện thời điểm reset provider.
 
-Ảnh ngày 23/10 xác nhận Gemini generation 15 RPM/250K input TPM/500 RPD, embedding 100 RPM/30K TPM/1K RPD; Groq 30 RPM/8K TPM/1K RPD/200K TPD. Không dùng ảnh ngày trước hoặc biến cấu hình app như cam kết quota tương lai. [Bằng chứng và giới hạn](../GROQ_FALLBACK_REPORT_20261023.md).
+Ảnh ngày 23/10 xác nhận Gemini generation 15 RPM/250K input TPM/500 RPD, embedding 100 RPM/30K TPM/1K RPD; Groq 30 RPM/8K TPM/1K RPD/200K TPD. Không dùng ảnh ngày trước hoặc biến cấu hình app như cam kết quota tương lai. [Bằng chứng và giới hạn](../reports/GROQ_FALLBACK_REPORT_20261023.md).
 
-Đối tượng: người chuẩn bị môi trường demo và báo cáo thử nghiệm. Ràng buộc thiết kế lấy từ [SRS v1.4](../SRS.md) và [kiến trúc v1.3](../SYSTEM_ARCHITECTURE.md). Các model và quota bên dưới là quan sát trên project Free Tier ngày 22/10/2026, không phải hạn mức chung hoặc cam kết lâu dài.
+Đối tượng: người chuẩn bị môi trường demo và báo cáo thử nghiệm. Ràng buộc thiết kế lấy từ [SRS v1.4](../specifications/SRS.md) và [kiến trúc v1.3](../specifications/SYSTEM_ARCHITECTURE.md). Các model và quota bên dưới là quan sát trên project Free Tier ngày 22/10/2026, không phải hạn mức chung hoặc cam kết lâu dài.
 
 ## Biến cấu hình đã thống nhất trong hai tài liệu chuẩn
 
@@ -34,7 +34,7 @@ Groq dùng `tiktoken==0.14.0`, encoding `o200k_harmony` cho model GPT-OSS; cộn
 | `EMBEDDING_DIMENSION` | Số chiều vector | `768`; đổi model không âm thầm đổi chiều |
 | `RETRIEVAL_CANDIDATE_K` | Ứng viên tối đa cho mỗi query chủ đề | `20` là mặc định thử nghiệm; không vượt số chunks hiện có |
 
-Tên biến khác như đường dẫn dữ liệu, database URL, JWT secret và quota điều phối phải được thống nhất khi viết cấu hình triển khai. Không sao chép `.env` hoặc model ID từ bộ tài liệu cũ như hợp đồng hiện hành.
+Backend hiện yêu cầu `DATABASE_URL`, `TEST_DATABASE_URL` và `JWT_SECRET` trong cấu hình môi trường. `JWT_SECRET` tối thiểu 32 ký tự; database test phải tách khỏi database ứng dụng. Không sao chép giá trị secret hoặc model ID từ tài liệu cũ. Xem [README chạy BE/FE](../../README.md) để tạo cấu hình từ `.env.example`.
 
 ## Điều phối embedding đã code, cập nhật sau thử OS.pdf
 
@@ -72,4 +72,4 @@ Tên biến khác như đường dẫn dữ liệu, database URL, JWT secret và
 | Retrieval một đề | p95 < 2 giây; báo riêng thời gian embedding query |
 | CRUD không gọi LLM/index/export | p95 < 500 ms |
 
-Backend hiện cấu hình `gemini-3.5-flash-lite` cho generation và `gemini-embedding-001` cho embedding 768 chiều; REST adapter dùng `httpx` 0.28.1. Bài [OS.pdf 185 trang](../OS_PDF_TEST_REPORT_20261023.md) đã READY sau 442,51 s và có ba job 20/20 SUCCEEDED, nhưng còn lỗi ngữ nghĩa/Bloom; p95 quan sát 42,82 s vượt 30 s. Không coi trạng thái job là nghiệm thu chất lượng. Xem [benchmark](../BENCHMARK_REPORT.md) và [hướng dẫn quota](../how-to/run-generation-job.md).
+Backend hiện cấu hình `gemini-3.5-flash-lite` cho generation và `gemini-embedding-001` cho embedding 768 chiều; REST adapter dùng `httpx` 0.28.1. Bài [OS.pdf 185 trang](../reports/OS_PDF_TEST_REPORT_20261023.md) đã READY sau 442,51 s và có ba job 20/20 SUCCEEDED, nhưng còn lỗi ngữ nghĩa/Bloom; p95 quan sát 42,82 s vượt 30 s. Không coi trạng thái job là nghiệm thu chất lượng. Xem [benchmark](../reports/BENCHMARK_REPORT.md) và [hướng dẫn quota](../how-to/run-generation-job.md).

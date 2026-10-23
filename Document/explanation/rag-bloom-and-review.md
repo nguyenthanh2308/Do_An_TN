@@ -1,6 +1,6 @@
 # Vì sao truy xuất rộng từ đầu nhưng vẫn chọn context theo token
 
-Trang này giải thích quan hệ giữa chunking, truy xuất, Bloom và kiểm tra của giảng viên theo phương án đã được chốt triển khai; quy tắc cụ thể nằm ở [kiến trúc mục 4](../SYSTEM_ARCHITECTURE.md) và [SRS mục 9](../SRS.md).
+Trang này giải thích quan hệ giữa chunking, truy xuất, Bloom và kiểm tra của giảng viên theo phương án đã được chốt triển khai; quy tắc cụ thể nằm ở [kiến trúc mục 4](../specifications/SYSTEM_ARCHITECTURE.md) và [SRS mục 9](../specifications/SRS.md).
 
 ## Truy xuất rộng giải quyết vấn đề gì?
 

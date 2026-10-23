@@ -29,7 +29,7 @@ Encoding được đối chiếu với [tokenizer GPT-OSS chính thức](https:/
 
 ## Regression
 
-Backend bản cuối đạt **77/77** trong 35,38 s theo thứ tự mặc định, không lỗi/skip. Có 14 ca mới cho fallback, budget, retry, bảo toàn kết quả và provenance; 63 ca cũ tiếp tục đạt. JUnit: [mặc định](evidence/groq-fallback-20261023/pytest-77.xml), [đảo module](evidence/groq-fallback-20261023/pytest-77-reverse.xml). Hai thứ tự module không chứng minh mọi hoán vị/nhánh đã phủ. Không sửa frontend; các phép thử API không được gọi là đã lặp toàn bộ E2E bằng UI.
+Backend bản cuối đạt **77/77** trong 35,38 s theo thứ tự mặc định, không lỗi/skip. Có 14 ca mới cho fallback, budget, retry, bảo toàn kết quả và provenance; 63 ca cũ tiếp tục đạt. JUnit: [mặc định](../evidence/groq-fallback-20261023/pytest-77.xml), [đảo module](../evidence/groq-fallback-20261023/pytest-77-reverse.xml). Hai thứ tự module không chứng minh mọi hoán vị/nhánh đã phủ. Không sửa frontend; các phép thử API không được gọi là đã lặp toàn bộ E2E bằng UI.
 
 ## Tất cả các lượt thử
 
@@ -74,7 +74,7 @@ Agent đã đọc cả 20 stem, đáp án và 26 nguồn của đề `8b9fc987-e
 | 10/15/18/19 | Hỏi nhớ lại nhưng gán Analyze/Apply/Evaluate/Create | Enum hợp lệ nhưng sai thao tác tư duy |
 | 16/17 | Stem chứa mã evidence nội bộ | Không nên duyệt/xuất nguyên trạng; cần sửa hoặc sinh lại |
 
-[Quan sát chi tiết](evidence/groq-fallback-20261023/manual-observations.json). Đề Groq thử nghiệm vẫn để DRAFT; không thực hiện REVIEWED/xuất bản chỉ để tuyên bố thành công. Fallback đủ số câu không có nghĩa câu đúng nguồn/Bloom. Context gọn giúp quota nhưng có thể mất ngữ cảnh bao quanh; cần bổ sung chủ đề/chương và kiểm chứng ngữ nghĩa trước nghiệm thu.
+[Quan sát chi tiết](../evidence/groq-fallback-20261023/manual-observations.json). Đề Groq thử nghiệm vẫn để DRAFT; không thực hiện REVIEWED/xuất bản chỉ để tuyên bố thành công. Fallback đủ số câu không có nghĩa câu đúng nguồn/Bloom. Context gọn giúp quota nhưng có thể mất ngữ cảnh bao quanh; cần bổ sung chủ đề/chương và kiểm chứng ngữ nghĩa trước nghiệm thu.
 
 ## Quota Gemini/Groq cho kế hoạch demo
 
@@ -91,7 +91,7 @@ Gemini trong ảnh: 6/15 RPM, 201,26K/250K TPM, 52/500 RPD. Tại mốc ảnh, 2
 - Với bản thử này, Gemini primary dùng bốn HTTP generation nhưng khoảng 139.557 total usage token/đề; token/phút mới là giới hạn cần lưu ý khi bấm sinh liên tiếp. TPM của Gemini là input, không lấy toàn bộ total usage làm phép đo input chính xác.
 - Groq không cứu được quota embedding đã hết. Dù tài liệu READY, query mới và kiểm trùng stem mới vẫn có thể cần Gemini embedding.
 
-Xem [hướng dẫn demo](how-to/prepare-ai-demo.md): index trước, một job mỗi lần, ngừng benchmark/client khác, kiểm tra Limits trước buổi demo và chừa thời gian chờ. Hạn mức là giới hạn chứ không phải SLA; không bảo đảm nhà cung cấp không lỗi.
+Xem [hướng dẫn demo](../how-to/prepare-ai-demo.md): index trước, một job mỗi lần, ngừng benchmark/client khác, kiểm tra Limits trước buổi demo và chừa thời gian chờ. Hạn mức là giới hạn chứ không phải SLA; không bảo đảm nhà cung cấp không lỗi.
 
 ## Truy vết yêu cầu và kiểm thử
 
@@ -107,6 +107,6 @@ Xem [hướng dẫn demo](how-to/prepare-ai-demo.md): index trước, một job 
 
 ## Tài liệu và bằng chứng
 
-[Addendum thay đổi](CHANGE_REQUEST_GROQ_FALLBACK_20261023.md) nêu ngoại lệ Groq Free Plan cho quy tắc Gemini-only. Đây là yêu cầu mới của người dùng, không đánh dấu GVHD đã duyệt lại. Bản Word baseline đọc kèm addendum, chưa gộp thay đổi.
+[Addendum thay đổi](../specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md) nêu ngoại lệ Groq Free Plan cho quy tắc Gemini-only. Đây là yêu cầu mới của người dùng, không đánh dấu GVHD đã duyệt lại. Bản Word baseline đọc kèm addendum, chưa gộp thay đổi.
 
-[Evidence](evidence/groq-fallback-20261023/) lưu ảnh quota, smoke, kết quả thô, checkpoint/provenance, quan sát nội dung, preflight và JUnit. Không chép `.env`, khóa, browser profile hoặc nguyên văn toàn bộ giáo trình vào evidence. Không dùng Git, không xóa dữ liệu/tài liệu cũ.
+[Evidence](../evidence/groq-fallback-20261023/) lưu ảnh quota, smoke, kết quả thô, checkpoint/provenance, quan sát nội dung, preflight và JUnit. Không chép `.env`, khóa, browser profile hoặc nguyên văn toàn bộ giáo trình vào evidence. Không dùng Git, không xóa dữ liệu/tài liệu cũ.

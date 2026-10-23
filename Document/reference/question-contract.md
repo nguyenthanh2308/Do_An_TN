@@ -1,6 +1,6 @@
 # Tra cứu hợp đồng câu hỏi do LLM sinh
 
-Đối tượng: người viết prompt, validator và test. JSON Schema đầy đủ của một batch nằm tại [kiến trúc v1.3 mục 6.3](../SYSTEM_ARCHITECTURE.md). Trang này nêu các trường và kiểm tra nghiệp vụ đi kèm; schema ở tài liệu kiến trúc là nguồn chuẩn để triển khai Pydantic.
+Đối tượng: người viết prompt, validator và test. JSON Schema đầy đủ của một batch nằm tại [kiến trúc v1.3 mục 6.3](../specifications/SYSTEM_ARCHITECTURE.md). Trang này nêu các trường và kiểm tra nghiệp vụ đi kèm; schema ở tài liệu kiến trúc là nguồn chuẩn để triển khai Pydantic.
 
 ## Cấu trúc batch sau chuẩn hóa
 
@@ -26,7 +26,7 @@ Backend lập danh mục các câu/đoạn trích nguyên văn trong những chu
 
 Backend xác minh từng câu, giữ phần đã đạt và chỉ gửi lại slot chưa đạt trong tối đa một lượt repair mỗi batch. `slot_index`, loại câu, năng lực và Bloom phải khớp kế hoạch. Sau lượt đầu của job, chỉ có tối đa một lượt sinh bổ sung cho slot còn thiếu. Bộ đếm terminal phản ánh các slot đã được chấp nhận, không cộng lặp các lần thử.
 
-Danh mục mã chứng cứ bảo đảm đoạn cắt nguyên văn tồn tại. Nó không bảo đảm model chọn đúng đoạn hỗ trợ đáp án hoặc gán đúng mức tư duy. [Báo cáo kiểm thử 23/10](../GENERATION_RELIABILITY_REPORT_20261023.md) có ví dụ nguồn/Bloom chưa đạt khi soát xét.
+Danh mục mã chứng cứ bảo đảm đoạn cắt nguyên văn tồn tại. Nó không bảo đảm model chọn đúng đoạn hỗ trợ đáp án hoặc gán đúng mức tư duy. [Báo cáo kiểm thử 23/10](../reports/GENERATION_RELIABILITY_REPORT_20261023.md) có ví dụ nguồn/Bloom chưa đạt khi soát xét.
 
 ## Quy tắc từng loại câu
 

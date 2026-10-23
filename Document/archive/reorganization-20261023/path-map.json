@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-23",
+  "root": "C:/Users/MSI/Do_An_TN",
+  "purpose": "Reorganize documents without changing specification, benchmark numbers or historical snapshots.",
+  "moves": [
+    {"from": "Document/SRS.md", "to": "Document/specifications/SRS.md"},
+    {"from": "Document/SYSTEM_ARCHITECTURE.md", "to": "Document/specifications/SYSTEM_ARCHITECTURE.md"},
+    {"from": "Document/TRACEABILITY.md", "to": "Document/specifications/TRACEABILITY.md"},
+    {"from": "Document/SRS_v1.4_Dong_Bo.docx", "to": "Document/specifications/SRS_v1.4_Dong_Bo.docx"},
+    {"from": "Document/SYSTEM_ARCHITECTURE_v1.3_Dong_Bo.docx", "to": "Document/specifications/SYSTEM_ARCHITECTURE_v1.3_Dong_Bo.docx"},
+    {"from": "Document/De_Cuong", "to": "Document/specifications/De_Cuong"},
+    {"from": "Document/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md", "to": "Document/specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md"},
+    {"from": "Document/IMPLEMENTATION_PLAN.md", "to": "Document/planning/IMPLEMENTATION_PLAN.md"},
+    {"from": "Document/BENCHMARK_REPORT.md", "to": "Document/reports/BENCHMARK_REPORT.md"},
+    {"from": "Document/REPORT_DONG_BO.md", "to": "Document/reports/REPORT_DONG_BO.md"},
+    {"from": "Document/OS_PDF_TEST_REPORT_20261023.md", "to": "Document/reports/OS_PDF_TEST_REPORT_20261023.md"},
+    {"from": "Document/GENERATION_RELIABILITY_REPORT_20261023.md", "to": "Document/reports/GENERATION_RELIABILITY_REPORT_20261023.md"},
+    {"from": "Document/GROQ_FALLBACK_REPORT_20261023.md", "to": "Document/reports/GROQ_FALLBACK_REPORT_20261023.md"},
+    {"from": "Document_backup_20261017", "to": "Document/archive/Document_backup_20261017"},
+    {"from": "Document_pre_diataxis_20261017", "to": "Document/archive/Document_pre_diataxis_20261017"},
+    {"from": "llm_test_results.json", "to": "Document/evidence/model-smoke-tests/llm_test_results.json"}
+  ],
+  "preservation": "Old documentation sets and existing evidence are retained byte-for-byte. Only current Markdown links/path references are rebased. The model-test script writes future output to the new evidence location."
+}

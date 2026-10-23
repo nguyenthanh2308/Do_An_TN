@@ -1,6 +1,6 @@
 # Tra cứu nhanh mô hình dữ liệu
 
-Đối tượng: người thiết kế migration, repository và kiểm thử dữ liệu. Đây là mô hình logic dự kiến trong [kiến trúc v1.3 mục 3](../SYSTEM_ARCHITECTURE.md), chưa phải DDL hoàn chỉnh để chạy trực tiếp. PostgreSQL là nguồn dữ liệu nghiệp vụ; ChromaDB là chỉ mục vector có thể dựng lại.
+Đối tượng: người thiết kế migration, repository và kiểm thử dữ liệu. Đây là mô hình logic dự kiến trong [kiến trúc v1.3 mục 3](../specifications/SYSTEM_ARCHITECTURE.md), chưa phải DDL hoàn chỉnh để chạy trực tiếp. PostgreSQL là nguồn dữ liệu nghiệp vụ; ChromaDB là chỉ mục vector có thể dựng lại.
 
 ## Tám bảng PostgreSQL
 

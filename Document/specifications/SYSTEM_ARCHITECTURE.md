@@ -4,7 +4,7 @@
 # PHƯƠNG ÁN KIẾN TRÚC VÀ THIẾT KẾ HỆ THỐNG v1.3
 ## HỆ THỐNG SINH ĐỀ THI TỰ ĐỘNG VÀ CÂU TRẢ LỜI SỬ DỤNG RAG VÀ LLMS
 
-> Bổ sung triển khai 23/10/2026: [addendum Groq Free Plan](CHANGE_REQUEST_GROQ_FALLBACK_20261023.md) mô tả Gemini-primary → Groq-generation-fallback, pacing và provenance từng slot. Đây là yêu cầu mới của chủ dự án, chưa phải GVHD phê duyệt lại baseline v1.3. Embedding vẫn Gemini 768 chiều; không thay mục tiêu NFR. Bản Word baseline đọc kèm addendum, chưa gộp thay đổi.
+> Bổ sung triển khai 23/10/2026: [addendum Groq Free Plan](changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md) mô tả Gemini-primary → Groq-generation-fallback, pacing và provenance từng slot. Đây là yêu cầu mới của chủ dự án, chưa phải GVHD phê duyệt lại baseline v1.3. Embedding vẫn Gemini 768 chiều; không thay mục tiêu NFR. Bản Word baseline đọc kèm addendum, chưa gộp thay đổi.
 
 | Thông tin | Chi tiết |
 | --- | --- |

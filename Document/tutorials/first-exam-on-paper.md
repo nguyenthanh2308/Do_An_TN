@@ -4,7 +4,7 @@ Bài học này dành cho người mới đọc đồ án. Bạn sẽ đi qua m�
 
 ## Chuẩn bị
 
-Đọc [SRS mục F1–F5](../SRS.md) và mở [kiến trúc mục 4](../SYSTEM_ARCHITECTURE.md). Giả sử giảng viên sở hữu một tài liệu văn bản về môn học. Tài liệu có thể ngắn đến mức chỉ tạo một chunk; điều này không tự làm yêu cầu sinh đề thất bại.
+Đọc [SRS mục F1–F5](../specifications/SRS.md) và mở [kiến trúc mục 4](../specifications/SYSTEM_ARCHITECTURE.md). Giả sử giảng viên sở hữu một tài liệu văn bản về môn học. Tài liệu có thể ngắn đến mức chỉ tạo một chunk; điều này không tự làm yêu cầu sinh đề thất bại.
 
 Trên giấy, ghi ba dòng sau làm học liệu giả định:
 
@@ -22,7 +22,7 @@ Các câu này chỉ minh họa quy trình. Chúng không phải dữ liệu ki�
 
 ## Bước 2: Lập một yêu cầu sinh câu hỏi
 
-Chọn tài liệu `READY`, yêu cầu 7 câu, loại `MCQ`, ngôn ngữ `vi` và tỷ lệ `trung_binh=40`, `kha=40`, `gioi=20`. Dùng quy tắc phần dư lớn nhất trong [kiến trúc mục 4.2](../SYSTEM_ARCHITECTURE.md): kế hoạch là 3/3/1 câu. Ghi một `Idempotency-Key` riêng cho lần gửi này.
+Chọn tài liệu `READY`, yêu cầu 7 câu, loại `MCQ`, ngôn ngữ `vi` và tỷ lệ `trung_binh=40`, `kha=40`, `gioi=20`. Dùng quy tắc phần dư lớn nhất trong [kiến trúc mục 4.2](../specifications/SYSTEM_ARCHITECTURE.md): kế hoạch là 3/3/1 câu. Ghi một `Idempotency-Key` riêng cho lần gửi này.
 
 Điểm kiểm tra: API dự kiến trả `202` và `job_id` sau khi đã lưu job `QUEUED`. Việc có `job_id` chưa có nghĩa AI đã tạo xong câu hỏi.
 

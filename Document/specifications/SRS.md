@@ -4,7 +4,7 @@
 # ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - v1.4)
 ## HỆ THỐNG SINH ĐỀ THI TỰ ĐỘNG VÀ CÂU TRẢ LỜI SỬ DỤNG RAG VÀ LARGE LANGUAGE MODELS
 
-> Bổ sung triển khai 23/10/2026 theo yêu cầu mới của chủ dự án: đọc cùng [addendum generation dự phòng Groq Free Plan](CHANGE_REQUEST_GROQ_FALLBACK_20261023.md). Addendum mở rộng quy tắc Gemini-only cho generation; không cho phép API trả phí, đổi embedding hoặc thay mục tiêu NFR. Nội dung baseline v1.4 bên dưới và bản Word chưa gộp thay đổi; không coi đây là GVHD đã phê duyệt lại.
+> Bổ sung triển khai 23/10/2026 theo yêu cầu mới của chủ dự án: đọc cùng [addendum generation dự phòng Groq Free Plan](changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md). Addendum mở rộng quy tắc Gemini-only cho generation; không cho phép API trả phí, đổi embedding hoặc thay mục tiêu NFR. Nội dung baseline v1.4 bên dưới và bản Word chưa gộp thay đổi; không coi đây là GVHD đã phê duyệt lại.
 
 | Thông tin | Chi tiết |
 | --- | --- |

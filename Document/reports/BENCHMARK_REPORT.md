@@ -2,7 +2,7 @@
 
 ## Bổ sung Groq fallback và kiểm tra demo — 23/10
 
-[Báo cáo đầy đủ](GROQ_FALLBACK_REPORT_20261023.md), [kết quả thô/checkpoint](evidence/groq-fallback-20261023/trials.json), [ảnh quota mới](evidence/groq-fallback-20261023/gemini-quota-20261023.png).
+[Báo cáo đầy đủ](GROQ_FALLBACK_REPORT_20261023.md), [kết quả thô/checkpoint](../evidence/groq-fallback-20261023/trials.json), [ảnh quota mới](../evidence/groq-fallback-20261023/gemini-quota-20261023.png).
 
 | Cấu hình/lượt | n và kết quả | Thời gian HTTP | Lỗi/giới hạn |
 | --- | --- | ---: | --- |
@@ -13,13 +13,13 @@
 
 Mỗi cấu hình chỉ n=1; không trình p50/p90/p95 như nghiệm thu. Thời gian gồm retrieval, pacing/retry và polling 3 s. Trạng thái lỗi Gemini trong lượt Groq được chèn trong QA, không phải cố dùng hết quota ngày; API Groq và embedding là thật/cache. Bộ test bổ sung fallback không gọi provider thật.
 
-Groq đủ số lượng, nguồn đúng chuỗi/vùng, nhưng soát xét 20 câu phát hiện lệch ngữ cảnh môn học, suy diễn đáp án, Bloom sai và mã evidence lọt vào stem. Không công bố Groq tốt hơn Gemini hoặc đủ chất lượng dùng ngay. Chi tiết [quan sát thủ công](evidence/groq-fallback-20261023/manual-observations.json). Các bài thử trước bên dưới được giữ nguyên theo phiên bản.
+Groq đủ số lượng, nguồn đúng chuỗi/vùng, nhưng soát xét 20 câu phát hiện lệch ngữ cảnh môn học, suy diễn đáp án, Bloom sai và mã evidence lọt vào stem. Không công bố Groq tốt hơn Gemini hoặc đủ chất lượng dùng ngay. Chi tiết [quan sát thủ công](../evidence/groq-fallback-20261023/manual-observations.json). Các bài thử trước bên dưới được giữ nguyên theo phiên bản.
 
 Chưa đạt nghiệm thu benchmark toàn hệ thống. Bài thử mới nhất trên OS.pdf 185 trang đã index thành công và sinh đủ 20 câu trong cả ba job, nhưng p95 quan sát 42,82 giây vượt mục tiêu 30 giây. Soát xét mẫu còn phát hiện nguồn không hỗ trợ nội dung và nhãn Bloom chưa phù hợp. Dữ liệu bài thử cũ được giữ riêng ở các mục dưới; không gộp hai cấu hình.
 
 ## Bài thử bổ sung OS.pdf 185 trang — 23/10
 
-[Báo cáo đầy đủ](OS_PDF_TEST_REPORT_20261023.md), [kết quả thô](evidence/os-pdf-20261023/generation-results.json), [telemetry generation](evidence/os-pdf-20261023/generation-provider.jsonl).
+[Báo cáo đầy đủ](OS_PDF_TEST_REPORT_20261023.md), [kết quả thô](../evidence/os-pdf-20261023/generation-results.json), [telemetry generation](../evidence/os-pdf-20261023/generation-provider.jsonl).
 
 | Phép đo | Cỡ mẫu/kết quả | p50 | p90 | p95 | Lỗi và kết luận |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -29,7 +29,7 @@ Chưa đạt nghiệm thu benchmark toàn hệ thống. Bài thử mới nhất 
 
 Phân vị nội suy tuyến tính, n=3 chưa đủ 30 job theo SRS. Generation gồm retrieval, thời gian chờ/retry và polling. 429 thật là quota input token theo phút, có `RetryInfo` 15 s; không phải bằng chứng hết quota ngày. Giai đoạn generation còn có 20 HTTP batch embedding đều thành công: tổng 33 HTTP provider/1 lỗi (3,03%), khác tỷ lệ HTTP generation 1/13 (7,69%) và tỷ lệ lỗi job 0/3. Cache được giữ giữa các job, không gọi đây là ba phép đo cold-start.
 
-Máy, model/adapter như bảng môi trường dưới. QA dùng backend 8001, frontend 3000, DB QA riêng; không thay `.env` production. Tất cả 105 nguồn khớp chuỗi và mask loại mục lục/câu hỏi ôn tập; mỗi đề có nguồn cả 7 chương, nhưng vẫn có lỗi ngữ nghĩa/Bloom theo [quan sát thủ công](evidence/os-pdf-20261023/manual-observations.json). PDF lỗi font đã được sửa và kiểm tra lại; 63/63 test, build frontend thành công. Không coi HTTP 200 hoặc REVIEWED trong bài QA là nghiệm thu nội dung.
+Máy, model/adapter như bảng môi trường dưới. QA dùng backend 8001, frontend 3000, DB QA riêng; không thay `.env` production. Tất cả 105 nguồn khớp chuỗi và mask loại mục lục/câu hỏi ôn tập; mỗi đề có nguồn cả 7 chương, nhưng vẫn có lỗi ngữ nghĩa/Bloom theo [quan sát thủ công](../evidence/os-pdf-20261023/manual-observations.json). PDF lỗi font đã được sửa và kiểm tra lại; 63/63 test, build frontend thành công. Không coi HTTP 200 hoặc REVIEWED trong bài QA là nghiệm thu nội dung.
 
 ## Môi trường và cách đo
 
@@ -46,7 +46,7 @@ Máy, model/adapter như bảng môi trường dưới. QA dùng backend 8001, f
 | Thời gian generation | Từ trước POST tới polling thấy terminal, gồm chờ/retry; polling 3 s; giữ cả mẫu lỗi |
 | Phân vị | Nội suy tuyến tính trên toàn bộ mẫu của từng cấu hình; n=3 chưa đủ kết luận theo SRS §9.7 |
 
-[Ảnh quota ngày 22/10](evidence/gemini-free-tier-quota-2026-10-22.png): generation 15 RPM/250K TPM/500 RPD; Gemini Embedding 1 100 RPM/30K TPM/1K RPD. Đây là cấu hình project tại thời điểm chụp. Bài OS.pdf đã quan sát 429 thật ở embedding và generation theo phút nhưng chưa xác định chính xác mọi ngưỡng hoặc thử cạn quota ngày. Không áp quota của Gemini 3.8 Flash cho model đang dùng.
+[Ảnh quota ngày 22/10](../evidence/gemini-free-tier-quota-2026-10-22.png): generation 15 RPM/250K TPM/500 RPD; Gemini Embedding 1 100 RPM/30K TPM/1K RPD. Đây là cấu hình project tại thời điểm chụp. Bài OS.pdf đã quan sát 429 thật ở embedding và generation theo phút nhưng chưa xác định chính xác mọi ngưỡng hoặc thử cạn quota ngày. Không áp quota của Gemini 3.8 Flash cho model đang dùng.
 
 ## Số liệu hiệu năng đã đo
 
@@ -68,14 +68,14 @@ Hai lượt diagnostic gọi trực tiếp pipeline ngày 23/10 cũng được g
 
 Ba job đều có 20 câu, 5 câu mỗi loại và phân bố năng lực 8/8/4. Tổng 73 nguồn trích dẫn của 60 câu khớp nguyên văn với các chunk tương ứng. Các giá trị này xác minh cấu trúc, số lượng và vị trí nguồn, chưa xác minh nguồn hỗ trợ đáp án.
 
-Kiểm tra thủ công bởi agent trên đề QA cuối phát hiện câu 16/20 chọn nguồn không hỗ trợ nội dung, câu 10/19 có nhãn Bloom đáng nghi. [Bằng chứng quan sát](evidence/generation-reliability-20261023/manual-observations.json). Chưa có rubric giảng viên hoặc gold labels; NFR2.1–NFR2.6 chưa được nghiệm thu. Không chuyển tỷ lệ khớp chuỗi thành tỷ lệ đáp án đúng hoặc Bloom đúng.
+Kiểm tra thủ công bởi agent trên đề QA cuối phát hiện câu 16/20 chọn nguồn không hỗ trợ nội dung, câu 10/19 có nhãn Bloom đáng nghi. [Bằng chứng quan sát](../evidence/generation-reliability-20261023/manual-observations.json). Chưa có rubric giảng viên hoặc gold labels; NFR2.1–NFR2.6 chưa được nghiệm thu. Không chuyển tỷ lệ khớp chuỗi thành tỷ lệ đáp án đúng hoặc Bloom đúng.
 
 ## Bằng chứng và khả năng tái chạy
 
-- [Kết quả v1](evidence/generation-reliability-20261023/rich-v1-3.json), [v2](evidence/generation-reliability-20261023/rich-v2-3.json), [v3](evidence/generation-reliability-20261023/rich-v3-3.json).
-- [JUnit 51 test](evidence/generation-reliability-20261023/pytest-51.xml), [UI Edge](evidence/generation-reliability-20261023/browser-v3.json).
-- [Số đo CRUD 22/10](evidence/phase7-crud-30.json), [retrieval 22/10](evidence/phase7-retrieval-30.json), [job 20 câu 22/10](evidence/phase7-generation-20q-1.json).
-- [Báo cáo trước cập nhật](evidence/generation-reliability-20261023/benchmark-before-20261023.md) được giữ nguyên.
-- [`scripts/benchmark_nfr.py`](../scripts/benchmark_nfr.py) đo index/generation/retrieval/CRUD và không ghi đè file kết quả đã tồn tại. Dùng học liệu READY mới, một key khác cho mỗi job; giữ mẫu lỗi và partial. Cần ít nhất 30 job đa dạng để đánh giá SRS §9.7.
+- [Kết quả v1](../evidence/generation-reliability-20261023/rich-v1-3.json), [v2](../evidence/generation-reliability-20261023/rich-v2-3.json), [v3](../evidence/generation-reliability-20261023/rich-v3-3.json).
+- [JUnit 51 test](../evidence/generation-reliability-20261023/pytest-51.xml), [UI Edge](../evidence/generation-reliability-20261023/browser-v3.json).
+- [Số đo CRUD 22/10](../evidence/phase7-crud-30.json), [retrieval 22/10](../evidence/phase7-retrieval-30.json), [job 20 câu 22/10](../evidence/phase7-generation-20q-1.json).
+- [Báo cáo trước cập nhật](../evidence/generation-reliability-20261023/benchmark-before-20261023.md) được giữ nguyên.
+- [`scripts/benchmark_nfr.py`](../../scripts/benchmark_nfr.py) đo index/generation/retrieval/CRUD và không ghi đè file kết quả đã tồn tại. Dùng học liệu READY mới, một key khác cho mỗi job; giữ mẫu lỗi và partial. Cần ít nhất 30 job đa dạng để đánh giá SRS §9.7.
 
 Chưa kết luận toàn PHASE 7 đạt. Các mốc còn mở: PDF 50 trang, ít nhất 30 job đa dạng, nội dung và Bloom được giảng viên chấm, context precision/recall có nhãn chuẩn.

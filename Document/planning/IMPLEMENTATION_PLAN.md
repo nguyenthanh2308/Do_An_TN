@@ -2,10 +2,10 @@
 ## Lộ trình Lát cắt Dọc (Tracer-Bullet Slices) & Tuân thủ Nguyên tắc Lập trình Cốt lõi
 
 - **Dự án:** Hệ thống hỗ trợ sinh đề thi tự động từ học liệu theo chuẩn thang đo Bloom
-- **Căn cứ kỹ thuật:** [SRS v1.4](SRS.md) & [SYSTEM_ARCHITECTURE v1.3](SYSTEM_ARCHITECTURE.md)
+- **Căn cứ kỹ thuật:** [SRS v1.4](../specifications/SRS.md) & [SYSTEM_ARCHITECTURE v1.3](../specifications/SYSTEM_ARCHITECTURE.md)
 - **Quy chuẩn lập trình tham khảo:** `C:\Rules\AI_UNIVERSAL_CODING_RULES.md` (YAGNI, bảo vệ dữ liệu, Single Source of Truth, kiểm thử theo lát cắt); khi có xung đột, SRS và kiến trúc trong thư mục này là hợp đồng sản phẩm.
 - **Kết quả thử kết nối ngày 21/10/2026:** `gemini-3.5-flash-lite` trả lời một prompt đơn giản; `gemini-embedding-001` trả vector 768 chiều trên mẫu thử. Đây chưa phải kiểm chứng quota Free Tier, structured output, chất lượng RAG hay benchmark. Model triển khai lấy từ `GEMINI_GENERATION_MODEL` và `GEMINI_EMBEDDING_MODEL`, cần kiểm chứng lại với project thực tế trước khi chốt.
-- **File tài liệu đích:** `C:\Users\MSI\Do_An_TN\Document\IMPLEMENTATION_PLAN.md`
+- **File tài liệu đích:** `C:\Users\MSI\Do_An_TN\Document\planning\IMPLEMENTATION_PLAN.md`
 
 ---
 
@@ -106,7 +106,7 @@ flowchart TD
 #### Ticket P1-T2: PostgreSQL 18 Migration - 8 Bảng Chuẩn
 - **Blocked by:** P1-T1.
 - **Deliverables:**
-  - Alembic migration script khởi tạo trọn vẹn 8 bảng theo đặc tả [SYSTEM_ARCHITECTURE v1.3 mục 3.1](SYSTEM_ARCHITECTURE.md):
+  - Alembic migration script khởi tạo trọn vẹn 8 bảng theo đặc tả [SYSTEM_ARCHITECTURE v1.3 mục 3.1](../specifications/SYSTEM_ARCHITECTURE.md):
     1. `users`: `id` UUID PK, `email` UNIQUE, `full_name`, `password_hash`, `role` CHECK in ('teacher', 'admin'), `must_change_password` BOOLEAN, `credential_version` INT >= 1.
     2. `documents`: `id` UUID PK, `owner_id` FK -> users(id), `file_type` CHECK ('pdf','docx','txt'), `file_size_bytes` tối đa 20 MiB, `content_sha256`, `status` CHECK ('PROCESSING','READY','EXTRACTION_FAILED','ERROR'), `extraction_error`, `deleted_at`. Unique index `(owner_id, content_sha256)` khi `deleted_at IS NULL`.
     3. `document_chunks`: `id` UUID PK, `document_id` FK -> documents(id) ON DELETE CASCADE, `chunk_index`, `content`, `token_count`, `token_count_is_estimate`, `page_start/end`, `char_start/end`, `content_sha256`, `vector_id` UNIQUE, `embedding_model`, `embedding_dimension=768`, `indexed_at`; UNIQUE `(document_id,chunk_index)`.
@@ -342,7 +342,7 @@ flowchart TD
      2. **NFR1.2 (Sinh đề):** 20 câu, p95 < 30s từ POST được chấp nhận đến terminal, gồm retry/chờ quota; báo success/partial/failure riêng.
      3. **NFR1.3 (Truy xuất):** p95 < 2s cho toàn bộ retrieval của đề; ghi số query/ứng viên và embedding query riêng.
      4. **NFR1.4 (CRUD):** p95 < 500ms cho API không gọi LLM/indexing/export; ghi cấu hình tải.
-   - Thu thập model ID thực tế từ cấu hình/job/manifest, quota Free Tier đã kiểm tra, phiên bản SDK, ngày đo và máy đo vào `Document/BENCHMARK_REPORT.md`; không dùng kết quả smoke test như benchmark.
+   - Thu thập model ID thực tế từ cấu hình/job/manifest, quota Free Tier đã kiểm tra, phiên bản SDK, ngày đo và máy đo vào `Document/reports/BENCHMARK_REPORT.md`; không dùng kết quả smoke test như benchmark.
 - **Tiêu chí chấp nhận (AC):**
   1. Script ghi nhận đầy đủ p50, p90, p95 và tỷ lệ lỗi nếu gặp quota 429.
    2. Các kết quả được lưu kèm mẫu số và tỷ lệ lỗi. Nếu không đạt mục tiêu SRS, báo không đạt và nguyên nhân; không thay bằng số đo chọn lọc.

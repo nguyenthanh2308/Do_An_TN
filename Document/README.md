@@ -1,28 +1,44 @@
-# Tài liệu đồ án tốt nghiệp
+# Mục lục tài liệu đồ án
 
-Hệ thống hỗ trợ giảng viên đại học/cao đẳng sinh **câu hỏi mới** từ học liệu đã tải lên; không dùng ngân hàng câu hỏi có sẵn. SRS v1.4 và kiến trúc v1.3 đã được giảng viên hướng dẫn chốt làm căn cứ triển khai. Trạng thái mã nguồn, kiểm thử và benchmark được theo dõi riêng, không suy ra từ trạng thái phê duyệt đặc tả.
+Bắt đầu ở [README chạy backend/frontend](../README.md) nếu cần mở hệ thống để test tay.
+Hệ thống phục vụ giảng viên, sinh câu hỏi mới từ học liệu và không dùng ngân hàng câu hỏi.
 
-## Chọn tài liệu theo việc cần làm
+## Hướng dẫn theo Diataxis
 
-| Nhu cầu | Mục | Bắt đầu từ |
-| --- | --- | --- |
-| Học quy trình qua ví dụ | `tutorials/` | [Mô phỏng một đề thi có nguồn](tutorials/first-exam-on-paper.md) |
-| Thực hiện một việc kỹ thuật | `how-to/` | [Lập chỉ mục](how-to/index-a-document.md), [job và quota](how-to/run-generation-job.md), [kiểm chứng](how-to/validate-generated-questions.md) |
-| Tra hợp đồng và trạng thái | `reference/` | [API](reference/api-contract.md), [dữ liệu](reference/data-model.md), [cấu hình](reference/configuration.md), [đầu ra LLM](reference/question-contract.md) |
-| Hiểu thiết kế và giới hạn | `explanation/` | [Ranh giới hệ thống](explanation/system-boundaries-and-architecture.md), [RAG và Bloom](explanation/rag-bloom-and-review.md) |
+- `tutorials/`: học quy trình qua [một đề thi trên giấy](tutorials/first-exam-on-paper.md).
+- `how-to/`: [test tay](how-to/manual-test.md), [chuẩn bị demo](how-to/prepare-ai-demo.md), [lập chỉ mục](how-to/index-a-document.md), [job và quota](how-to/run-generation-job.md), [kiểm chứng câu hỏi](how-to/validate-generated-questions.md).
+- `reference/`: tra [API](reference/api-contract.md), [dữ liệu](reference/data-model.md), [cấu hình](reference/configuration.md), [hợp đồng câu hỏi](reference/question-contract.md).
+- `explanation/`: hiểu [ranh giới và kiến trúc](explanation/system-boundaries-and-architecture.md), [RAG, Bloom và soát xét](explanation/rag-bloom-and-review.md).
 
-## Nguồn chuẩn và kết quả triển khai
+## Đặc tả và hồ sơ triển khai
 
-- [Generation dự phòng Groq, 23/10](GROQ_FALLBACK_REPORT_20261023.md): fallback thật đạt 20/20 trong 247,91 s, Gemini primary đạt 20/20 trong 27,57 s ở một mẫu; chất lượng nguồn/Bloom Groq còn lỗi. [Chuẩn bị demo và quota](how-to/prepare-ai-demo.md) có ảnh quota project/organization ngày 23/10 và script preflight không in secret.
-- [Addendum Groq Free Plan](CHANGE_REQUEST_GROQ_FALLBACK_20261023.md) là yêu cầu thay đổi mới của chủ dự án cho generation. Không suy ra GVHD đã phê duyệt lại hoặc benchmark đã đạt; Word baseline chưa gộp addendum.
+Các hồ sơ dưới đây được tách khỏi hướng dẫn sử dụng vì có mục đích phê duyệt, truy vết hoặc ghi nhận kết quả.
 
-- [SRS v1.4](SRS.md) là nguồn chuẩn yêu cầu; [bản Word](SRS_v1.4_Dong_Bo.docx).
-- [Kiến trúc v1.3](SYSTEM_ARCHITECTURE.md) là nguồn chuẩn phương án kỹ thuật; [bản Word](SYSTEM_ARCHITECTURE_v1.3_Dong_Bo.docx).
-- [Kế hoạch 7 phase](IMPLEMENTATION_PLAN.md) và [ma trận truy vết](TRACEABILITY.md) nối yêu cầu với công việc.
-- [Báo cáo đối chiếu PHASE 7](REPORT_DONG_BO.md) phân biệt đặc tả, code, test và các AC còn mở.
-- [Thử nghiệm OS.pdf 185 trang](OS_PDF_TEST_REPORT_20261023.md): sau sửa, index 180 chunk mất 7 phút 23 giây; ba job thật đều đủ 20 câu. Đã sửa PDF mất dấu, kiểm tra Edge và build; backend đạt 63/63. Nguồn/Bloom vẫn còn lỗi qua soát xét mẫu.
-- [Báo cáo độ ổn định 23/10](GENERATION_RELIABILITY_REPORT_20261023.md): bản cuối đã sinh đủ 20 câu kỹ thuật trong ba job QA; soát xét mẫu vẫn phát hiện lỗi nguồn/Bloom.
-- [Báo cáo benchmark](BENCHMARK_REPORT.md) ghi số đo thô và điều kiện đo. Với OS.pdf, generation p95 quan sát 42,82 giây trên 3 mẫu vượt mục tiêu 30 giây; chưa đủ điều kiện nghiệm thu NFR/chất lượng. Số đo cũ giữ riêng theo cấu hình.
-- [Đề cương gốc](De_Cuong/De_cuong_do_an_v1_Nguyen_Minh_Thanh.docx) xác định phạm vi đề tài.
+- `specifications/`: [SRS v1.4](specifications/SRS.md), [kiến trúc v1.3](specifications/SYSTEM_ARCHITECTURE.md), [ma trận đối chiếu](specifications/TRACEABILITY.md).
+- Bản Word baseline: [SRS](specifications/SRS_v1.4_Dong_Bo.docx), [kiến trúc](specifications/SYSTEM_ARCHITECTURE_v1.3_Dong_Bo.docx).
+- [Đề cương gốc](specifications/De_Cuong/De_cuong_do_an_v1_Nguyen_Minh_Thanh.docx) xác định phạm vi đề tài.
+- `specifications/changes/`: [bổ sung Groq generation dự phòng](specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md).
+- `planning/`: [kế hoạch triển khai 7 phase](planning/IMPLEMENTATION_PLAN.md).
+- `reports/`: [đồng bộ và AC còn mở](reports/REPORT_DONG_BO.md), [benchmark](reports/BENCHMARK_REPORT.md), [độ ổn định generation](reports/GENERATION_RELIABILITY_REPORT_20261023.md), [OS.pdf 185 trang](reports/OS_PDF_TEST_REPORT_20261023.md), [Groq fallback](reports/GROQ_FALLBACK_REPORT_20261023.md).
+- `evidence/`: số liệu thô, JUnit, ảnh quota/UI và file đề QA. Chia theo đợt thử nghiệm; các file đề QA không phải đề đã được giảng viên nghiệm thu.
+- `archive/`: [các bản tài liệu cũ và bản đồ chuyển đường dẫn](archive/README.md).
 
-Khi trang dẫn xuất khác SRS/kiến trúc, dùng hai nguồn chuẩn để sửa trang dẫn xuất; không coi trang dẫn xuất là phê duyệt mới. Bộ tài liệu cũ được giữ tại `../Document_backup_20261017`. Không dùng ngưỡng tối thiểu ba chunks hoặc quota của model khác cho bản hiện hành.
+## Thứ tự sử dụng nguồn
+
+1. Đọc đề cương, SRS và kiến trúc baseline khi xác định phạm vi hoặc yêu cầu.
+2. Đọc kèm change request cho thay đổi mới. Bổ sung Groq chưa được gộp vào hai bản Word baseline.
+3. Dùng kế hoạch để xác định công việc; dùng báo cáo và evidence để xác nhận việc đã làm.
+4. Dùng README/how-to để vận hành. Các trang mô tả phương án thiết kế không thay cho kết quả kiểm thử.
+5. Không dùng archive hoặc snapshot `before-*` làm đặc tả hiện hành.
+
+Đặc tả baseline đã chốt, mã nguồn đã triển khai, kiểm thử đã chạy và benchmark đã đạt là bốn trạng thái riêng.
+Lần regression đã ghi nhận 77/77 backend tests. Chất lượng nguồn/Bloom và benchmark vẫn còn mục chưa đạt.
+Việc sắp xếp thư mục không thay đổi yêu cầu, không phê duyệt lại baseline và không bổ sung kết quả test chức năng.
+
+## Quy tắc cập nhật
+
+- Giữ bốn nhóm Diataxis theo mục đích đọc; không đặt báo cáo test vào tutorial.
+- Đặt báo cáo mới trong `reports/`; đặt bằng chứng kèm theo trong `evidence/<dot-thu>/`.
+- Không sửa số liệu lịch sử để thay bằng lượt thử tốt hơn.
+- Khi đổi vị trí tài liệu, sửa liên kết ở tài liệu hiện hành. Snapshot lịch sử được giữ nguyên.
+- Không đưa `.env`, token, API key, browser profile, database hoặc vector cache vào hồ sơ.
