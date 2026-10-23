@@ -1,0 +1,12 @@
+* text=auto
+
+# Preserve binary documents, evidence and bundled fonts byte-for-byte.
+*.pdf binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.ttf binary
+*.woff binary
+*.woff2 binary

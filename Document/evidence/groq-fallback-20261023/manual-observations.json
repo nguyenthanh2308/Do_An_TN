@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-23",
+  "exam_id": "8b9fc987-e65e-4913-ae59-25697d781c43",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "reviewer": "agent, not faculty",
+  "sample": "Read all 20 stems, correct/reference answers and all 26 source quotes. No faculty rubric or gold labels.",
+  "observations": [
+    {"question": 4, "category": "UNSUPPORTED_DETAIL", "finding": "Reference answer adds dictionary matching and specific autosave triggers not established by its supplied source quotes."},
+    {"question": 12, "category": "SOURCE_CONTEXT_MISMATCH", "finding": "Question interprets a deadlock-recovery termination criterion as a scheduling-priority policy; its quote does not support that policy."},
+    {"question": 16, "category": "OFF_TOPIC_HALLUCINATION", "finding": "Dining-philosophers synchronization metaphor is reinterpreted as academic teamwork and independent philosophical work, outside the operating-systems topic."},
+    {"question": 20, "category": "UNSUPPORTED_CAUSAL_CLAIM", "finding": "Answer asserts latency/security tradeoffs between low/high-level network filesystems not supported by the quoted source."},
+    {"question": 10, "category": "BLOOM", "finding": "TRUE_FALSE repeats a scheduler definition, yet carries Analyze."},
+    {"question": 15, "category": "BLOOM", "finding": "Fill in Controller from an exact fact is recall, not Apply."},
+    {"question": 18, "category": "BLOOM", "finding": "TRUE_FALSE exactly repeats a sentence, not an Evaluate task."},
+    {"question": 19, "category": "BLOOM", "finding": "Fill in device driver is recall, not Create."},
+    {"question": 16, "category": "INTERNAL_MARKER_IN_STEM", "finding": "Stem includes internal evidence ID C25S35; must not be approved/exported unchanged."},
+    {"question": 17, "category": "INTERNAL_MARKER_IN_STEM", "finding": "Stem includes internal evidence IDs; needs teacher correction before review/export."}
+  ],
+  "conclusion": "Fallback routing, counts and exact citations passed on this sample; semantic quality/Bloom not accepted. No claim of model superiority or production readiness."
+}

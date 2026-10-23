@@ -1,0 +1,879 @@
+{
+  "captured_at": "2026-10-23T07:48:56.591788+00:00",
+  "jobs": [
+    {
+      "job_id": "12d6644f-df26-4e1b-96d5-9ed4fd7c99a4",
+      "status": "CANCELLED",
+      "valid": 10,
+      "failed": 0,
+      "provider_model": "openai/gpt-oss-120b",
+      "provider_events": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            1,
+            2
+          ],
+          "total_tokens": 1365,
+          "prompt_tokens": 874,
+          "completion_tokens": 491,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "10.185s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "1m26.4s",
+            "x-ratelimit-remaining-tokens": "6642",
+            "x-ratelimit-remaining-requests": "999"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            3,
+            4
+          ],
+          "total_tokens": 1828,
+          "prompt_tokens": 1023,
+          "completion_tokens": 805,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "10.665s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "2m52.8s",
+            "x-ratelimit-remaining-tokens": "6578",
+            "x-ratelimit-remaining-requests": "998"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            3
+          ],
+          "total_tokens": 1137,
+          "prompt_tokens": 796,
+          "completion_tokens": 341,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "9.157s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "4m19.2s",
+            "x-ratelimit-remaining-tokens": "6779",
+            "x-ratelimit-remaining-requests": "997"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            5
+          ],
+          "total_tokens": 1218,
+          "prompt_tokens": 851,
+          "completion_tokens": 367,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "19.5s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "5m45.6s",
+            "x-ratelimit-remaining-tokens": "5400",
+            "x-ratelimit-remaining-requests": "996"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            6,
+            7
+          ],
+          "total_tokens": 1570,
+          "prompt_tokens": 1046,
+          "completion_tokens": 524,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "10.402s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "7m12s",
+            "x-ratelimit-remaining-tokens": "6613",
+            "x-ratelimit-remaining-requests": "995"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            6
+          ],
+          "total_tokens": 1143,
+          "prompt_tokens": 831,
+          "completion_tokens": 312,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "12.27s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "8m38.4s",
+            "x-ratelimit-remaining-tokens": "6364",
+            "x-ratelimit-remaining-requests": "994"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            8,
+            9
+          ],
+          "total_tokens": 2141,
+          "prompt_tokens": 1109,
+          "completion_tokens": 1032,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "14.354s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "10m4.8s",
+            "x-ratelimit-remaining-tokens": "6086",
+            "x-ratelimit-remaining-requests": "993"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            10
+          ],
+          "total_tokens": 1168,
+          "prompt_tokens": 854,
+          "completion_tokens": 314,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "10.335s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "11m31.2s",
+            "x-ratelimit-remaining-tokens": "6622",
+            "x-ratelimit-remaining-requests": "992"
+          }
+        }
+      ],
+      "question_provenance": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 1
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 2
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 3
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 4
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 5
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 6
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 7
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 8
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 9
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 10
+        }
+      ],
+      "attempt_count": 8,
+      "repair_count": 2,
+      "rejection_counts": {
+        "INVALID_QUESTION_SCHEMA": 2
+      },
+      "http_status_counts": {
+        "200": 8
+      },
+      "measured_total_tokens": 11570,
+      "error_code": null,
+      "server_duration_ms": 525587.55
+    },
+    {
+      "job_id": "02d86c26-3777-4a90-a4d3-d122fe0b7388",
+      "status": "SUCCEEDED",
+      "valid": 20,
+      "failed": 0,
+      "provider_model": "openai/gpt-oss-120b",
+      "provider_events": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            1,
+            2
+          ],
+          "total_tokens": 1370,
+          "prompt_tokens": 874,
+          "completion_tokens": 496,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "11.25s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "15m50.4s",
+            "x-ratelimit-remaining-tokens": "6500",
+            "x-ratelimit-remaining-requests": "989"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            3,
+            4
+          ],
+          "total_tokens": 1875,
+          "prompt_tokens": 1023,
+          "completion_tokens": 852,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "20.295s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "17m16.8s",
+            "x-ratelimit-remaining-tokens": "5294",
+            "x-ratelimit-remaining-requests": "988"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            3
+          ],
+          "total_tokens": 1134,
+          "prompt_tokens": 801,
+          "completion_tokens": 333,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "29.317s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "18m43.2s",
+            "x-ratelimit-remaining-tokens": "4091",
+            "x-ratelimit-remaining-requests": "987"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            5
+          ],
+          "total_tokens": 1340,
+          "prompt_tokens": 874,
+          "completion_tokens": 466,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "14.295s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "21m36s",
+            "x-ratelimit-remaining-tokens": "6094",
+            "x-ratelimit-remaining-requests": "985"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            6,
+            7
+          ],
+          "total_tokens": 1563,
+          "prompt_tokens": 1066,
+          "completion_tokens": 497,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "18.847s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "23m2.4s",
+            "x-ratelimit-remaining-tokens": "5487",
+            "x-ratelimit-remaining-requests": "984"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            8,
+            9
+          ],
+          "total_tokens": 1962,
+          "prompt_tokens": 1132,
+          "completion_tokens": 830,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "29.25s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "24m28.8s",
+            "x-ratelimit-remaining-tokens": "4100",
+            "x-ratelimit-remaining-requests": "983"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            10
+          ],
+          "total_tokens": 1231,
+          "prompt_tokens": 873,
+          "completion_tokens": 358,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "12.937s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "25m55.199s",
+            "x-ratelimit-remaining-tokens": "6275",
+            "x-ratelimit-remaining-requests": "982"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            11,
+            12
+          ],
+          "total_tokens": 1760,
+          "prompt_tokens": 1053,
+          "completion_tokens": 707,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "20.055s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "27m21.6s",
+            "x-ratelimit-remaining-tokens": "5326",
+            "x-ratelimit-remaining-requests": "981"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            13,
+            14
+          ],
+          "total_tokens": 1662,
+          "prompt_tokens": 1073,
+          "completion_tokens": 589,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "31.417s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "28m48s",
+            "x-ratelimit-remaining-tokens": "3811",
+            "x-ratelimit-remaining-requests": "980"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            15
+          ],
+          "total_tokens": 1182,
+          "prompt_tokens": 855,
+          "completion_tokens": 327,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "12.375s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "30m14.4s",
+            "x-ratelimit-remaining-tokens": "6350",
+            "x-ratelimit-remaining-requests": "979"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            15
+          ],
+          "total_tokens": 1164,
+          "prompt_tokens": 855,
+          "completion_tokens": 309,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "18.487s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "31m40.8s",
+            "x-ratelimit-remaining-tokens": "5535",
+            "x-ratelimit-remaining-requests": "978"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            16,
+            17
+          ],
+          "total_tokens": 1985,
+          "prompt_tokens": 1058,
+          "completion_tokens": 927,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "24.869s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "33m7.2s",
+            "x-ratelimit-remaining-tokens": "4684",
+            "x-ratelimit-remaining-requests": "977"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            18,
+            19
+          ],
+          "total_tokens": 1618,
+          "prompt_tokens": 1115,
+          "completion_tokens": 503,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "14.325s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "34m33.6s",
+            "x-ratelimit-remaining-tokens": "6090",
+            "x-ratelimit-remaining-requests": "976"
+          }
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "http_status": 200,
+          "slot_indices": [
+            20
+          ],
+          "total_tokens": 1569,
+          "prompt_tokens": 891,
+          "completion_tokens": 678,
+          "rate_limit_headers": {
+            "x-ratelimit-limit-tokens": "8000",
+            "x-ratelimit-reset-tokens": "19.515s",
+            "x-ratelimit-limit-requests": "1000",
+            "x-ratelimit-reset-requests": "36m0s",
+            "x-ratelimit-remaining-tokens": "5398",
+            "x-ratelimit-remaining-requests": "975"
+          }
+        }
+      ],
+      "question_provenance": [
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 1
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 2
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 3
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 4
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 5
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 6
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 7
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 8
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 9
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 10
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 11
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 12
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 13
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 14
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 15
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 16
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 17
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 18
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 19
+        },
+        {
+          "model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "slot_index": 20
+        }
+      ],
+      "attempt_count": 14,
+      "repair_count": 2,
+      "rejection_counts": {
+        "INVALID_QUESTION_SCHEMA": 2
+      },
+      "http_status_counts": {
+        "200": 14
+      },
+      "measured_total_tokens": 21415,
+      "error_code": null,
+      "server_duration_ms": 247684.44,
+      "http_measurement": {
+        "captured_at": "2026-10-23T07:43:15.228079+00:00",
+        "job_id": "02d86c26-3777-4a90-a4d3-d122fe0b7388",
+        "scenario": "Injected Gemini daily quota, REAL Groq generation + REAL/cache Gemini embedding",
+        "status": "SUCCEEDED",
+        "valid": 20,
+        "failed": 0,
+        "duration_ms": 247914.51,
+        "error_code": null,
+        "exam_id": "8b9fc987-e65e-4913-ae59-25697d781c43",
+        "types": {
+          "MCQ": 5,
+          "TRUE_FALSE": 5,
+          "FILL_BLANK": 5,
+          "ESSAY": 5
+        },
+        "abilities": {
+          "trung_binh": 8,
+          "kha": 8,
+          "gioi": 4
+        },
+        "source_count": 26
+      },
+      "exact_sources": true,
+      "eligible_sources": true,
+      "source_chapters": {
+        "5": 3,
+        "6": 5,
+        "7": 3,
+        "4": 6,
+        "3": 2,
+        "1": 5,
+        "2": 2
+      },
+      "source_count": 26
+    },
+    {
+      "job_id": "23562013-8824-439f-822f-73959789284e",
+      "status": "SUCCEEDED",
+      "valid": 20,
+      "failed": 0,
+      "provider_model": "gemini-3.5-flash-lite",
+      "provider_events": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "http_status": 200,
+          "slot_indices": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "total_tokens": 34269,
+          "prompt_tokens": 33166,
+          "completion_tokens": 1103
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "http_status": 200,
+          "slot_indices": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "total_tokens": 34621,
+          "prompt_tokens": 33321,
+          "completion_tokens": 1300
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "http_status": 200,
+          "slot_indices": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "total_tokens": 35170,
+          "prompt_tokens": 33497,
+          "completion_tokens": 1673
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "http_status": 200,
+          "slot_indices": [
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "total_tokens": 35497,
+          "prompt_tokens": 33762,
+          "completion_tokens": 1735
+        }
+      ],
+      "question_provenance": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 1
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 3
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 4
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 5
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 6
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 7
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 8
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 9
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 10
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 11
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 12
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 13
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 14
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 15
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 16
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 17
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 18
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 19
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "slot_index": 20
+        }
+      ],
+      "attempt_count": 4,
+      "repair_count": 0,
+      "rejection_counts": {},
+      "http_status_counts": {
+        "200": 4
+      },
+      "measured_total_tokens": 139557,
+      "error_code": null,
+      "server_duration_ms": 26620.34,
+      "http_measurement": {
+        "captured_at": "2026-10-23T07:46:02.065598+00:00",
+        "job_id": "23562013-8824-439f-822f-73959789284e",
+        "scenario": "REAL Gemini primary with Groq available, no injected outage",
+        "status": "SUCCEEDED",
+        "valid": 20,
+        "failed": 0,
+        "duration_ms": 27570.86,
+        "error_code": null,
+        "exam_id": "8b8df8bf-61b8-4a27-8a98-288beb6d43e1",
+        "types": {
+          "MCQ": 5,
+          "TRUE_FALSE": 5,
+          "FILL_BLANK": 5,
+          "ESSAY": 5
+        },
+        "abilities": {
+          "trung_binh": 8,
+          "kha": 8,
+          "gioi": 4
+        },
+        "source_count": 38
+      },
+      "exact_sources": true,
+      "eligible_sources": true,
+      "source_chapters": {
+        "5": 3,
+        "6": 8,
+        "7": 14,
+        "4": 4,
+        "3": 3,
+        "2": 3,
+        "1": 3
+      },
+      "source_count": 38
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+# Báo cáo benchmark PHASE 7 — cập nhật 23/10/2026
+
+## Bổ sung Groq fallback và kiểm tra demo — 23/10
+
+[Báo cáo đầy đủ](GROQ_FALLBACK_REPORT_20261023.md), [kết quả thô/checkpoint](evidence/groq-fallback-20261023/trials.json), [ảnh quota mới](evidence/groq-fallback-20261023/gemini-quota-20261023.png).
+
+| Cấu hình/lượt | n và kết quả | Thời gian HTTP | Lỗi/giới hạn |
+| --- | --- | ---: | --- |
+| Groq smoke, primary outage giả lập | 1 lượt, 2/2 câu qua Groq thật | 2,26 s | Không chứng minh thời gian đề 20 câu |
+| Groq byte-budget baseline | 1 job 20 câu bị hủy có chủ đích; giữ 10 câu | Hủy sau 517,70 s; terminal theo DB 525,59 s | Không loại baseline khỏi báo cáo; request đang bay có thể chưa có trong checkpoint |
+| Groq tokenizer tối ưu | 1 job SUCCEEDED 20/20 | 247,91 s | 14 generation HTTP 200, 2 lỗi schema đã sửa, 21.415 total usage token |
+| Gemini primary thật, Groq bật nhưng không cần dùng | 1 job SUCCEEDED 20/20 | 27,57 s | 4 generation HTTP 200, 0 repair, 139.557 total usage token |
+
+Mỗi cấu hình chỉ n=1; không trình p50/p90/p95 như nghiệm thu. Thời gian gồm retrieval, pacing/retry và polling 3 s. Trạng thái lỗi Gemini trong lượt Groq được chèn trong QA, không phải cố dùng hết quota ngày; API Groq và embedding là thật/cache. Bộ test bổ sung fallback không gọi provider thật.
+
+Groq đủ số lượng, nguồn đúng chuỗi/vùng, nhưng soát xét 20 câu phát hiện lệch ngữ cảnh môn học, suy diễn đáp án, Bloom sai và mã evidence lọt vào stem. Không công bố Groq tốt hơn Gemini hoặc đủ chất lượng dùng ngay. Chi tiết [quan sát thủ công](evidence/groq-fallback-20261023/manual-observations.json). Các bài thử trước bên dưới được giữ nguyên theo phiên bản.
+
+Chưa đạt nghiệm thu benchmark toàn hệ thống. Bài thử mới nhất trên OS.pdf 185 trang đã index thành công và sinh đủ 20 câu trong cả ba job, nhưng p95 quan sát 42,82 giây vượt mục tiêu 30 giây. Soát xét mẫu còn phát hiện nguồn không hỗ trợ nội dung và nhãn Bloom chưa phù hợp. Dữ liệu bài thử cũ được giữ riêng ở các mục dưới; không gộp hai cấu hình.
+
+## Bài thử bổ sung OS.pdf 185 trang — 23/10
+
+[Báo cáo đầy đủ](OS_PDF_TEST_REPORT_20261023.md), [kết quả thô](evidence/os-pdf-20261023/generation-results.json), [telemetry generation](evidence/os-pdf-20261023/generation-provider.jsonl).
+
+| Phép đo | Cỡ mẫu/kết quả | p50 | p90 | p95 | Lỗi và kết luận |
+| --- | --- | ---: | ---: | ---: | --- |
+| Index baseline | 1 PDF 185 trang; ERROR sau 45,80 s | — | — | — | 1 HTTP 429/45 embedContent; không hoàn thành |
+| Index sau sửa batching/checkpoint/pacing | 1 PDF, 4.907.306 byte, 180 chunk; READY sau 442,51 s | — | — | — | 0 HTTP lỗi/23 batchEmbedContents; chưa phải bài 50 trang NFR1.1 |
+| Sinh 20 câu từ OS.pdf READY | 3 job SUCCEEDED; 34,14/43,79/27,63 s | 34,14 s | 41,86 s | 42,82 s | 0/3 terminal lỗi; 1/13 generateContent HTTP 429, retry thành công; chưa đạt NFR1.2 |
+
+Phân vị nội suy tuyến tính, n=3 chưa đủ 30 job theo SRS. Generation gồm retrieval, thời gian chờ/retry và polling. 429 thật là quota input token theo phút, có `RetryInfo` 15 s; không phải bằng chứng hết quota ngày. Giai đoạn generation còn có 20 HTTP batch embedding đều thành công: tổng 33 HTTP provider/1 lỗi (3,03%), khác tỷ lệ HTTP generation 1/13 (7,69%) và tỷ lệ lỗi job 0/3. Cache được giữ giữa các job, không gọi đây là ba phép đo cold-start.
+
+Máy, model/adapter như bảng môi trường dưới. QA dùng backend 8001, frontend 3000, DB QA riêng; không thay `.env` production. Tất cả 105 nguồn khớp chuỗi và mask loại mục lục/câu hỏi ôn tập; mỗi đề có nguồn cả 7 chương, nhưng vẫn có lỗi ngữ nghĩa/Bloom theo [quan sát thủ công](evidence/os-pdf-20261023/manual-observations.json). PDF lỗi font đã được sửa và kiểm tra lại; 63/63 test, build frontend thành công. Không coi HTTP 200 hoặc REVIEWED trong bài QA là nghiệm thu nội dung.
+
+## Môi trường và cách đo
+
+| Mục | Giá trị |
+| --- | --- |
+| Ngày | 22–23/10/2026, Asia/Saigon |
+| Máy | Windows 11 Home Single Language; AMD Ryzen 5 5600H; RAM 23,4 GiB; Radeon RX 5500M và AMD Radeon Graphics |
+| Backend/frontend | Python 3.13.15; một FastAPI backend; PostgreSQL 18; ChromaDB 1.5.9; Next.js 16.4.2 |
+| Generation / embedding | `gemini-3.5-flash-lite` / `gemini-embedding-001`, 768 chiều |
+| SDK/adapter | REST qua `httpx` 0.28.1. Có cài `google-genai` 2.32.0, không dùng nó để thực hiện request hiện tại |
+| Free Tier | Chủ dự án xác nhận không bật Billing; không tự chuyển API trả phí |
+| Tải đo | Một client tuần tự, database và tài khoản QA riêng; không thử nhiều người đồng thời |
+| Nguồn mới 23/10 | Học liệu tổng hợp 12.279 byte, 6 chunk, gồm kiến thức về phần mềm; không dùng ngân hàng câu hỏi |
+| Thời gian generation | Từ trước POST tới polling thấy terminal, gồm chờ/retry; polling 3 s; giữ cả mẫu lỗi |
+| Phân vị | Nội suy tuyến tính trên toàn bộ mẫu của từng cấu hình; n=3 chưa đủ kết luận theo SRS §9.7 |
+
+[Ảnh quota ngày 22/10](evidence/gemini-free-tier-quota-2026-10-22.png): generation 15 RPM/250K TPM/500 RPD; Gemini Embedding 1 100 RPM/30K TPM/1K RPD. Đây là cấu hình project tại thời điểm chụp. Bài OS.pdf đã quan sát 429 thật ở embedding và generation theo phút nhưng chưa xác định chính xác mọi ngưỡng hoặc thử cạn quota ngày. Không áp quota của Gemini 3.8 Flash cho model đang dùng.
+
+## Số liệu hiệu năng đã đo
+
+| Yêu cầu | Ngày, cỡ mẫu và dữ liệu | p50 | p90 | p95 | Lỗi | Kết luận |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| NFR1.1 index 50 trang < 60 s | Chưa chạy bài đo 50 trang | — | — | — | — | Chưa kiểm chứng |
+| NFR1.2 20 câu < 30 s, lịch sử | 22/10, n=1, tài liệu một chunk | 15,13 s | 15,13 s | 15,13 s | 1/1 PARTIAL_FAILED, chỉ 1/20 câu | Không đạt đầu ra; n=1 không đủ kết luận p95 |
+| NFR1.2 v1 | 23/10, n=3, học liệu 6 chunk | 40,21 s | 42,38 s | 42,65 s | 3/3 partial; 18/18/19 câu | Không đạt |
+| NFR1.2 v2 | 23/10, n=3, cùng học liệu | 33,68 s | 34,04 s | 34,08 s | 0/3 lỗi job; mỗi job 20 câu | Không đạt ngưỡng thời gian |
+| NFR1.2 v3, bản cuối | 23/10, n=3, cùng học liệu | 33,79 s | 33,83 s | 33,83 s | 0/3 lỗi job; có một lượt repair schema thành công | Không đạt ngưỡng thời gian; chưa đủ 30 job |
+| NFR1.3 retrieval < 2 s | 22/10, n=30, cùng tài liệu một chunk | 1.692,65 ms | 1.786,03 ms | 1.829,73 ms | 0/30 | Đạt trên mẫu hẹp; chưa đo lại đa chương sau sửa |
+| NFR1.4 CRUD < 500 ms | 22/10, n=30, GET documents tuần tự | 50,90 ms | 61,50 ms | 126,09 ms | 0/30 | Đạt cho endpoint/tải đo này |
+
+Retrieval ngày 22/10 có 2 query/lượt, 1 candidate/lượt; p95 embedding query xấp xỉ 1.761,2 ms. Lần upload học liệu QA 6 chunk ngày 23/10 quan sát READY sau khoảng 6,17 s; đây không phải phép đo tài liệu 50 trang.
+
+Hai lượt diagnostic gọi trực tiếp pipeline ngày 23/10 cũng được giữ: baseline 2/20 trong 26,52 s và v1 trên nguồn cũ 15/20 trong 88,22 s. Chúng không được trộn với thời gian HTTP để tính p95.
+
+## Số lượng và chất lượng bản cuối
+
+Ba job đều có 20 câu, 5 câu mỗi loại và phân bố năng lực 8/8/4. Tổng 73 nguồn trích dẫn của 60 câu khớp nguyên văn với các chunk tương ứng. Các giá trị này xác minh cấu trúc, số lượng và vị trí nguồn, chưa xác minh nguồn hỗ trợ đáp án.
+
+Kiểm tra thủ công bởi agent trên đề QA cuối phát hiện câu 16/20 chọn nguồn không hỗ trợ nội dung, câu 10/19 có nhãn Bloom đáng nghi. [Bằng chứng quan sát](evidence/generation-reliability-20261023/manual-observations.json). Chưa có rubric giảng viên hoặc gold labels; NFR2.1–NFR2.6 chưa được nghiệm thu. Không chuyển tỷ lệ khớp chuỗi thành tỷ lệ đáp án đúng hoặc Bloom đúng.
+
+## Bằng chứng và khả năng tái chạy
+
+- [Kết quả v1](evidence/generation-reliability-20261023/rich-v1-3.json), [v2](evidence/generation-reliability-20261023/rich-v2-3.json), [v3](evidence/generation-reliability-20261023/rich-v3-3.json).
+- [JUnit 51 test](evidence/generation-reliability-20261023/pytest-51.xml), [UI Edge](evidence/generation-reliability-20261023/browser-v3.json).
+- [Số đo CRUD 22/10](evidence/phase7-crud-30.json), [retrieval 22/10](evidence/phase7-retrieval-30.json), [job 20 câu 22/10](evidence/phase7-generation-20q-1.json).
+- [Báo cáo trước cập nhật](evidence/generation-reliability-20261023/benchmark-before-20261023.md) được giữ nguyên.
+- [`scripts/benchmark_nfr.py`](../scripts/benchmark_nfr.py) đo index/generation/retrieval/CRUD và không ghi đè file kết quả đã tồn tại. Dùng học liệu READY mới, một key khác cho mỗi job; giữ mẫu lỗi và partial. Cần ít nhất 30 job đa dạng để đánh giá SRS §9.7.
+
+Chưa kết luận toàn PHASE 7 đạt. Các mốc còn mở: PDF 50 trang, ít nhất 30 job đa dạng, nội dung và Bloom được giảng viên chấm, context precision/recall có nhãn chuẩn.

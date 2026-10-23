@@ -1,0 +1,127 @@
+{
+  "captured_at": "2026-10-23T05:35:02.038519+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "job_id": "93088ffb-dbdb-4376-ba32-f768bfe1c725",
+  "status": "PARTIAL_FAILED",
+  "valid_count": 2,
+  "failed_count": 18,
+  "duration_ms": 26515.07,
+  "chunk_count": 1,
+  "source_characters": 1005,
+  "events": [
+    {
+      "event": "provider_response",
+      "http_status": 200,
+      "returned_count": 5,
+      "schema_errors": [
+        {
+          "question": 2,
+          "loc": [],
+          "type": "value_error",
+          "message": "Value error, Phần dẫn câu điền khuyết phải chứa đúng một ký hiệu chỗ trống '___'."
+        }
+      ]
+    },
+    {
+      "event": "provider_response",
+      "http_status": 200,
+      "returned_count": 5,
+      "schema_errors": [
+        {
+          "question": 2,
+          "loc": [],
+          "type": "value_error",
+          "message": "Value error, Phần dẫn câu điền khuyết chỉ được chứa duy nhất 1 chỗ trống '___'."
+        }
+      ]
+    },
+    {
+      "event": "batch",
+      "requested": 5,
+      "error_code": "INVALID_GENERATION_JSON"
+    },
+    {
+      "event": "provider_response",
+      "http_status": 200,
+      "returned_count": 1,
+      "schema_errors": []
+    },
+    {
+      "event": "batch",
+      "requested": 5,
+      "returned": 1,
+      "duration_ms": 1654.52
+    },
+    {
+      "event": "evidence",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "event": "dedup",
+      "input_count": 1,
+      "existing_count": 0,
+      "rejected_count": 0
+    },
+    {
+      "event": "provider_response",
+      "http_status": 200,
+      "returned_count": 4,
+      "schema_errors": [
+        {
+          "question": 0,
+          "loc": [],
+          "type": "value_error",
+          "message": "Value error, Phần dẫn câu điền khuyết chỉ được chứa duy nhất 1 chỗ trống '___'."
+        }
+      ]
+    },
+    {
+      "event": "provider_response",
+      "http_status": 200,
+      "returned_count": 5,
+      "schema_errors": [
+        {
+          "question": 0,
+          "loc": [],
+          "type": "value_error",
+          "message": "Value error, Phần dẫn câu điền khuyết phải chứa đúng một ký hiệu chỗ trống '___'."
+        },
+        {
+          "question": 4,
+          "loc": [],
+          "type": "value_error",
+          "message": "Value error, Phần dẫn câu điền khuyết phải chứa đúng một ký hiệu chỗ trống '___'."
+        }
+      ]
+    },
+    {
+      "event": "batch",
+      "requested": 5,
+      "error_code": "INVALID_GENERATION_JSON"
+    },
+    {
+      "event": "provider_response",
+      "http_status": 200,
+      "returned_count": 1,
+      "schema_errors": []
+    },
+    {
+      "event": "batch",
+      "requested": 5,
+      "returned": 1,
+      "duration_ms": 2091.7
+    },
+    {
+      "event": "evidence",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "event": "dedup",
+      "input_count": 1,
+      "existing_count": 1,
+      "rejected_count": 0
+    }
+  ]
+}

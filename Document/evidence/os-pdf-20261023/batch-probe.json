@@ -1,0 +1,10 @@
+{
+  "http_status": 200,
+  "endpoint": "batchEmbedContents (synchronous)",
+  "dimensions": [
+    768,
+    768
+  ],
+  "usage": null,
+  "request_chars": 5457
+}

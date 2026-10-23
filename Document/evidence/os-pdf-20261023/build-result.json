@@ -1,0 +1,12 @@
+{
+  "date": "2026-10-23",
+  "command": "npm run build",
+  "directory": "frontend",
+  "exit_code": 0,
+  "next_version": "16.4.2",
+  "compiled_successfully": true,
+  "typescript_completed": true,
+  "static_pages_generated": "4/4",
+  "standalone_lint_run": false,
+  "note": "Observed command output, not a latency benchmark. QA UI then used next dev with a process-only API URL on port 8001."
+}

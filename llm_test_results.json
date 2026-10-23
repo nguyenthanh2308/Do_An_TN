@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-10-21 15:43:41",
+  "provider": "Google AI Studio Direct REST API",
+  "generation_results": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "type": "generation",
+      "status_code": 200,
+      "latency_sec": 0.863,
+      "prompt_tokens": 21,
+      "candidates_tokens": 10,
+      "total_tokens": 31,
+      "answer": "Thủ đô của Việt Nam là Hà Nội.",
+      "success": true,
+      "error": null
+    },
+    {
+      "model": "gemini-3.1-flash-lite",
+      "type": "generation",
+      "status_code": 503,
+      "latency_sec": 12.621,
+      "prompt_tokens": 0,
+      "candidates_tokens": 0,
+      "total_tokens": 0,
+      "answer": "",
+      "success": false,
+      "error": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "model": "gemma-4-26b-a4b-it",
+      "type": "generation",
+      "status_code": 200,
+      "latency_sec": 4.075,
+      "prompt_tokens": 21,
+      "candidates_tokens": 0,
+      "total_tokens": 168,
+      "answer": "*   Language: Vietnamese (\"Chào bạn! Hãy trả lời ngắn gọn trong 1 câu: Thủ đô của Việt Nam là gì?\").\n    *   Constraint: Answer briefly in exactly 1 sentence (\"trả lời ngắn gọn trong 1 câu\").\n    *   Question: What is the capital of Vietnam? (\"Thủ đô của Việt Nam là gì?\")\n\n    *   The capital of Vietnam is Hanoi.\n\n    *   Option 1: Thủ đô của Việt Nam là Hà Nội. (Simple, direct)\n    *   Option 2: Hà Nội là thủ đô của Việt Nam. (Also simple, direct)\n\n    *   \"Thủ đô của Việt Nam là Hà Nội.\" is",
+      "success": true,
+      "error": null
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "type": "generation",
+      "status_code": null,
+      "latency_sec": 15.173,
+      "prompt_tokens": 0,
+      "candidates_tokens": 0,
+      "total_tokens": 0,
+      "answer": "",
+      "success": false,
+      "error": "The read operation timed out"
+    }
+  ],
+  "embedding_result": {
+    "model": "gemini-embedding-001",
+    "type": "embedding",
+    "status_code": 200,
+    "latency_sec": 0.615,
+    "dimension": 768,
+    "is_768_dim": true,
+    "success": true,
+    "error": null
+  }
+}

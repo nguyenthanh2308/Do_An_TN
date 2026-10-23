@@ -1,0 +1,224 @@
+{
+  "captured_at": "2026-10-23T06:04:19.178563+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "embedding_model": "gemini-embedding-001",
+  "provider": "confirmed Free Tier; no Billing",
+  "generation_contract": "v3: slot correlation, independent validation, evidence IDs, source focus, Bloom scenario guidance, one supplemental pass",
+  "source": "synthetic software engineering lesson, not a question bank",
+  "jobs": [
+    {
+      "sample": 1,
+      "job_id": "baf79ae5-0c94-4afe-8ca3-c45015785661",
+      "status": "SUCCEEDED",
+      "valid_count": 20,
+      "failed_count": 0,
+      "duration_ms": 33748.95,
+      "error_code": null,
+      "exam_id": "ab4f08cf-8f98-438e-9874-e1fa0b04741c",
+      "persisted_questions": 20,
+      "types": {
+        "MCQ": 5,
+        "TRUE_FALSE": 5,
+        "FILL_BLANK": 5,
+        "ESSAY": 5
+      },
+      "ability": {
+        "trung_binh": 8,
+        "kha": 8,
+        "gioi": 4
+      },
+      "bloom_mapping_valid": true,
+      "source_count": 26,
+      "exact_sources": true,
+      "count_consistent": true,
+      "draft_export_status": 409,
+      "review_http_status": 200,
+      "pdf": {
+        "http_status": 200,
+        "bytes": 7348,
+        "file_signature_valid": true
+      },
+      "docx": {
+        "http_status": 200,
+        "bytes": 39176,
+        "file_signature_valid": true
+      },
+      "checkpoint": {
+        "exam_id": "ab4f08cf-8f98-438e-9874-e1fa0b04741c",
+        "valid_questions": 20,
+        "rejection_counts": {},
+        "completed_batches": 4,
+        "accepted_slot_indices": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      "provider_call_count": 4,
+      "repair_count": 0
+    },
+    {
+      "sample": 2,
+      "job_id": "bf258626-2cc0-4a5c-90c6-f0be4707be1b",
+      "status": "SUCCEEDED",
+      "valid_count": 20,
+      "failed_count": 0,
+      "duration_ms": 33788.41,
+      "error_code": null,
+      "exam_id": "039768a6-c39a-4433-a797-f65f26a826d4",
+      "persisted_questions": 20,
+      "types": {
+        "MCQ": 5,
+        "TRUE_FALSE": 5,
+        "FILL_BLANK": 5,
+        "ESSAY": 5
+      },
+      "ability": {
+        "trung_binh": 8,
+        "kha": 8,
+        "gioi": 4
+      },
+      "bloom_mapping_valid": true,
+      "source_count": 27,
+      "exact_sources": true,
+      "count_consistent": true,
+      "draft_export_status": 409,
+      "review_http_status": 200,
+      "pdf": {
+        "http_status": 200,
+        "bytes": 7022,
+        "file_signature_valid": true
+      },
+      "docx": {
+        "http_status": 200,
+        "bytes": 38969,
+        "file_signature_valid": true
+      },
+      "checkpoint": {
+        "exam_id": "039768a6-c39a-4433-a797-f65f26a826d4",
+        "valid_questions": 20,
+        "rejection_counts": {
+          "INVALID_QUESTION_SCHEMA": 1
+        },
+        "completed_batches": 4,
+        "accepted_slot_indices": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      "provider_call_count": 5,
+      "repair_count": 1
+    },
+    {
+      "sample": 3,
+      "job_id": "c16abc76-3de7-427f-8e7f-42618b65638a",
+      "status": "SUCCEEDED",
+      "valid_count": 20,
+      "failed_count": 0,
+      "duration_ms": 33835.56,
+      "error_code": null,
+      "exam_id": "ffbb29dd-19e5-437a-a999-494818a0b81e",
+      "persisted_questions": 20,
+      "types": {
+        "MCQ": 5,
+        "TRUE_FALSE": 5,
+        "FILL_BLANK": 5,
+        "ESSAY": 5
+      },
+      "ability": {
+        "trung_binh": 8,
+        "kha": 8,
+        "gioi": 4
+      },
+      "bloom_mapping_valid": true,
+      "source_count": 20,
+      "exact_sources": true,
+      "count_consistent": true,
+      "draft_export_status": 409,
+      "review_http_status": 200,
+      "pdf": {
+        "http_status": 200,
+        "bytes": 7378,
+        "file_signature_valid": true
+      },
+      "docx": {
+        "http_status": 200,
+        "bytes": 39136,
+        "file_signature_valid": true
+      },
+      "checkpoint": {
+        "exam_id": "ffbb29dd-19e5-437a-a999-494818a0b81e",
+        "valid_questions": 20,
+        "rejection_counts": {},
+        "completed_batches": 4,
+        "accepted_slot_indices": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      "provider_call_count": 4,
+      "repair_count": 0
+    }
+  ],
+  "document": {
+    "document_id": "f245bf90-e2c8-498e-b733-2ca47599b18f",
+    "status": "READY",
+    "source_bytes": 12279,
+    "reused_ready_document": true,
+    "index_observed_ms": null,
+    "chunk_count": 6
+  }
+}

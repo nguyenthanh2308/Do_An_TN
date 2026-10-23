@@ -1,0 +1,79 @@
+{
+  "file": "C:\\Users\\MSI\\Documents\\HDH\\OS.pdf",
+  "file_size_bytes": 4907306,
+  "sha256": "53f094c99293745131ec94d76da3a59c418a18ce9abd5f18a3c156a4ac321231",
+  "page_count": 185,
+  "text_characters": 386629,
+  "non_whitespace_characters": 305832,
+  "pages_without_extracted_text": [
+    8,
+    58,
+    162
+  ],
+  "chunk_count": 180,
+  "estimated_chunk_tokens_sum": 140669,
+  "extraction_ms": 14647.39,
+  "chunking_ms": 18.45,
+  "sample_chunk_pages": [
+    {
+      "index": 0,
+      "page_start": 1,
+      "page_end": 1,
+      "tokens_estimate": 798
+    },
+    {
+      "index": 18,
+      "page_start": 11,
+      "page_end": 12,
+      "tokens_estimate": 780
+    },
+    {
+      "index": 36,
+      "page_start": 30,
+      "page_end": 31,
+      "tokens_estimate": 791
+    },
+    {
+      "index": 54,
+      "page_start": 47,
+      "page_end": 48,
+      "tokens_estimate": 786
+    },
+    {
+      "index": 72,
+      "page_start": 69,
+      "page_end": 70,
+      "tokens_estimate": 767
+    },
+    {
+      "index": 90,
+      "page_start": 86,
+      "page_end": 88,
+      "tokens_estimate": 777
+    },
+    {
+      "index": 108,
+      "page_start": 104,
+      "page_end": 106,
+      "tokens_estimate": 782
+    },
+    {
+      "index": 126,
+      "page_start": 124,
+      "page_end": 125,
+      "tokens_estimate": 767
+    },
+    {
+      "index": 144,
+      "page_start": 144,
+      "page_end": 146,
+      "tokens_estimate": 792
+    },
+    {
+      "index": 162,
+      "page_start": 166,
+      "page_end": 168,
+      "tokens_estimate": 771
+    }
+  ]
+}

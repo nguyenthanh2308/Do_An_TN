@@ -1,0 +1,26 @@
+{
+  "chunk_count": 180,
+  "eligible_chunks": 154,
+  "chapters": [
+    "CHƯƠNG 1. GIỚI THIỆU",
+    "CHƯƠNG 2. KHÁI NIỆM PHẦN CỨNG VÀ PHẦN MỀM",
+    "CHƯƠNG 3. TIẾN TRÌNH",
+    "CHƯƠNG 4. LUỒNG",
+    "CHƯƠNG 5. LẬP LỊCH CPU",
+    "CHƯƠNG 6. ĐỒNG BỘ HÓA TIẾN TRÌNH",
+    "CHƯƠNG 7. TẮT NGHẼN"
+  ],
+  "planned_queries": [
+    "Hệ điều hành",
+    "CHƯƠNG 1. GIỚI THIỆU",
+    "CHƯƠNG 2. KHÁI NIỆM PHẦN CỨNG VÀ PHẦN MỀM",
+    "CHƯƠNG 3. TIẾN TRÌNH",
+    "CHƯƠNG 4. LUỒNG",
+    "CHƯƠNG 5. LẬP LỊCH CPU",
+    "CHƯƠNG 6. ĐỒNG BỘ HÓA TIẾN TRÌNH",
+    "CHƯƠNG 7. TẮT NGHẼN"
+  ],
+  "catalog_quotes": 3492,
+  "exact_offsets": true,
+  "review_headings_in_catalog": 0
+}

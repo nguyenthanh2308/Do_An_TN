@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-10-23T07:43:15.228079+00:00",
+  "job_id": "02d86c26-3777-4a90-a4d3-d122fe0b7388",
+  "scenario": "Injected Gemini daily quota, REAL Groq generation + REAL/cache Gemini embedding",
+  "status": "SUCCEEDED",
+  "valid": 20,
+  "failed": 0,
+  "duration_ms": 247914.51,
+  "error_code": null,
+  "exam_id": "8b9fc987-e65e-4913-ae59-25697d781c43",
+  "types": {
+    "MCQ": 5,
+    "TRUE_FALSE": 5,
+    "FILL_BLANK": 5,
+    "ESSAY": 5
+  },
+  "abilities": {
+    "trung_binh": 8,
+    "kha": 8,
+    "gioi": 4
+  },
+  "source_count": 26
+}

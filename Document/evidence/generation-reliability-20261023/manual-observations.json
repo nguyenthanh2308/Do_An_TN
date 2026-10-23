@@ -1,0 +1,12 @@
+{
+  "assessment_type": "agent manual inspection of one synthetic QA exam; not a faculty rubric",
+  "exam_id": "ffbb29dd-19e5-437a-a999-494818a0b81e",
+  "source_artifact": "v3 sample 3, 20 questions",
+  "observations": [
+    {"question_order": 10, "finding": "Bloom label Analyze but the stem asks whether RUNNING can become SUCCEEDED; no analysis scenario is provided", "status": "flag_for_faculty_review"},
+    {"question_order": 16, "finding": "The question and answer describe responsibilities of faculty/LLM/backend, but the cited quote concerns schema labels versus a faculty rubric", "status": "cited_quote_does_not_support_answer"},
+    {"question_order": 19, "finding": "A direct fill-in-the-blank definition is labeled Evaluate", "status": "flag_for_faculty_review"},
+    {"question_order": 20, "finding": "The question asks for a latency benchmark test plan, but the cited quote describes responsibilities of faculty/LLM/backend", "status": "cited_quote_does_not_support_answer"}
+  ],
+  "claim": "Exact quote matching and allowed Bloom enums passed. Semantic source support and cognitive level have not passed acceptance. No faculty quality percentage is reported."
+}

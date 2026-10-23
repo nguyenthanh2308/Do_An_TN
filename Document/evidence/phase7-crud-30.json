@@ -1,0 +1,166 @@
+{
+  "mode": "crud",
+  "requested_count": 30,
+  "question_count": null,
+  "metrics": {
+    "n": 30,
+    "terminal_or_http_errors": 0,
+    "http_429": 0,
+    "p50_ms": 50.9,
+    "p90_ms": 61.5,
+    "p95_ms": 126.09,
+    "error_rate": 0.0,
+    "samples": [
+      {
+        "duration_ms": 51.36,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 49.04,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 48.66,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 49.15,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 52.84,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 49.28,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 50.44,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 50.05,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 50.37,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 49.24,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 163.54,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 44.99,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 54.35,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 50.15,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 46.95,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 47.09,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 48.46,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 48.44,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 48.52,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 57.98,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 161.02,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 51.36,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 52.5,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 58.32,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 52.53,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 56.75,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 51.49,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 53.23,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 59.07,
+        "http_status": 200,
+        "ok": true
+      },
+      {
+        "duration_ms": 83.39,
+        "http_status": 200,
+        "ok": true
+      }
+    ]
+  }
+}

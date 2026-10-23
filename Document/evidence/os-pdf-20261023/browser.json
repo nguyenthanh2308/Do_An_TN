@@ -1,0 +1,11 @@
+{
+  "captured_at": "2026-10-23T06:53:53.453Z",
+  "exam_id": "73c936aa-92c9-44cb-9379-0ad325ebec9f",
+  "qa_api_port": 8001,
+  "question_cards": 20,
+  "source_panels": 20,
+  "source_open": true,
+  "docx_button": true,
+  "pdf_button": true,
+  "teacher_has_no_admin_nav": true
+}

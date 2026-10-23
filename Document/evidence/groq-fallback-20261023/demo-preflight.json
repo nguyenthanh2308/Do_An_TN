@@ -1,0 +1,65 @@
+{
+  "captured_at": "2026-10-23T07:39:51.884353+00:00",
+  "configured": {
+    "gemini_key_present": true,
+    "groq_key_present": true,
+    "fallback_enabled": true
+  },
+  "models": {
+    "primary": "gemini-3.5-flash-lite",
+    "fallback": "openai/gpt-oss-120b",
+    "embedding": "gemini-embedding-001"
+  },
+  "adapter": "httpx 0.28.1",
+  "tokenizer": "tiktoken 0.14.0",
+  "quota_source": "User screenshots on 2026-10-23; NOT automatically queried account quota",
+  "quota_snapshot": {
+    "gemini_generation": {
+      "rpm": 15,
+      "input_tpm": 250000,
+      "rpd": 500
+    },
+    "gemini_embedding": {
+      "rpm": 100,
+      "tpm": 30000,
+      "rpd": 1000
+    },
+    "groq_generation": {
+      "rpm": 30,
+      "tpm": 8000,
+      "rpd": 1000,
+      "tpd": 200000
+    }
+  },
+  "probes": [
+    {
+      "provider": "gemini",
+      "http_status": 200,
+      "rate_limit_headers": {},
+      "usage": {
+        "promptTokenCount": 4,
+        "candidatesTokenCount": 1,
+        "totalTokenCount": 5
+      }
+    },
+    {
+      "provider": "groq",
+      "http_status": 200,
+      "rate_limit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "986",
+        "x-ratelimit-remaining-tokens": "7669"
+      },
+      "usage": {
+        "queue_time": 0.221635411,
+        "prompt_tokens": 75,
+        "prompt_time": 0.014486137,
+        "completion_tokens": 22,
+        "completion_time": 0.046095428,
+        "total_tokens": 97,
+        "total_time": 0.060581565
+      }
+    }
+  ]
+}

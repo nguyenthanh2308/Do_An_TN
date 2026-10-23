@@ -1,0 +1,13 @@
+{
+  "captured_at": "2026-10-23T06:25:45.287167+00:00",
+  "label": "baseline",
+  "document_id": "86a54a4b-d3e6-4820-9ec6-939d44c808f0",
+  "source_bytes": 4907306,
+  "source_sha256": "53f094c99293745131ec94d76da3a59c418a18ce9abd5f18a3c156a4ac321231",
+  "status": "ERROR",
+  "page_count": 0,
+  "upload_response_ms": 116.7,
+  "total_observed_ms": 45797.53,
+  "max_poll_response_ms": 11973.18,
+  "error": "Lỗi gọi Gemini Embedding API (HTTP 429)."
+}

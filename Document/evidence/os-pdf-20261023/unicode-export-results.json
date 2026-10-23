@@ -1,0 +1,29 @@
+[
+  {
+    "sample": 1,
+    "http_status": 200,
+    "bytes": 76696,
+    "pages": 3,
+    "title_exact": true,
+    "stems_preserved": 20,
+    "expected_stems": 20
+  },
+  {
+    "sample": 2,
+    "http_status": 200,
+    "bytes": 76437,
+    "pages": 3,
+    "title_exact": true,
+    "stems_preserved": 20,
+    "expected_stems": 20
+  },
+  {
+    "sample": 3,
+    "http_status": 200,
+    "bytes": 76797,
+    "pages": 3,
+    "title_exact": true,
+    "stems_preserved": 20,
+    "expected_stems": 20
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "job_id": "12d6644f-df26-4e1b-96d5-9ed4fd7c99a4",
+  "status": "RUNNING",
+  "requested_count": 20,
+  "valid_count": 10,
+  "failed_count": 0,
+  "progress_percent": 57,
+  "error_code": null,
+  "error_message": null,
+  "exam_id": "169450f3-150e-4c69-a6a6-86d49cdf48e1",
+  "next_retry_at": null,
+  "created_at": "2026-10-23T07:30:10.879674Z",
+  "completed_at": null,
+  "cancellation_requested_at": "2026-10-23T07:38:48.581276+00:00",
+  "cancel_http_status": 202,
+  "scenario": "Slow byte-budget baseline explicitly cancelled to test tokenizer optimization; do not count as a completed 20-question success",
+  "elapsed_as_of_cancel_ms": 517701.62
+}

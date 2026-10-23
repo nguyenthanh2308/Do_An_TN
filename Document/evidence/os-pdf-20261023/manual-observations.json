@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-23",
+  "exam_id": "73c936aa-92c9-44cb-9379-0ad325ebec9f",
+  "reviewer": "agent, not faculty",
+  "sample": "Read stems, answers and all source quotes of the first 20-question exam; no gold labels or faculty rubric",
+  "observations": [
+    {"question": 11, "category": "SOURCE_ENTAILMENT", "finding": "Answer asks choosing=false in Lamport Bakery, but cited quote describes processor memory models; the quote does not substantiate that answer."},
+    {"question": 15, "category": "SOURCE_ENTAILMENT", "finding": "Answer bus for motherboard traces is not substantiated by a quote listing chipset components."},
+    {"question": 17, "category": "SOURCE_ENTAILMENT", "finding": "Answer recommends timed sleep, but cited quote only describes periodically saving a document."},
+    {"question": 10, "category": "BLOOM", "finding": "TRUE_FALSE restates a scheduling definition; Analyze label is not justified by a reasoning task."},
+    {"question": 11, "category": "BLOOM", "finding": "Fill in false in a stated Bakery rule is recall rather than application to a new situation."},
+    {"question": 19, "category": "BLOOM", "finding": "Filling Linux from a quoted fact is recall, not Evaluate, despite the introductory phrase about evaluation."}
+  ],
+  "conclusion": "Technical completeness and exact citations passed; semantic grounding/Bloom quality not accepted. These observations are examples, not an exhaustive error rate."
+}

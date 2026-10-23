@@ -1,0 +1,45 @@
+{
+  "captured_at": "2026-10-23T07:28:31.067833+00:00",
+  "scenario": "injected Gemini daily quota -> REAL Groq",
+  "model": "openai/gpt-oss-120b",
+  "source": "OS.pdf, chapter 3 prose, not review questions",
+  "duration_ms": 2259.64,
+  "error_code": null,
+  "questions": 2,
+  "events": [
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2
+      ],
+      "rate_limit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "999",
+        "x-ratelimit-remaining-tokens": "6719",
+        "x-ratelimit-reset-requests": "1m26.4s",
+        "x-ratelimit-reset-tokens": "9.607s"
+      },
+      "prompt_tokens": 900,
+      "completion_tokens": 484,
+      "total_tokens": 1384
+    }
+  ],
+  "diagnostics": [],
+  "provenance": [
+    {
+      "slot_index": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "slot_index": 2,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b"
+    }
+  ],
+  "exact_sources": true
+}

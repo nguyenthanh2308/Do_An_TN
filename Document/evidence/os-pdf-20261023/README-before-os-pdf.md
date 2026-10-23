@@ -1,0 +1,24 @@
+# Tài liệu đồ án tốt nghiệp
+
+Hệ thống hỗ trợ giảng viên đại học/cao đẳng sinh **câu hỏi mới** từ học liệu đã tải lên; không dùng ngân hàng câu hỏi có sẵn. SRS v1.4 và kiến trúc v1.3 đã được giảng viên hướng dẫn chốt làm căn cứ triển khai. Trạng thái mã nguồn, kiểm thử và benchmark được theo dõi riêng, không suy ra từ trạng thái phê duyệt đặc tả.
+
+## Chọn tài liệu theo việc cần làm
+
+| Nhu cầu | Mục | Bắt đầu từ |
+| --- | --- | --- |
+| Học quy trình qua ví dụ | `tutorials/` | [Mô phỏng một đề thi có nguồn](tutorials/first-exam-on-paper.md) |
+| Thực hiện một việc kỹ thuật | `how-to/` | [Lập chỉ mục](how-to/index-a-document.md), [job và quota](how-to/run-generation-job.md), [kiểm chứng](how-to/validate-generated-questions.md) |
+| Tra hợp đồng và trạng thái | `reference/` | [API](reference/api-contract.md), [dữ liệu](reference/data-model.md), [cấu hình](reference/configuration.md), [đầu ra LLM](reference/question-contract.md) |
+| Hiểu thiết kế và giới hạn | `explanation/` | [Ranh giới hệ thống](explanation/system-boundaries-and-architecture.md), [RAG và Bloom](explanation/rag-bloom-and-review.md) |
+
+## Nguồn chuẩn và kết quả triển khai
+
+- [SRS v1.4](SRS.md) là nguồn chuẩn yêu cầu; [bản Word](SRS_v1.4_Dong_Bo.docx).
+- [Kiến trúc v1.3](SYSTEM_ARCHITECTURE.md) là nguồn chuẩn phương án kỹ thuật; [bản Word](SYSTEM_ARCHITECTURE_v1.3_Dong_Bo.docx).
+- [Kế hoạch 7 phase](IMPLEMENTATION_PLAN.md) và [ma trận truy vết](TRACEABILITY.md) nối yêu cầu với công việc.
+- [Báo cáo đối chiếu PHASE 7](REPORT_DONG_BO.md) phân biệt đặc tả, code, test và các AC còn mở.
+- [Báo cáo độ ổn định 23/10](GENERATION_RELIABILITY_REPORT_20261023.md): bản cuối đã sinh đủ 20 câu kỹ thuật trong ba job QA; soát xét mẫu vẫn phát hiện lỗi nguồn/Bloom.
+- [Báo cáo benchmark](BENCHMARK_REPORT.md) ghi số đo thô và điều kiện đo. Generation p95 quan sát khoảng 33,83 giây vượt mục tiêu 30 giây; chưa đủ điều kiện nghiệm thu NFR/chất lượng.
+- [Đề cương gốc](De_Cuong/De_cuong_do_an_v1_Nguyen_Minh_Thanh.docx) xác định phạm vi đề tài.
+
+Khi trang dẫn xuất khác SRS/kiến trúc, dùng hai nguồn chuẩn để sửa trang dẫn xuất; không coi trang dẫn xuất là phê duyệt mới. Bộ tài liệu cũ được giữ tại `../Document_backup_20261017`. Không dùng ngưỡng tối thiểu ba chunks hoặc quota của model khác cho bản hiện hành.

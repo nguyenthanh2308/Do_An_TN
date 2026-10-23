@@ -1,0 +1,25 @@
+{
+  "mode": "generation",
+  "requested_count": 1,
+  "question_count": 20,
+  "metrics": {
+    "n": 1,
+    "terminal_or_http_errors": 1,
+    "http_429": 0,
+    "p50_ms": 15130.17,
+    "p90_ms": 15130.17,
+    "p95_ms": 15130.17,
+    "error_rate": 1.0,
+    "samples": [
+      {
+        "duration_ms": 15130.17,
+        "http_status": 200,
+        "status": "PARTIAL_FAILED",
+        "valid_count": 1,
+        "failed_count": 15,
+        "error_code": "PARTIAL_RESULTS",
+        "ok": false
+      }
+    ]
+  }
+}
