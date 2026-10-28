@@ -251,7 +251,9 @@ class LLMGenerator:
             return BatchGenerationOutput(questions=[])
 
         # Mock / Offline Mode
-        if self.use_mock or (not self.api_key and not (settings.GENERATION_FALLBACK_ENABLED and settings.GROQ_API_KEY)):
+        if self.use_mock or (not self.api_key and not (settings.GENERATION_FALLBACK_ENABLED and settings.GROQ_API_KEY)
+                             and not ((settings.GENERATION_PRIMARY_PROVIDER == "ninerouter"
+                                       or settings.NINEROUTER_FALLBACK_ENABLED) and settings.NINEROUTER_API_KEY)):
             return self._generate_mock_questions(slots, context_chunks)
 
         # Real Gemini API Generation with Semaphore and Exponential Backoff

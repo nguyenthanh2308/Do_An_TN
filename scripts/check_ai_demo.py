@@ -1,4 +1,4 @@
-"""Read-only credential/config preflight. --probe sends one tiny request per provider.
+"""Read-only credential/config preflight. --probe checks Gemini and Groq only.
 
 Never prints keys, auth headers, response text, prompts, or database URLs.
 Quota snapshot comes from account screenshots, not an API-discovered Gemini limit.
@@ -19,13 +19,18 @@ from app.core.config import settings
 
 async def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("--probe",action="store_true",help="Consumes one small request from each configured provider")
+    parser.add_argument("--probe",action="store_true",help="Consumes one small request from each configured Gemini/Groq provider; Kiro is not probed")
     parser.add_argument("--output",type=Path)
     args=parser.parse_args()
+    kiro_primary=settings.GENERATION_PRIMARY_PROVIDER=="ninerouter" and bool(settings.NINEROUTER_API_KEY)
     report={"captured_at":datetime.now(timezone.utc).isoformat(),
             "configured":{"gemini_key_present":bool(settings.GEMINI_API_KEY),"groq_key_present":bool(settings.GROQ_API_KEY),
+                          "ninerouter_key_present":bool(settings.NINEROUTER_API_KEY),
+                          "primary_provider":"ninerouter" if kiro_primary else "gemini",
                           "fallback_enabled":settings.GENERATION_FALLBACK_ENABLED},
-            "models":{"primary":settings.GEMINI_GENERATION_MODEL,"fallback":settings.GROQ_GENERATION_MODEL,"embedding":settings.GEMINI_EMBEDDING_MODEL},
+            "models":{"primary":settings.NINEROUTER_GENERATION_MODEL if kiro_primary else settings.GEMINI_GENERATION_MODEL,
+                      "fallback":settings.GEMINI_GENERATION_MODEL + " -> " + settings.GROQ_GENERATION_MODEL if kiro_primary else settings.GROQ_GENERATION_MODEL,
+                      "embedding":settings.GEMINI_EMBEDDING_MODEL},
             "adapter":"httpx "+version("httpx"),"tokenizer":"tiktoken "+version("tiktoken"),
             "quota_source":"User screenshots on 2026-10-23; NOT automatically queried account quota",
             "quota_snapshot":{"gemini_generation":{"rpm":15,"input_tpm":250000,"rpd":500},

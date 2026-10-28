@@ -1,6 +1,6 @@
 # Tra cứu cấu hình và giới hạn
 
-Generation có thêm [Groq dự phòng](../specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md) theo yêu cầu mới ngày 23/10. Gemini vẫn primary, embedding giữ nguyên. Xem [hướng dẫn demo](../how-to/prepare-ai-demo.md) trước khi lập ngân sách theo quota.
+Generation có thêm [Groq dự phòng](../specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md). Gemini là primary mặc định, embedding giữ nguyên. Ngày 28/10/2026, tuyến Kiro qua 9Router đã qua bảy unit test giả lập. Smoke test ban đầu có một MCQ hợp lệ sau một request HTTP 200; smoke test khi đặt Kiro lên đầu có một MCQ hợp lệ sau hai request HTTP 200, không gọi Gemini/Groq. `.env` máy thử hiện chọn Kiro làm primary theo yêu cầu người dùng. [FAQ Kiro](https://kiro.dev/faq/) không cho phép dùng subscription qua harness bên thứ ba để định tuyến request ngoài giao diện Kiro; không tính tuyến thử này vào năng lực demo. Chưa đo đề nhiều câu hoặc quota theo đề. Xem [hướng dẫn demo](../how-to/prepare-ai-demo.md) trước khi lập ngân sách theo quota.
 
 ## Generation fallback và pacing
 
@@ -8,15 +8,22 @@ Generation có thêm [Groq dự phòng](../specifications/changes/CHANGE_REQUEST
 | --- | --- | --- |
 | `GROQ_API_KEY` | Trống | Chỉ backend `.env`; thiếu key thì không gọi Groq |
 | `GROQ_GENERATION_MODEL` | `openai/gpt-oss-120b` | Model được người dùng chọn; chỉ Free Plan đã xác nhận |
-| `GENERATION_FALLBACK_ENABLED` | `true` | Có key và primary lỗi vận hành mới chuyển sang Groq |
+| `NINEROUTER_API_KEY` | Trống | Khóa thử nghiệm 9Router; chỉ backend `.env`, không dùng để dự trù năng lực demo |
+| `NINEROUTER_GENERATION_MODEL` | `kr/claude-sonnet-4.5` | Tuyến Kiro cố định, không dùng combo có thể tự chuyển sang provider trả phí |
+| `NINEROUTER_FALLBACK_ENABLED` | `false` | Không dùng Kiro làm fallback khi Gemini là primary; không ảnh hưởng lựa chọn primary nêu dưới |
+| `GENERATION_PRIMARY_PROVIDER` | `gemini` | Chọn `ninerouter` trên máy thử để gọi Kiro trước, rồi Gemini → Groq khi lỗi vận hành; `.env` máy hiện tại đã chọn tuyến này theo yêu cầu người dùng |
+| `GENERATION_FALLBACK_ENABLED` | `true` | Sau lỗi vận hành của primary, thử các provider dự phòng đã có key theo thứ tự cấu hình |
 | `GENERATION_QUOTA_PACING_ENABLED` | `true` | Giới hạn theo tiến trình; không điều phối đa worker/client khác |
 | `GEMINI_GENERATION_RPM_BUDGET` | `12` | Ngân sách app, dưới snapshot trần 15 RPM |
 | `GEMINI_GENERATION_TPM_BUDGET` | `180000` | Ước lượng bảo thủ gồm phần dự trữ output; quota Google thực là input TPM |
 | `GROQ_GENERATION_RPM_BUDGET` | `20` | Ngân sách app, dưới snapshot trần 30 RPM |
 | `GROQ_GENERATION_TPM_BUDGET` | `7000` | Dưới trần 8.000 TPM; không tính đây là context window |
 | `GROQ_MAX_COMPLETION_TOKENS` | `1536` | Dự trữ output cho từng request 1–2 slot, gồm phần reasoning theo provider |
+| `NINEROUTER_GENERATION_RPM_BUDGET` | `4` | Mức pacing nội bộ thử nghiệm; không phải quota Kiro |
+| `NINEROUTER_GENERATION_TPM_BUDGET` | `30000` | Trần token bảo thủ theo ứng dụng; không phải quota Kiro |
+| `NINEROUTER_MAX_COMPLETION_TOKENS` | `2048` | Output tối đa cho từng request Kiro |
 
-Groq dùng `tiktoken==0.14.0`, encoding `o200k_harmony` cho model GPT-OSS; cộng 25% và 256 token để chừa envelope, rồi đối chiếu usage thật. Nếu tokenizer chưa sẵn sàng, dùng ước lượng byte bảo thủ, có thể chậm hơn. Không tải model/GPU local. Quota ngày vẫn do provider thi hành; không có bộ đếm số dư account live.
+Groq dùng `tiktoken==0.14.0`, encoding `o200k_harmony` cho model GPT-OSS; cộng 25% và 256 token để chừa envelope, rồi đối chiếu usage thật. Nếu tokenizer chưa sẵn sàng, dùng ước lượng byte bảo thủ, có thể chậm hơn. 9Router/Kiro dùng endpoint OpenAI-compatible cục bộ; bản đang thử trả SSE và có thể bọc JSON trong Markdown, backend đã xử lý cả hai. Không tải model/GPU local. Quota ngày vẫn do provider thi hành; không có bộ đếm số dư account live.
 
 `provider_model` sau checkpoint là model thực tế hoặc `mixed`; `checkpoint_json.question_provenance` ghi từng slot. API/exam schema không đổi. Cooldown quota ngày bảo thủ 24 h và lỗi tạm sau retry 60 s nằm trong RAM, mất khi restart; không đại diện thời điểm reset provider.
 

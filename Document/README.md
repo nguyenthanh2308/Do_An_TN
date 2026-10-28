@@ -4,7 +4,7 @@
 
 ## Đồ án đang làm gì?
 
-Giảng viên tải đề cương, bài giảng hoặc giáo trình lên hệ thống. Backend chia học liệu thành các đoạn, lập chỉ mục và truy xuất đoạn phù hợp. Gemini tạo **câu hỏi mới** từ các đoạn đó; Groq có thể sinh dự phòng khi được cấu hình. Hệ thống không lấy câu từ ngân hàng câu hỏi có sẵn.
+Giảng viên tải đề cương, bài giảng hoặc giáo trình lên hệ thống. Backend chia học liệu thành các đoạn, lập chỉ mục và truy xuất đoạn phù hợp. Gemini tạo **câu hỏi mới** từ các đoạn đó; Groq là tuyến dự phòng tùy chọn. Nguyên mẫu Kiro qua 9Router đã qua smoke test một câu nhưng tắt mặc định theo quy định sử dụng của Kiro. Hệ thống không lấy câu từ ngân hàng câu hỏi có sẵn.
 
 Giảng viên chọn số câu, mức Bloom, dạng câu và cách ra đề. `BALANCED` phù hợp môn có vận dụng hoặc bài tập; `THEORY` phù hợp môn thiên về khái niệm, sự kiện và lập luận. Job mới không sinh câu điền khuyết. Giảng viên kiểm tra câu, đáp án và chứng cứ rồi mới duyệt. File PDF/DOCX xuất ra là **bản đề thi cho thí sinh**, không kèm đáp án hoặc trích dẫn.
 
