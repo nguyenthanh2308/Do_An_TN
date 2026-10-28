@@ -11,12 +11,19 @@ if BASE_DIR not in sys.path:
 
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy import select
+from pydantic import EmailStr, TypeAdapter, ValidationError
 from app.core.config import settings
 from app.core.security import hash_password, validate_password_strength
 from app.models.user import User
 
 
 async def bootstrap_admin(email: str, full_name: str, password: str, db_url: str = None) -> bool:
+    try:
+        email = str(TypeAdapter(EmailStr).validate_python(email.strip()))
+    except ValidationError:
+        print("[LỖI] Email quản trị viên phải là địa chỉ hợp lệ, ví dụ admin@example.com.")
+        return False
+
     url = db_url or settings.DATABASE_URL
     engine = create_async_engine(url, echo=False)
     async_session = async_sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)

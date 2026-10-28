@@ -114,6 +114,16 @@ npm.cmd run start -- --hostname localhost --port 3000
 | Học liệu mãi `PROCESSING` | Làm mới danh sách, xem terminal backend và quota embedding; PDF scan không có chữ không được OCR |
 | `429` hoặc `PROVIDER_QUOTA_EXHAUSTED` | Kiểm tra hạn mức của model; Groq không thay thế quota embedding Gemini |
 | Không tải được đề | Đề phải ở `REVIEWED`; sửa câu sẽ đưa đề về `DRAFT` |
+| Admin đã tạo với email không có `@` | Chạy lệnh sửa email bên dưới, rồi đăng nhập bằng email mới |
+
+Nếu bản cũ đã tạo admin với email như `admin`, mở PowerShell và chạy:
+
+```powershell
+Set-Location C:\Users\MSI\Do_An_TN\backend
+.\.venv\Scripts\python.exe -X utf8 -m app.cli.repair_admin_email
+```
+
+Nhập email hợp lệ và **mật khẩu admin đã tạo** khi được hỏi. Lệnh chỉ sửa email của đúng một admin có email cũ không hợp lệ, giữ nguyên tài khoản và mật khẩu; mật khẩu được nhập ẩn. Không sửa trực tiếp bảng `users` trong pgAdmin.
 
 **Không chạy pytest trên database ứng dụng hoặc database test đang có dữ liệu cần giữ.** Một số fixture xóa bảng dữ liệu trong database test. Xem [cách chuẩn bị demo](Document/how-to/prepare-ai-demo.md) nếu cần gọi model thật.
 

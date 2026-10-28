@@ -6,7 +6,9 @@ from sqlalchemy import select
 
 from app.models.user import User
 from app.cli.bootstrap_admin import bootstrap_admin
+from app.cli.repair_admin_email import repair_admin_email
 from app.core.config import settings
+from app.core.security import hash_password, verify_password
 
 
 @pytest.mark.asyncio
@@ -46,6 +48,30 @@ async def test_bootstrap_admin_once(db_session: AsyncSession, clean_tables):
         db_url=settings.TEST_DATABASE_URL,
     )
     assert res2 is False
+
+
+@pytest.mark.asyncio
+async def test_bootstrap_rejects_email_without_domain(db_session: AsyncSession, clean_tables):
+    result = await bootstrap_admin("admin", "Admin", "AdminSuperSecret123", settings.TEST_DATABASE_URL)
+    assert result is False
+    admins = (await db_session.execute(select(User).where(User.role == "admin"))).scalars().all()
+    assert admins == []
+
+
+@pytest.mark.asyncio
+async def test_repair_legacy_admin_email_requires_existing_password(db_session: AsyncSession, clean_tables):
+    account = User(email="admin", full_name="Admin", password_hash=hash_password("AdminSuperSecret123"),
+                   role="admin", must_change_password=False, credential_version=1)
+    db_session.add(account)
+    await db_session.commit()
+    assert not await repair_admin_email("admin@example.com", "wrong-password", settings.TEST_DATABASE_URL)
+    assert not await repair_admin_email("admin", "AdminSuperSecret123", settings.TEST_DATABASE_URL)
+    assert await repair_admin_email("admin@example.com", "AdminSuperSecret123", settings.TEST_DATABASE_URL)
+    await db_session.refresh(account)
+    assert account.email == "admin@example.com"
+    assert account.credential_version == 2
+    assert verify_password("AdminSuperSecret123", account.password_hash)
+    assert not await repair_admin_email("other@example.com", "AdminSuperSecret123", settings.TEST_DATABASE_URL)
 
 
 @pytest.mark.asyncio
