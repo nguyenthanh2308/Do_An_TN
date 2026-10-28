@@ -64,13 +64,11 @@ async def _save_checkpoint(job_id, exam_id, questions, accepted_slots, processed
             job.completed_at = datetime.now(timezone.utc)
             await db.commit()
             return False
-        order_index = job.valid_count + 1
         for question in questions:
             question_id = uuid.uuid4()
             db.add(Question(id=question_id, exam_id=exam_id, question_type=question.question_type,
                             ability_level=question.ability_level, bloom_level=question.bloom_level,
-                            stem=question.stem, order_index=order_index))
-            order_index += 1
+                            stem=question.stem, order_index=question.slot_index))
             if question.question_type == "MCQ":
                 for option_order, option in enumerate(question.options, 1):
                     db.add(Answer(question_id=question_id, answer_text=option.text, is_correct=option.is_correct,
@@ -126,6 +124,8 @@ async def execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
             ability_distribution = config["ability_distribution"]
             try:
                 slots = allocate_questions_by_matrix(total, ability_distribution, config["question_types"])
+                for slot in slots:
+                    slot["exam_profile"] = config.get("exam_profile", "BALANCED")
                 candidates = await broad_retriever.retrieve_broad_context(
                     document_id=document_id, owner_id=owner_id, db=db,
                     candidate_k=settings.RETRIEVAL_CANDIDATE_K)
@@ -258,6 +258,15 @@ async def execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
 
         async with get_session_factory()() as db:
             job = await db.get(GenerationJob, job_id)
+            # Late repair may fill an earlier Bloom slot. Keep the paper in
+            # planned order, then close gaps left by unfilled slots.
+            exam = (await db.execute(select(Exam).where(Exam.job_id == job_id))).scalar_one_or_none()
+            if exam is not None:
+                ordered_questions = (await db.execute(
+                    select(Question).where(Question.exam_id == exam.id).order_by(Question.order_index)
+                )).scalars().all()
+                for position, question in enumerate(ordered_questions, 1):
+                    question.order_index = position
             if not cancelled:
                 job.valid_count = len(accepted_slots)
                 job.failed_count = total - len(accepted_slots)

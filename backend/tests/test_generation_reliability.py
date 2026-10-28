@@ -255,7 +255,7 @@ async def test_job_refills_only_failed_slots_and_counts_unique_unfilled_slots(
             for slot, question in zip(slots, output.questions):
                 question.slot_index = slot["slot_index"]
             if len(self.calls) == 1:
-                return BatchGenerationOutput(questions=output.questions[:-1])
+                return BatchGenerationOutput(questions=output.questions[1:])
             return output
 
     class NoDuplicates(EvidenceVerifier):
@@ -267,8 +267,10 @@ async def test_job_refills_only_failed_slots_and_counts_unique_unfilled_slots(
     await db_session.refresh(job)
     assert job.status == "SUCCEEDED"
     assert (job.valid_count, job.failed_count) == (4, 0)
-    assert generator.calls == [[1, 2, 3, 4], [4]]
+    assert generator.calls == [[1, 2, 3, 4], [1]]
     questions = (await db_session.execute(select(Question).where(Question.exam_id.in_(
         select(runner_module.Exam.id).where(runner_module.Exam.job_id == job.id)
     )))).scalars().all()
     assert len(questions) == 4
+    assert [question.order_index for question in sorted(questions, key=lambda item: item.order_index)] == [1, 2, 3, 4]
+    assert sorted(questions, key=lambda item: item.order_index)[0].question_type == "MCQ"

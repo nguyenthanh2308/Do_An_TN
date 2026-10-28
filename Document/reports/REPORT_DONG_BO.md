@@ -1,5 +1,30 @@
 # Báo cáo đối chiếu SRS — kiến trúc — triển khai (23/10/2026)
 
+## Bổ sung cách ra đề theo môn — 26/10/2026
+
+Theo [addendum](../specifications/changes/EXAM_PROFILES_AND_FILL_RETIREMENT_20261026.md), job mới không nhận `FILL_BLANK`, có `exam_profile=BALANCED|THEORY` và giữ tỷ lệ Bloom giảng viên chọn. API, job runner, prompt Gemini/Groq, UI và tài liệu tham chiếu đã cập nhật. Câu FILL_BLANK lịch sử và constraint DB vẫn được giữ. Bản Word SRS/kiến trúc baseline chưa hợp nhất addendum.
+
+| Mức trạng thái | Bằng chứng | Đánh giá |
+| --- | --- | --- |
+| Đã chốt đặc tả bổ sung | [Điều chỉnh nghiệp vụ và AC](../specifications/changes/EXAM_PROFILES_AND_FILL_RETIREMENT_20261026.md) | Phản ánh yêu cầu mới của chủ dự án; chưa suy ra GVHD đã phê duyệt bản Word mới |
+| Đã code | Validator API, UI chọn profile và bỏ điền khuyết, prompt Gemini/Groq, thứ tự câu khi sinh bù | Đã triển khai; dữ liệu cũ giữ nguyên |
+| Đã test | Frontend `npm run build` đạt; [pytest cuối](../evidence/exam-profile-pytest-20261026.xml) 96/96 và 13 subtests trên DB QA mới; probe Gemini hai profile, mỗi profile 3/3 câu schema hợp lệ | Xem [báo cáo kiểm thử](EXAM_PROFILE_QUALITY_REPORT_20261026.md) |
+| Đã đạt chất lượng/benchmark | **Chưa** | Probe còn 4/6 câu bậc cao có nhãn Bloom đáng nghi và 1 lỗi chính tả; chưa có bộ mẫu/rubric đa môn đủ lớn |
+
+
+## Bổ sung đề thi không sử dụng tài liệu — 26/10/2026
+
+Theo yêu cầu mới của chủ dự án, đề thi phải làm được khi thí sinh không có học liệu. [Change request](../specifications/changes/CLOSED_BOOK_EXAM_20261026.md) ghi các AC REQ-CB-01..06; hai bản Word baseline chưa gộp thay đổi này.
+
+| Trạng thái | Bằng chứng hiện có | Giới hạn |
+| --- | --- | --- |
+| Đã code | Prompt Gemini/Groq yêu cầu câu độc lập; Pydantic chặn tham chiếu nguồn ngoài đề; API duyệt/xuất kiểm lại câu đã lưu | Bộ lọc từ khóa không chứng minh câu đủ dữ kiện hay đáp án đúng về chuyên môn |
+| Đã test | [Hồi quy cuối](../evidence/closed-book-20261026/do_an_tn_cb_20261026_2754bdec/pytest.xml): 92/92 tests, 13 subtests; sáu lượt Gemini thật trên OS.pdf; một probe Groq phản biện 7 câu và một lượt Groq generation 4 câu | Chưa lặp E2E BE-FE sau thay đổi; sáu lượt Gemini là các phiên bản khác nhau, không gộp để tính benchmark |
+| Đã đạt chất lượng/benchmark | Chưa | Gemini bản cuối 6/8 câu kỹ thuật đạt, Groq mẫu riêng 2/4; hai câu Gemini cần giảng viên xác nhận Bloom. Chưa có rubric GVHD/30 job đa môn |
+
+[Báo cáo chất lượng đề không tài liệu](CLOSED_BOOK_QUALITY_REPORT_20261026.md) ghi lỗi từng lượt, số token, đề thử và rủi ro còn mở. Database cũ được giữ nguyên; kiểm thử migration chỉ chạy trên database QA mới được đánh dấu và kiểm tra trống.
+
+
 ## Bổ sung generation fallback Groq — trạng thái mới nhất
 
 | Lớp/yêu cầu | Bằng chứng | Trạng thái và rủi ro |

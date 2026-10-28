@@ -1,0 +1,190 @@
+{
+  "source": "synthetic OS lecture, not uploaded question sample",
+  "results": [
+    {
+      "profile": "BALANCED",
+      "model": "gemini-3.5-flash-lite",
+      "requested": 3,
+      "accepted": 3,
+      "provider_calls": 1,
+      "diagnostics": [],
+      "questions": [
+        {
+          "slot_index": 1,
+          "stem": "Thành phần nào trong hệ điều hành có chức năng quyết định tiến trình nào được sử dụng CPU tại một thời điểm?",
+          "bloom_level": "Remember",
+          "options": [
+            {
+              "text": "Bộ lập lịch CPU",
+              "is_correct": true
+            },
+            {
+              "text": "Chương trình ứng dụng",
+              "is_correct": false
+            },
+            {
+              "text": "Bộ nhớ ảo",
+              "is_correct": false
+            },
+            {
+              "text": "Bộ nhớ phụ",
+              "is_correct": false
+            }
+          ],
+          "answer_text": "Bộ lập lịch CPU",
+          "evidence": [
+            "Bộ lập lịch CPU quyết định tiến trình nào được sử dụng CPU tại một thời điểm."
+          ]
+        },
+        {
+          "slot_index": 2,
+          "stem": "Một hệ thống sử dụng thuật toán lập lịch Round Robin đang gặp hiện tượng tăng cao số lần chuyển ngữ cảnh và chi phí hệ thống do thời gian cấp CPU cho mỗi tiến trình quá ngắn. Nguyên nhân trực tiếp dẫn đến hiện tượng này là gì?",
+          "bloom_level": "Analyze",
+          "options": [
+            {
+              "text": "Quantum quá nhỏ",
+              "is_correct": true
+            },
+            {
+              "text": "Quantum quá lớn",
+              "is_correct": false
+            },
+            {
+              "text": "Thuật toán chuyển đổi thành FCFS hoàn toàn",
+              "is_correct": false
+            },
+            {
+              "text": "Tiến trình chạy theo thứ tự đến mà không có lát thời gian",
+              "is_correct": false
+            }
+          ],
+          "answer_text": "Quantum quá nhỏ",
+          "evidence": [
+            "Quantum quá lớn khiến Round Robin gần giống FCFS; quantum quá nhỏ tăng số lần chuyển ngữ cảnh và chi phí hệ thống."
+          ]
+        },
+        {
+          "slot_index": 3,
+          "stem": "Trong một hệ thống tương tác đòi hỏi phải phản hồi thường xuyên cho người dùng, người quản trị đang cân nhắc giữa việc dùng thuật toán FCFS hay thuật toán Round Robin. Dựa trên đặc điểm của các thuật toán, phương án nào là lựa chọn phù hợp nhất?",
+          "bloom_level": "Evaluate",
+          "options": [
+            {
+              "text": "Chọn Round Robin nếu chọn quantum hợp lý, vì thuật toán này phù hợp hơn FCFS trong hệ thống tương tác cần phản hồi thường xuyên.",
+              "is_correct": true
+            },
+            {
+              "text": "Chọn FCFS vì thuật toán này giúp các tiến trình ngắn không phải chờ đợi tiến trình dài.",
+              "is_correct": false
+            },
+            {
+              "text": "Chọn Round Robin với quantum đặt rất lớn để hệ thống hoạt động gần giống FCFS.",
+              "is_correct": false
+            },
+            {
+              "text": "Chọn FCFS vì thuật toán này đảm bảo phản hồi thường xuyên cho các hệ thống tương tác.",
+              "is_correct": false
+            }
+          ],
+          "answer_text": "Chọn Round Robin nếu chọn quantum hợp lý, vì thuật toán này phù hợp hơn FCFS trong hệ thống tương tác cần phản hồi thường xuyên.",
+          "evidence": [
+            "FCFS chạy các tiến trình theo thứ tự đến và có thể khiến tiến trình ngắn phải chờ sau tiến trình dài.",
+            "Trong hệ thống tương tác cần phản hồi thường xuyên, Round Robin có thể phù hợp hơn FCFS nếu chọn quantum hợp lý."
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "THEORY",
+      "model": "gemini-3.5-flash-lite",
+      "requested": 3,
+      "accepted": 3,
+      "provider_calls": 1,
+      "diagnostics": [],
+      "questions": [
+        {
+          "slot_index": 1,
+          "stem": "Thanh phần nào đóng vai trò quản lý tài nguyên phần cứng và cung cấp dịch vụ cho chương trình ứng dụng?",
+          "bloom_level": "Remember",
+          "options": [
+            {
+              "text": "Hệ điều hành",
+              "is_correct": true
+            },
+            {
+              "text": "Chương trình ứng dụng",
+              "is_correct": false
+            },
+            {
+              "text": "Bộ nhớ ảo",
+              "is_correct": false
+            },
+            {
+              "text": "Bộ lập lịch CPU",
+              "is_correct": false
+            }
+          ],
+          "answer_text": "Hệ điều hành",
+          "evidence": [
+            "Hệ điều hành là phần mềm quản lý tài nguyên phần cứng và cung cấp dịch vụ cho chương trình ứng dụng."
+          ]
+        },
+        {
+          "slot_index": 2,
+          "stem": "Một hệ thống máy tính đang sử dụng thuật toán lập lịch Round Robin nhưng cấu hình giá trị quantum quá lớn so với thời gian xử lý thông thường của các tiến trình. Hiện tượng nào dưới đây sẽ xuất hiện trong hệ thống?",
+          "bloom_level": "Analyze",
+          "options": [
+            {
+              "text": "Thuật toán Round Robin sẽ vận hành gần giống như thuật toán FCFS.",
+              "is_correct": true
+            },
+            {
+              "text": "Số lần chuyển ngữ cảnh sẽ tăng lên đột biến làm tăng chi phí hệ thống.",
+              "is_correct": false
+            },
+            {
+              "text": "Tiến trình ngắn sẽ bị ép phải chờ đợi vô thời hạn ngay lập tức mà không có ngoại lệ.",
+              "is_correct": false
+            },
+            {
+              "text": "Hệ thống sẽ chuyển sang cơ chế quản lý bộ nhớ ảo bằng cách nạp toàn bộ trang vào RAM.",
+              "is_correct": false
+            }
+          ],
+          "answer_text": "Thuật toán Round Robin sẽ vận hành gần giống như thuật toán FCFS.",
+          "evidence": [
+            "Round Robin cấp CPU cho mỗi tiến trình trong một lát thời gian gọi là quantum; hết quantum mà tiến trình chưa xong thì chuyển nó về cuối hàng đợi sẵn sàng.",
+            "Quantum quá lớn khiến Round Robin gần giống FCFS; quantum quá nhỏ tăng số lần chuyển ngữ cảnh và chi phí hệ thống."
+          ]
+        },
+        {
+          "slot_index": 3,
+          "stem": "Trong một hệ thống máy tính tương tác yêu cầu khả năng phản hồi thường xuyên cho người dùng, bộ phận kỹ thuật đang xem xét lựa chọn giữa thuật toán lập lịch FCFS và Round Robin. Phương án lựa chọn nào sau đây là hợp lý nhất dựa trên đặc điểm của các thuật toán?",
+          "bloom_level": "Evaluate",
+          "options": [
+            {
+              "text": "Nên chọn thuật toán Round Robin và cấu hình giá trị quantum hợp lý vì đáp ứng tốt yêu cầu phản hồi thường xuyên của hệ thống tương tác.",
+              "is_correct": true
+            },
+            {
+              "text": "Nên chọn thuật toán FCFS vì nó luôn ưu tiên tiến trình ngắn chạy trước, giúp hệ thống tương tác phản hồi nhanh chóng.",
+              "is_correct": false
+            },
+            {
+              "text": "Nên chọn thuật toán Round Robin với quantum đặt mức cực nhỏ để loại bỏ hoàn toàn chi phí chuyển ngữ cảnh của hệ thống.",
+              "is_correct": false
+            },
+            {
+              "text": "Nên chọn thuật toán FCFS vì thuật toán này không bao giờ để tiến trình ngắn phải chờ đợi sau tiến trình dài.",
+              "is_correct": false
+            }
+          ],
+          "answer_text": "Nên chọn thuật toán Round Robin và cấu hình giá trị quantum hợp lý vì đáp ứng tốt yêu cầu phản hồi thường xuyên của hệ thống tương tác.",
+          "evidence": [
+            "FCFS chạy các tiến trình theo thứ tự đến và có thể khiến tiến trình ngắn phải chờ sau tiến trình dài.",
+            "Trong hệ thống tương tác cần phản hồi thường xuyên, Round Robin có thể phù hợp hơn FCFS nếu chọn quantum hợp lý."
+          ]
+        }
+      ]
+    }
+  ]
+}

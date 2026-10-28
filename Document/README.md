@@ -17,16 +17,16 @@ Các hồ sơ dưới đây được tách khỏi hướng dẫn sử dụng vì
 - `specifications/`: [SRS v1.4](specifications/SRS.md), [kiến trúc v1.3](specifications/SYSTEM_ARCHITECTURE.md), [ma trận đối chiếu](specifications/TRACEABILITY.md).
 - Bản Word baseline: [SRS](specifications/SRS_v1.4_Dong_Bo.docx), [kiến trúc](specifications/SYSTEM_ARCHITECTURE_v1.3_Dong_Bo.docx).
 - [Đề cương gốc](specifications/De_Cuong/De_cuong_do_an_v1_Nguyen_Minh_Thanh.docx) xác định phạm vi đề tài.
-- `specifications/changes/`: [bổ sung Groq generation dự phòng](specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md).
+- `specifications/changes/`: [bổ sung Groq generation dự phòng](specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md), [đề thi không sử dụng tài liệu](specifications/changes/CLOSED_BOOK_EXAM_20261026.md), [cách ra đề theo môn và ngừng sinh điền khuyết](specifications/changes/EXAM_PROFILES_AND_FILL_RETIREMENT_20261026.md).
 - `planning/`: [kế hoạch triển khai 7 phase](planning/IMPLEMENTATION_PLAN.md).
-- `reports/`: [đồng bộ và AC còn mở](reports/REPORT_DONG_BO.md), [benchmark](reports/BENCHMARK_REPORT.md), [độ ổn định generation](reports/GENERATION_RELIABILITY_REPORT_20261023.md), [OS.pdf 185 trang](reports/OS_PDF_TEST_REPORT_20261023.md), [Groq fallback](reports/GROQ_FALLBACK_REPORT_20261023.md).
+- `reports/`: [đồng bộ và AC còn mở](reports/REPORT_DONG_BO.md), [benchmark](reports/BENCHMARK_REPORT.md), [cách ra đề theo môn](reports/EXAM_PROFILE_QUALITY_REPORT_20261026.md), [đề thi không tài liệu](reports/CLOSED_BOOK_QUALITY_REPORT_20261026.md), [độ ổn định generation](reports/GENERATION_RELIABILITY_REPORT_20261023.md), [OS.pdf 185 trang](reports/OS_PDF_TEST_REPORT_20261023.md), [Groq fallback](reports/GROQ_FALLBACK_REPORT_20261023.md).
 - `evidence/`: số liệu thô, JUnit, ảnh quota/UI và file đề QA. Chia theo đợt thử nghiệm; các file đề QA không phải đề đã được giảng viên nghiệm thu.
 - `archive/`: [các bản tài liệu cũ và bản đồ chuyển đường dẫn](archive/README.md).
 
 ## Thứ tự sử dụng nguồn
 
 1. Đọc đề cương, SRS và kiến trúc baseline khi xác định phạm vi hoặc yêu cầu.
-2. Đọc kèm change request cho thay đổi mới. Bổ sung Groq chưa được gộp vào hai bản Word baseline.
+2. Đọc kèm change request cho thay đổi mới. Bổ sung Groq và quy tắc đề thi không tài liệu chưa được gộp vào hai bản Word baseline.
 3. Dùng kế hoạch để xác định công việc; dùng báo cáo và evidence để xác nhận việc đã làm.
 4. Dùng README/how-to để vận hành. Các trang mô tả phương án thiết kế không thay cho kết quả kiểm thử.
 5. Không dùng archive hoặc snapshot `before-*` làm đặc tả hiện hành.

@@ -1,0 +1,174 @@
+{
+  "captured_at": "2026-10-26T07:48:33.188676+00:00",
+  "input_document": "OS.pdf (existing QA document, 185 pages)",
+  "input_chunk_indices": [
+    80,
+    100,
+    140,
+    175
+  ],
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "requested_questions": 4,
+  "accepted_questions": 2,
+  "elapsed_seconds": 8.53,
+  "error_code": null,
+  "repair_count": 1,
+  "provider_call_count": 3,
+  "diagnostics": [
+    {
+      "code": "INVALID_QUESTION_SCHEMA",
+      "fields": [
+        "question_rules"
+      ]
+    },
+    {
+      "code": "LOW_EVIDENCE_STEM_COVERAGE",
+      "slot_index": 4
+    },
+    {
+      "code": "INVALID_QUESTION_SCHEMA",
+      "fields": [
+        "question_rules"
+      ]
+    },
+    {
+      "code": "LOW_EVIDENCE_STEM_COVERAGE",
+      "slot_index": 4
+    },
+    {
+      "code": "GROQ_UNFILLED_SLOTS"
+    }
+  ],
+  "provider_events": [
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2
+      ],
+      "rate_limit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "999",
+        "x-ratelimit-remaining-tokens": "6544",
+        "x-ratelimit-reset-requests": "1m26.4s",
+        "x-ratelimit-reset-tokens": "10.92s"
+      },
+      "prompt_tokens": 1074,
+      "completion_tokens": 670,
+      "total_tokens": 1744
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "http_status": 200,
+      "slot_indices": [
+        3,
+        4
+      ],
+      "rate_limit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "998",
+        "x-ratelimit-remaining-tokens": "5106",
+        "x-ratelimit-reset-requests": "2m52.8s",
+        "x-ratelimit-reset-tokens": "21.705s"
+      },
+      "prompt_tokens": 1083,
+      "completion_tokens": 748,
+      "total_tokens": 1831
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "http_status": 200,
+      "slot_indices": [
+        3,
+        4
+      ],
+      "rate_limit_headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "997",
+        "x-ratelimit-remaining-tokens": "3625",
+        "x-ratelimit-reset-requests": "4m19.2s",
+        "x-ratelimit-reset-tokens": "32.812s"
+      },
+      "prompt_tokens": 1083,
+      "completion_tokens": 781,
+      "total_tokens": 1864
+    }
+  ],
+  "questions": [
+    {
+      "slot_index": 1,
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Remember",
+      "stem": "Một tiến trình có thể bị chặn khi nào?",
+      "options": [
+        {
+          "text": "Khi yêu cầu dữ liệu nằm trên thiết bị có độ trễ cao như đĩa cứng",
+          "is_correct": true
+        },
+        {
+          "text": "Khi bộ xử lý đang thực hiện tính toán số học phức tạp",
+          "is_correct": false
+        },
+        {
+          "text": "Khi bộ nhớ RAM đầy và không còn không gian trống",
+          "is_correct": false
+        },
+        {
+          "text": "Khi hệ thống mạng mất kết nối tạm thời",
+          "is_correct": false
+        }
+      ],
+      "answer_text": "Khi yêu cầu dữ liệu nằm trên thiết bị có độ trễ cao như đĩa cứng",
+      "explanation": "Tiến trình bị chặn nếu nó yêu cầu dữ liệu trên thiết bị có độ trễ cao (ví dụ: đĩa cứng) hoặc tài nguyên không khả dụng, như mô tả trong bằng chứng C1S1.",
+      "rubric": [],
+      "sources": [
+        {
+          "chunk_index": 80,
+          "page_start": 76,
+          "page_end": 77,
+          "evidence_quote": "Một tiến trình có thể chuyển sang trạng thái bị chặn nếu nó đưa ra yêu cầu về dữ\nliệu nằm trên thiết bị có độ trễ cao như đĩa cứng hoặc yêu cầu tài nguyên được phân bổ\ncho một tiến trình khác và hiện không khả dụng (ví dụ: máy in)."
+        }
+      ],
+      "exact_source_valid": true,
+      "source_error_code": null,
+      "closed_book_pattern_pass": true
+    },
+    {
+      "slot_index": 2,
+      "question_type": "TRUE_FALSE",
+      "ability_level": "trung_binh",
+      "bloom_level": "Understand",
+      "stem": "Việc sử dụng kỹ thuật thăm dò (polling) thường ít tốn kém hơn so với việc sử dụng ngắt (interrupt) để phát hiện thay đổi trạng thái của thiết bị.",
+      "options": [],
+      "answer_text": "FALSE",
+      "explanation": "Bằng chứng C1S37 cho thấy thăm dò tạo ra chi phí đáng kể, trong khi C1S38 chỉ ra rằng ngắt loại bỏ chi phí này bằng cách thông báo khi trạng thái thay đổi, do đó thăm dò không ít tốn kém hơn ngắt.",
+      "rubric": [],
+      "sources": [
+        {
+          "chunk_index": 80,
+          "page_start": 76,
+          "page_end": 77,
+          "evidence_quote": "Kỹ thuật này hiếm khi được sử dụng vì nó tạo ra chi phí đáng kể khi bộ\nxử lý thăm dò các thiết bị có trạng thái không thay đổi."
+        },
+        {
+          "chunk_index": 80,
+          "page_start": 76,
+          "page_end": 77,
+          "evidence_quote": "Ngắt loại bỏ chi phí này bằng\ncách chỉ thông báo cho bộ xử lý khi trạng thái của thiết bị thay đổi."
+        }
+      ],
+      "exact_source_valid": true,
+      "source_error_code": null,
+      "closed_book_pattern_pass": true
+    }
+  ]
+}

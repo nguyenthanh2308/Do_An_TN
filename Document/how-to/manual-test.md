@@ -38,7 +38,8 @@ Không coi việc ẩn menu là kiểm chứng bảo mật API. Ca gọi API sai
 ## 3. Cấu hình và theo dõi job
 
 - [ ] Chỉ chọn được học liệu READY để sinh đề.
-- [ ] Thử 5 câu, một hoặc nhiều dạng MCQ/TRUE_FALSE/FILL_BLANK/ESSAY, tỷ lệ 40/40/20.
+- [ ] Thử 5 câu, một hoặc nhiều dạng MCQ/TRUE_FALSE/ESSAY, tỷ lệ 40/40/20. UI không có điền khuyết; gửi `FILL_BLANK` trực tiếp qua API phải trả 422.
+- [ ] Thử `BALANCED` với học liệu có quy tắc vận dụng và `THEORY` với học liệu lý thuyết; soát xét câu cơ bản, câu bậc cao, chứng cứ và dữ kiện tự đủ trên đề. Không đưa tệp câu hỏi mẫu vào học liệu nguồn.
 - [ ] Số câu ngoài 1–50, không chọn dạng câu hoặc tổng tỷ lệ khác 100% không gửi được job hợp lệ.
 - [ ] Job hiển thị trạng thái, phần trăm tiến độ và số câu hợp lệ/thất bại.
 - [ ] Chờ đến SUCCEEDED/PARTIAL_FAILED/FAILED/CANCELLED rồi ghi lại kết quả; không chỉ ghi lượt thành công.
@@ -55,6 +56,7 @@ Không restart backend để thúc job đang chờ quota. Ca restart có kiểm 
 - [ ] MCQ có bốn lựa chọn, đúng một lựa chọn được đánh dấu đúng; giảng viên vẫn kiểm tra tính đúng đắn chuyên môn.
 - [ ] Mở Xem chứng cứ nguồn. Đối chiếu quote và vị trí ký tự trong chunk; không nhầm offset chunk với số trang PDF.
 - [ ] Đọc học liệu gốc để xác nhận nguồn thực sự hỗ trợ câu hỏi và đáp án. Khớp chuỗi không chứng minh đúng ngữ nghĩa.
+- [ ] Đọc riêng bản đề như một thí sinh không có học liệu: không có “theo tài liệu/bài giảng”, mã chunk hoặc tham chiếu đến đoạn/hình/bảng ngoài đề; dữ kiện tình huống nằm ngay trong câu.
 - [ ] Sửa stem của đề test rồi lưu; nội dung được giữ và đề ở DRAFT. Chứng cứ không tự sửa theo stem.
 - [ ] Sau khi đã kiểm tra nội dung, xác nhận duyệt; đề chuyển REVIEWED.
 - [ ] Tải PDF và DOCX. Mở file, kiểm tra tiếng Việt, số câu, thứ tự và bố cục.

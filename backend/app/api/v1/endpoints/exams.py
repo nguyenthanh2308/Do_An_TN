@@ -21,10 +21,24 @@ from app.schemas.exam import (
     ReviewExamRequest,
 )
 from app.schemas.common import PaginatedResponse
+from app.schemas.question import closed_book_violation
 from app.api.deps import get_current_active_user, verify_owner
 from app.services.exporter import exporter_service
 
 router = APIRouter()
+
+
+def _ensure_closed_book(exam: Exam) -> None:
+    """Reject obvious references to material not printed on the exam paper."""
+    for question in exam.questions:
+        options = [answer.answer_text for answer in question.answers] if question.question_type == "MCQ" else []
+        if closed_book_violation(question.stem, options):
+            raise AppException(
+                status_code=409,
+                code="QUESTION_REQUIRES_MATERIAL",
+                message=f"Câu hỏi số {question.order_index} tham chiếu học liệu không có trong đề. Hãy sửa rồi duyệt lại.",
+                details={"question_index": question.order_index},
+            )
 
 
 @router.get(
@@ -233,6 +247,8 @@ async def review_exam(
                 message=f"Câu hỏi số {q.order_index} thiếu chứng cứ trích dẫn nguồn.",
             )
 
+    _ensure_closed_book(exam)
+
     exam.review_status = "REVIEWED"
     exam.updated_at = datetime.now(timezone.utc)
 
@@ -404,6 +420,8 @@ async def export_exam(
             message="Đề thi chưa được duyệt (REVIEWED). Vui lòng hoàn tất kiểm duyệt trước khi xuất bản.",
             details={"current_review_status": exam.review_status},
         )
+
+    _ensure_closed_book(exam)
 
     if format == "docx":
         stream = exporter_service.export_docx(exam)

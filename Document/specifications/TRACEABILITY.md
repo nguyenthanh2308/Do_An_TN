@@ -13,6 +13,7 @@ Ngày đồng bộ nội bộ: 16/10/2026; cập nhật bản Markdown ngày 22/
 | Sau restart báo job bị gián đoạn; giảng viên chủ động thử lại | REQ-JOB-06 | Mục 3.4, 4.4 |
 | DRAFT/REVIEWED; giảng viên kiểm chứng câu hỏi và căn cứ | F4/F5, REQ-GEN-01..04 | Mục 4.3, 6 |
 | Chỉ xuất bản đề thi PDF/DOCX đã REVIEWED; đáp án xem nội bộ | F5, UC05, REQ-GEN-04 | Mục 4.3, 6.1 |
+| Đề thi không tài liệu: câu hỏi tự đủ dữ kiện, nguồn chỉ cho giảng viên | [Bổ sung 26/10/2026](changes/CLOSED_BOOK_EXAM_20261026.md), REQ-CB-01..06 | Prompt → Pydantic → duyệt → xuất; chưa gộp Word baseline |
 | Admin cấp/đặt lại tài khoản giảng viên; không tự đăng ký | F6, UC07/08 | Mục 3.1 users, 6.1 |
 | Mục tiêu hiệu năng chỉ là mục tiêu thực nghiệm; tải lớn thuộc hướng phát triển | NFR1..NFR5, REQ-EVAL-01..04 | Mục 4.6, 7 |
 

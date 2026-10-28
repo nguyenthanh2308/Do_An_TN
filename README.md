@@ -71,11 +71,11 @@ Lệnh có thêm `--probe` sẽ gọi AI thật và tiêu thụ quota; không c�
 4. Mở **Quản lý học liệu**. Upload TXT, DOCX hoặc PDF có lớp chữ, tối đa 20 MiB. Chờ trạng thái `READY`; dùng **Làm mới** để kiểm tra.
 5. Mở **Tạo đề thi**. Chọn tài liệu READY, thử 5 câu trước. Chọn dạng câu và tỷ lệ năng lực 40/40/20, tổng bằng 100%.
 6. Theo dõi job đến trạng thái kết thúc. `SUCCEEDED` chỉ xác nhận đủ câu qua kiểm tra kỹ thuật.
-7. Mở đề trong **Soát xét đề**. Đọc câu hỏi, đáp án, Bloom và **Xem chứng cứ nguồn**. Đối chiếu thêm với học liệu gốc.
-8. Kiểm tra nút tải bị khóa khi đề còn `DRAFT`. Chỉ xác nhận duyệt khi đã kiểm tra nội dung. Sau `REVIEWED`, tải PDF và DOCX bản đề thi.
+7. Mở đề trong **Soát xét đề**. Đọc câu hỏi, đáp án, Bloom và **Xem chứng cứ nguồn**. Đối chiếu thêm với học liệu gốc. Sau đó đọc riêng phần câu hỏi như thí sinh không được mở tài liệu: dữ kiện tình huống phải đủ trên đề, không được trỏ đến học liệu hoặc hình/bảng vắng mặt.
+8. Kiểm tra nút tải bị khóa khi đề còn `DRAFT`. Chỉ xác nhận duyệt khi đã kiểm tra nội dung. Backend từ chối duyệt/xuất câu còn nhắc học liệu ngoài đề bằng `QUESTION_REQUIRES_MATERIAL`. Sau `REVIEWED`, tải PDF và DOCX bản đề thi.
 9. Mở hai file. Kiểm tra tiếng Việt, số câu và bố cục. File đề không được chứa đáp án, rubric hoặc nguồn trích dẫn.
 
-Tiếp tục với [checklist kiểm thử thủ công](Document/how-to/manual-test.md) cho đổi mật khẩu, sửa đề, clone, phân quyền và các nhánh lỗi.
+Tiếp tục với [checklist kiểm thử thủ công](Document/how-to/manual-test.md) cho đổi mật khẩu, sửa đề, clone, phân quyền và các nhánh lỗi. Khi tạo đề, giảng viên chọn cách ra đề `BALANCED` (khái niệm đến vận dụng/bài tập có căn cứ) hoặc `THEORY` (khái niệm đến so sánh/phân tích/đánh giá). Job mới chỉ nhận MCQ, Đúng/Sai và Tự luận; không sinh câu điền khuyết. Xem [bổ sung đặc tả](Document/specifications/changes/EXAM_PROFILES_AND_FILL_RETIREMENT_20261026.md).
 Chỉ xóa dữ liệu do bạn tạo riêng cho kiểm thử; không dùng học liệu hoặc đề cũ để thử thao tác xóa.
 
 Giới hạn demo: một job sinh đề tại một thời điểm. Học liệu dài có thể mất nhiều phút để lập chỉ mục.

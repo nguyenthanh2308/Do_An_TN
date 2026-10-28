@@ -55,11 +55,12 @@ Admin chuyển mật khẩu tạm thời cho giảng viên ngoài hệ thống. 
   "question_count": 20,
   "ability_distribution": {"trung_binh": 40, "kha": 40, "gioi": 20},
   "question_types": ["MCQ"],
+  "exam_profile": "BALANCED",
   "language": "vi"
 }
 ```
 
-`question_count` nhận 1–50. Tổng ba phần trăm phải bằng 100. `question_types` không rỗng, không trùng và chỉ gồm `MCQ`, `TRUE_FALSE`, `FILL_BLANK`, `ESSAY`. `language` là `vi` hoặc `en`. Tài liệu phải `READY` và thuộc quyền người gửi.
+`question_count` nhận 1–50. Tổng ba phần trăm phải bằng 100. `question_types` không rỗng, không trùng và chỉ gồm `MCQ`, `TRUE_FALSE`, `ESSAY` ở job mới. `FILL_BLANK` trả 422. `exam_profile` là `BALANCED` hoặc `THEORY`, mặc định `BALANCED`; giá trị khác trả 422. `language` là `vi` hoặc `en`. Tài liệu phải `READY` và thuộc quyền người gửi. Xem [bổ sung đặc tả](../specifications/changes/EXAM_PROFILES_AND_FILL_RETIREMENT_20261026.md).
 
 ## Trạng thái và mã lỗi
 

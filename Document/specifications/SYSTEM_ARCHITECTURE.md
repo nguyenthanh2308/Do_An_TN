@@ -6,6 +6,8 @@
 
 > Bổ sung triển khai 23/10/2026: [addendum Groq Free Plan](changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md) mô tả Gemini-primary → Groq-generation-fallback, pacing và provenance từng slot. Đây là yêu cầu mới của chủ dự án, chưa phải GVHD phê duyệt lại baseline v1.3. Embedding vẫn Gemini 768 chiều; không thay mục tiêu NFR. Bản Word baseline đọc kèm addendum, chưa gộp thay đổi.
 
+> Yêu cầu mới ngày 26/10/2026: [bổ sung đề thi không sử dụng tài liệu](changes/CLOSED_BOOK_EXAM_20261026.md) ràng buộc prompt, hậu kiểm câu hỏi, duyệt và xuất PDF/DOCX. Bản Word baseline chưa gộp thay đổi này.
+
 | Thông tin | Chi tiết |
 | --- | --- |
 | Sinh viên thực hiện | Nguyễn Minh Thành (Chuyên ngành: Kỹ thuật phần mềm) |

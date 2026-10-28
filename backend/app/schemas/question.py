@@ -1,4 +1,5 @@
 import uuid
+import re
 from typing import List, Optional, Literal, Dict, Any
 from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
 
@@ -12,6 +13,35 @@ BLOOM_MAPPING: Dict[AbilityLevel, List[BloomLevel]] = {
     "kha": ["Apply", "Analyze"],
     "gioi": ["Evaluate", "Create"],
 }
+
+
+# Only student-facing text is checked here. Evidence and explanations stay in
+# the teacher's review view and must never be used as missing exam context.
+_EXTERNAL_MATERIAL = re.compile(
+    r"\b(?:theo|trong|dựa\s+(?:vào|trên|theo)|căn\s+cứ\s+(?:vào|theo))\s+"
+    r"(?:nội\s+dung\s+)?(?:tài\s+liệu|học\s+liệu|bài\s+giảng|giáo\s+trình|đề\s+cương)\b"
+    r"|\b(?:according\s+to|based\s+on|in)\s+(?:the\s+)?(?:provided\s+)?"
+    r"(?:source|document|lecture|course\s+material)\b",
+    re.IGNORECASE,
+)
+_MISSING_REFERENCE = re.compile(
+    r"\b(?:đoạn(?:\s+(?:văn|trích))?|hình|bảng|sơ\s+đồ|biểu\s+đồ)\s+"
+    r"(?:(?:ở|bên)\s+)?(?:trên|dưới|đây)\b"
+    r"|\b(?:evidence[_\s-]?id|chunk[_\s-]?id|C\d+S\d+)\b",
+    re.IGNORECASE,
+)
+
+
+def closed_book_violation(stem: str, options: List[str] | None = None) -> bool:
+    """Detect explicit references to material absent from the student paper.
+
+    This lexical gate cannot prove a question is answerable; the teacher must
+    still check its meaning and factual correctness before approval.
+    """
+    return any(
+        _EXTERNAL_MATERIAL.search(text) or _MISSING_REFERENCE.search(text)
+        for text in [stem, *(options or [])]
+    )
 
 
 class QuestionSourceItem(BaseModel):
@@ -61,6 +91,10 @@ class GeneratedQuestion(BaseModel):
 
     @model_validator(mode="after")
     def validate_question_rules(self):
+        if closed_book_violation(self.stem, [option.text for option in self.options]):
+            raise ValueError("Câu hỏi thi đóng tham chiếu học liệu/chứng cứ không có trên đề.")
+        if self.question_type != "FILL_BLANK" and ("___" in self.stem or re.search(r"\bđiền\s+(?:vào\s+)?(?:chỗ\s+trống|khuyết|từ\s+còn\s+thiếu)\b", self.stem, re.IGNORECASE)):
+            raise ValueError("Đề mới không chấp nhận câu hỏi dạng điền khuyết, kể cả khi gắn nhãn khác.")
         # 1. Validate ability_level vs bloom_level
         allowed_blooms = BLOOM_MAPPING.get(self.ability_level, [])
         if self.bloom_level not in allowed_blooms:

@@ -1,6 +1,6 @@
 # Tra cứu hợp đồng câu hỏi do LLM sinh
 
-Đối tượng: người viết prompt, validator và test. JSON Schema đầy đủ của một batch nằm tại [kiến trúc v1.3 mục 6.3](../specifications/SYSTEM_ARCHITECTURE.md). Trang này nêu các trường và kiểm tra nghiệp vụ đi kèm; schema ở tài liệu kiến trúc là nguồn chuẩn để triển khai Pydantic.
+Đối tượng: người viết prompt, validator và test. JSON Schema nền của một batch nằm tại [kiến trúc v1.3 mục 6.3](../specifications/SYSTEM_ARCHITECTURE.md); [bổ sung ngày 26/10](../specifications/changes/EXAM_PROFILES_AND_FILL_RETIREMENT_20261026.md) điều chỉnh hợp đồng cho job mới. Trang này nêu các trường và kiểm tra nghiệp vụ đi kèm.
 
 ## Cấu trúc batch sau chuẩn hóa
 
@@ -8,17 +8,25 @@
 
 | Trường | Kiểu | Quy tắc |
 | --- | --- | --- |
-| `question_type` | enum | `MCQ`, `TRUE_FALSE`, `FILL_BLANK`, `ESSAY` |
+| `question_type` | enum | Job mới: `MCQ`, `TRUE_FALSE`, `ESSAY`; `FILL_BLANK` chỉ còn trong dữ liệu lịch sử |
 | `ability_level` | enum | `trung_binh`, `kha`, `gioi` |
 | `bloom_level` | enum | `Remember`, `Understand`, `Apply`, `Analyze`, `Evaluate`, `Create` |
-| `stem` | string | Không rỗng sau `strip` |
-| `options` | array | Tối đa 4 object `{text, is_correct}`; số lượng theo loại câu |
+| `stem` | string | Không rỗng sau `strip`; đọc độc lập trên đề thi không tài liệu |
+| `options` | array | Tối đa 4 object `{text, is_correct}`; số lượng theo loại câu; không nhắc nguồn ngoài đề |
 | `answer_text` | string | Không rỗng, nhất quán phương án đúng nếu là MCQ |
 | `explanation` | string | Không rỗng |
 | `rubric` | array | Các object `{description, points}`; `points > 0` |
 | `sources` | array | Ít nhất một `{chunk_id, evidence_quote, evidence_start, evidence_end}` |
 
 `chunk_id` là UUID; quote không rỗng; `evidence_start >= 0`, `evidence_end > evidence_start`. Backend còn phải kiểm tra end không vượt chiều dài chunk, ID nằm trong context đã gửi và đoạn cắt nguyên văn bằng quote. UUID của câu hỏi và đề do server cấp sau hậu kiểm.
+
+## Phần hiển thị cho thí sinh
+
+Theo [bổ sung đề thi không sử dụng tài liệu](../specifications/changes/CLOSED_BOOK_EXAM_20261026.md), `stem` và `options` là phần hiển thị trên bản đề PDF/DOCX. Chúng không được yêu cầu xem học liệu gốc, đoạn/hình/bảng ngoài đề hoặc chứa mã `evidence_id`/`chunk_id`. Dữ kiện riêng của tình huống phải nằm trong đề. Có thể hỏi kiến thức đã học mà không in sẵn đáp án. `sources`, đáp án, giải thích và rubric chỉ phục vụ giảng viên soát xét nội bộ.
+
+Pydantic chặn các cụm tham chiếu ngoài đề rõ ràng trong stem/phương án. API duyệt và xuất kiểm lại câu đã lưu, trả `409 QUESTION_REQUIRES_MATERIAL` kèm `question_index` khi phát hiện. Bộ lọc từ khóa không chứng minh câu tự đủ dữ kiện về mặt ngữ nghĩa; giảng viên vẫn phải đọc bản đề như thí sinh trước khi duyệt.
+
+Sau Pydantic, adapter generation còn kiểm tra cấu trúc Bloom và độ bao phủ chứng cứ. Các chẩn đoán job mới gồm `SOURCE_RECALL_AS_HIGH_BLOOM`, `EVALUATE_MISSING_DECISION_CRITERIA`, `CREATE_MISSING_DESIGN_TASK`, `LOW_EVIDENCE_STEM_COVERAGE` và `LOW_EVIDENCE_ANSWER_COVERAGE`; hai mã `FILL_BLANK_ANSWER_NOT_IN_EVIDENCE`, `FILL_BLANK_AMBIGUOUS_SYMBOL` chỉ còn phục vụ mã/dữ liệu lịch sử. Nếu câu Remember/Understand chép gần nguồn, backend có thể hạ nhãn về Remember khi slot cho phép; trường hợp khác bị loại để repair. Đây là bộ lọc bảo thủ, không phải phép chứng minh ngữ nghĩa. Xem [bài thử OS.pdf](../reports/CLOSED_BOOK_QUALITY_REPORT_20261026.md) và [probe hai profile](../reports/EXAM_PROFILE_QUALITY_REPORT_20261026.md) để hiểu lỗi còn mở.
 
 ## Adapter provider hiện hành — cập nhật 23/10/2026
 
@@ -34,7 +42,7 @@ Danh mục mã chứng cứ bảo đảm đoạn cắt nguyên văn tồn tại.
 | --- | --- | --- |
 | MCQ | Đúng 4 phương án khác nhau; đúng 1 `is_correct=true` | `answer_text` khớp phương án đúng |
 | TRUE_FALSE | Rỗng | `answer_text` chỉ `TRUE` hoặc `FALSE` |
-| FILL_BLANK | Rỗng | Stem có đúng một `___`; đáp án không rỗng |
+| FILL_BLANK (chỉ dữ liệu cũ) | Rỗng | Không nhận ở API tạo job mới; giữ để đọc đề cũ |
 | ESSAY | Rỗng | Đáp án mẫu và rubric ít nhất một tiêu chí; rubric chỉ là gợi ý cho giảng viên |
 
 ## Ánh xạ năng lực và Bloom
@@ -53,6 +61,8 @@ Nhãn này mô tả mục tiêu của câu hỏi, không đo năng lực thật 
 | --- | --- | --- |
 | JSON/schema/loại câu | Backend | Câu sai cấu trúc bị loại; tối đa một repair prompt mỗi batch |
 | `chunk_id` và quote/offset | Backend | Câu không có nguồn hợp lệ không được chấp nhận |
+| Stem/phương án nhắc học liệu ngoài đề | Backend | Câu mới bị loại; đề cũ bị chặn duyệt/xuất nếu còn cụm vi phạm |
+| Cấu trúc Bloom/đáp án điền khuyết/độ bao phủ nguồn | Backend | Hạ nhãn khi hợp lệ hoặc loại slot; có thể loại nhầm câu diễn đạt khác nguồn |
 | Trùng stem/embedding trong đề | Backend, giảng viên xử lý cờ | Ngưỡng cosine 0,85 là giá trị thử nghiệm |
 | Câu có trả lời được, đáp án và Bloom đúng | Giảng viên | Chỉ sau kiểm tra mới duyệt `REVIEWED` |
 

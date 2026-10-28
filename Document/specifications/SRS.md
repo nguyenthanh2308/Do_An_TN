@@ -6,6 +6,8 @@
 
 > Bổ sung triển khai 23/10/2026 theo yêu cầu mới của chủ dự án: đọc cùng [addendum generation dự phòng Groq Free Plan](changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md). Addendum mở rộng quy tắc Gemini-only cho generation; không cho phép API trả phí, đổi embedding hoặc thay mục tiêu NFR. Nội dung baseline v1.4 bên dưới và bản Word chưa gộp thay đổi; không coi đây là GVHD đã phê duyệt lại.
 
+> Yêu cầu mới ngày 26/10/2026: đọc cùng [bổ sung đề thi không sử dụng tài liệu](changes/CLOSED_BOOK_EXAM_20261026.md). Câu hỏi vẫn sinh mới từ học liệu nhưng bản đề phải tự đủ dữ kiện; nguồn chỉ phục vụ soát xét nội bộ. Bản Word baseline chưa gộp thay đổi này.
+
 | Thông tin | Chi tiết |
 | --- | --- |
 | Sinh viên thực hiện | Nguyễn Minh Thành (Chuyên ngành: Kỹ thuật phần mềm) |

@@ -1,0 +1,67 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "http_status": 200,
+  "usage": {
+    "queue_time": 0.212978057,
+    "prompt_tokens": 1707,
+    "prompt_time": 0.066791149,
+    "completion_tokens": 952,
+    "completion_time": 1.983017979,
+    "total_tokens": 2659,
+    "total_time": 2.049809128
+  },
+  "review": {
+    "reviews": [
+      {
+        "slot_index": 1,
+        "answer_supported": true,
+        "self_contained": true,
+        "bloom_matches": true,
+        "reason": "Trích dẫn chứa đầy đủ câu mô tả tiến trình chuyển sang trạng thái bị chặn khi yêu cầu dữ liệu trên thiết bị có độ trễ cao, khớp với đáp án."
+      },
+      {
+        "slot_index": 2,
+        "answer_supported": true,
+        "self_contained": true,
+        "bloom_matches": true,
+        "reason": "Trích dẫn nêu rõ khi tiến trình cha bị hủy, các tiến trình con hoạt động độc lập, hỗ trợ đáp án TRUE."
+      },
+      {
+        "slot_index": 3,
+        "answer_supported": false,
+        "self_contained": true,
+        "bloom_matches": true,
+        "reason": "Trích dẫn chỉ nói về chi phí khi trạng thái không thay đổi, không khẳng định rằng ngắt thông báo khi trạng thái thay đổi, nên không hỗ trợ từ ngữ \"thay đổi\"."
+      },
+      {
+        "slot_index": 4,
+        "answer_supported": false,
+        "self_contained": true,
+        "bloom_matches": false,
+        "reason": "Trích dẫn liên quan tới cơ chế lão hóa (aging), không đề cập tới kỹ thuật đảo ngược mức độ ưu tiên; đáp án không được chứng minh và không thực hiện yêu cầu Understand."
+      },
+      {
+        "slot_index": 5,
+        "answer_supported": false,
+        "self_contained": true,
+        "bloom_matches": false,
+        "reason": "Trích dẫn chỉ liệt kê hai cách tiếp cận xử lý miền găng, không đề cập tới chi phí tắt ngắt và ảnh hưởng tới hiệu suất, nên đáp án không được hỗ trợ và không đáp ứng yêu cầu Analyze."
+      },
+      {
+        "slot_index": 6,
+        "answer_supported": false,
+        "self_contained": true,
+        "bloom_matches": false,
+        "reason": "Trích dẫn không cung cấp thông tin về việc nhân không độc quyền cho phép nhường CPU, do đó đáp án không được chứng minh và không thực hiện phân tích yêu cầu."
+      },
+      {
+        "slot_index": 8,
+        "answer_supported": false,
+        "self_contained": true,
+        "bloom_matches": false,
+        "reason": "Trích dẫn chỉ nói về việc phát hiện tắc nghẽn ở lần gọi tiếp theo, không hỗ trợ khuyến nghị tần suất gọi thuật toán; đáp án không được chứng minh và không đáp ứng yêu cầu Evaluate."
+      }
+    ]
+  }
+}

@@ -2,9 +2,11 @@ import pytest
 import subprocess
 import sys
 import uuid
+import os
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from app.core.config import settings
 from app.models.user import User
@@ -61,6 +63,30 @@ async def test_question_sources_composite_primary_key(db_session: AsyncSession):
 @pytest.mark.asyncio
 async def test_migration_rollback_on_test_db():
     """AC: Kiểm thử rollback alembic downgrade base và upgrade head trên TEST_DATABASE_URL."""
+    database_name = make_url(settings.TEST_DATABASE_URL).database
+    if (not database_name or not database_name.startswith("do_an_tn_cb_")
+            or os.environ.get("ISOLATED_MIGRATION_TEST_DATABASE") != database_name):
+        pytest.skip("Migration rollback requires an explicitly marked disposable QA database.")
+
+    # Downgrade destroys these tables. Never run it when the isolated database
+    # contains records, even if an environment marker was supplied.
+    engine = create_async_engine(settings.TEST_DATABASE_URL)
+    try:
+        async with engine.connect() as connection:
+            for table in ("answers", "question_sources", "questions", "exams", "generation_jobs",
+                          "document_chunks", "documents", "users"):
+                count = (await connection.execute(text(f"SELECT count(*) FROM {table}"))).scalar_one()
+                if count:
+                    pytest.skip("Migration rollback requires empty QA tables.")
+    finally:
+        await engine.dispose()
+
+    # The session fixture creates tables through SQLAlchemy metadata. Mark the
+    # matching schema as Alembic head before testing the downgrade/upgrade.
+    cmd_stamp = [sys.executable, "-m", "alembic", "-x", f"db_url={settings.TEST_DATABASE_URL}", "stamp", "head"]
+    res_stamp = subprocess.run(cmd_stamp, cwd="C:/Users/MSI/Do_An_TN/backend", capture_output=True, text=True)
+    assert res_stamp.returncode == 0, f"Alembic stamp head thất bại: {res_stamp.stderr}"
+
     cmd_downgrade = [
         sys.executable,
         "-m", "alembic",

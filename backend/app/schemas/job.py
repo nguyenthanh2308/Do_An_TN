@@ -9,7 +9,15 @@ class CreateGenerationJobRequest(BaseModel):
     question_count: int = Field(..., ge=1, le=50)
     ability_distribution: Dict[str, int]
     question_types: List[str]
+    exam_profile: str = Field(default="BALANCED")
     language: str = Field(default="vi")
+
+    @field_validator("exam_profile")
+    @classmethod
+    def validate_exam_profile(cls, v: str) -> str:
+        if v not in {"BALANCED", "THEORY"}:
+            raise ValueError("exam_profile chỉ chấp nhận BALANCED hoặc THEORY.")
+        return v
 
     @field_validator("ability_distribution")
     @classmethod
@@ -22,7 +30,7 @@ class CreateGenerationJobRequest(BaseModel):
     @field_validator("question_types")
     @classmethod
     def validate_types(cls, v: List[str]) -> List[str]:
-        allowed = {"MCQ", "TRUE_FALSE", "FILL_BLANK", "ESSAY"}
+        allowed = {"MCQ", "TRUE_FALSE", "ESSAY"}
         if not v:
             raise ValueError("question_types không được rỗng.")
         for item in v:
