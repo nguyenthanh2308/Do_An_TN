@@ -79,3 +79,21 @@ Kiểm tra thủ công bởi agent trên đề QA cuối phát hiện câu 16/20
 - [`scripts/benchmark_nfr.py`](../../scripts/benchmark_nfr.py) đo index/generation/retrieval/CRUD và không ghi đè file kết quả đã tồn tại. Dùng học liệu READY mới, một key khác cho mỗi job; giữ mẫu lỗi và partial. Cần ít nhất 30 job đa dạng để đánh giá SRS §9.7.
 
 Chưa kết luận toàn PHASE 7 đạt. Các mốc còn mở: PDF 50 trang, ít nhất 30 job đa dạng, nội dung và Bloom được giảng viên chấm, context precision/recall có nhãn chuẩn.
+
+## Quan sát phiên Kiro 20 MCQ ngày 28/10/2026
+
+Một job trên học liệu 230 chunk yêu cầu 20 MCQ, profile THEORY, phân bố năng lực 40/40/20. Tại mốc quan sát khoảng 33 phút sau khi tạo, checkpoint ghi 16/20 câu hợp lệ, 4 câu thất bại, 22 lượt provider, 6 batch và 6 lượt sửa. Cả 22 sự kiện provider đã lưu đều là 9Router/Kiro HTTP 200, tổng `total_tokens` được ghi là 181.142. Job vẫn `RUNNING` ở 95%; đây **không phải** một phép đo thời gian hoàn thành. Sau khi tiến trình backend dừng và yêu cầu hủy đã được lưu, bước khôi phục đánh dấu job `CANCELLED`, giữ 16 câu đã lưu. Không dùng khoảng thời gian database còn hiển thị `RUNNING` sau khi tiến trình dừng để tính thời gian model.
+
+Kiểm thử giả lập sau sửa: 20 slot đều hợp lệ cần 5 request Kiro với batch 4, so với 10 request với batch 2 trước sửa. Bộ 10 kiểm thử đơn vị riêng cho tuyến provider đạt; kiểm thử này không đo chất lượng, latency hoặc quota của model thật. Chưa chạy job 20 câu mới sau sửa. NFR1.2 vẫn **chưa đạt**; cần đo lại end-to-end và chấm thủ công câu hỏi, đáp án, nguồn, Bloom.
+
+### Đo bổ sung khi 9Router mở lại
+
+Ngày 28/10, chạy hai lượt trực tiếp cùng 4 slot MCQ trên bốn chunk (8–11) của học liệu Pháp Luật Đại Cương, profile THEORY, phân bố hai câu Trung bình, một Khá, một Giỏi. Chỉ bật Kiro `kr/claude-sonnet-4.5` trong tiến trình đo, không fallback Gemini/Groq; không tạo job hoặc đề trong database. Đây là phép thử nhỏ trên một chủ đề, không phải benchmark 20 câu end-to-end.
+
+| Lượt | Thời gian tổng | Request Kiro | Token ghi nhận | Câu qua validator | Lỗi chính |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Trước tinh chỉnh chất lượng | 53,18 s | 2 HTTP 200 | 18.308 | 3/4 | Evaluate thiếu tiêu chí ra quyết định ở cả hai lần thử |
+| Sau tinh chỉnh chất lượng | 51,62 s | 2 HTTP 200 | 18.461 | 3/4 | Câu Khá lần đầu lặp đáp án trong stem; lần sửa thiếu độ phủ nguồn |
+| Sau khi thêm feedback cho lượt sửa | 34,96 s | 1 HTTP 200 | 11.081 | 4/4 | Không có lượt sửa; feedback chưa được kích hoạt trong ca này |
+
+Quan sát thủ công: câu Remember hỏi khái niệm nhà nước có đáp án được nguồn hỗ trợ. Câu gắn Understand ở lượt hai chủ yếu hỏi nhắc lại nguyên văn đặc điểm nên nhãn Bloom còn đáng nghi. Câu Analyze lượt một đưa gần hết nội dung đáp án vào stem; đã thêm kiểm tra từ vựng để loại kiểu câu này. Câu Evaluate lượt hai và ba có tiêu chí và hai phương án, nhưng tình huống vẫn thiên về chọn phương án lặp luận điểm nguồn, cần giảng viên thẩm định. Lượt ba tạo đủ 4/4 nhờ một response không cần sửa; không thể quy cải thiện này cho feedback sửa lỗi vì nó không chạy, và ba mẫu là quá ít để kết luận độ ổn định. **Không kết luận chất lượng đạt** từ số câu hợp lệ về cấu trúc. Mục tiêu sinh 20 câu dưới 30 giây chưa đạt trên bằng chứng hiện có; ngay cả lượt 4 câu nhanh nhất cũng mất 34,96 giây.

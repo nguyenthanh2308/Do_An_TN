@@ -1,4 +1,5 @@
 """Provider routing tests isolated from the persistent PostgreSQL test database."""
+import asyncio
 import importlib
 import json
 import uuid
@@ -13,6 +14,16 @@ from app.services.llm_generator import GenerationError, LLMGenerator, QuotaExhau
 
 
 fallback = importlib.import_module("app.services.generation_fallback")
+
+
+def test_kiro_repair_payload_includes_actionable_feedback():
+    slot, chunk = sample()
+    generator = LLMGenerator(api_key="unit")
+    catalog = generator._build_evidence_catalog([chunk])
+    payload, _, _ = fallback.compact_payload(
+        generator, [slot], catalog, [], "ninerouter",
+        [{"slot_index": 1, "instruction": "Do not state the correct conclusion in the stem."}])
+    assert "Do not state the correct conclusion in the stem." in payload["messages"][1]["content"]
 
 
 def sample():
@@ -322,3 +333,73 @@ async def test_gemini_primary_quota_still_falls_back_to_groq(monkeypatch):
     assert len(result.questions) == 1
     assert calls == ["gemini", "groq"]
     assert generator.last_question_provenance[0]["provider"] == "groq"
+
+
+@pytest.mark.asyncio
+async def test_kiro_429_does_not_wait_for_long_retry_after(monkeypatch):
+    slot, chunk = sample()
+    generator = LLMGenerator(api_key="unit")
+    calls = []
+    waits = []
+
+    async def fake_sleep(seconds):
+        waits.append(seconds)
+
+    monkeypatch.setattr(fallback.asyncio, "sleep", fake_sleep)
+
+    class Client:
+        def __init__(self, **_):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def post(self, url, *, json, headers):
+            calls.append(url)
+
+            class Response:
+                status_code = 429
+                headers = {"retry-after": "3600"}
+
+                def json(self):
+                    return {"error": {"message": "SERVICE_REQUEST_RATE_EXCEEDED"}}
+
+            return Response()
+
+    monkeypatch.setattr(fallback.httpx, "AsyncClient", Client)
+    with pytest.raises(GenerationError) as error:
+        await fallback.groq_generate(generator, [slot], [chunk], "vi", [], "ninerouter")
+    assert error.value.code == "RATE_LIMIT"
+    assert calls == [fallback.NINEROUTER_URL]
+    assert waits == []
+
+
+@pytest.mark.asyncio
+async def test_kiro_request_has_total_wall_timeout(monkeypatch):
+    slot, chunk = sample()
+    generator = LLMGenerator(api_key="unit")
+    monkeypatch.setattr(settings, "NINEROUTER_WALL_TIMEOUT_SECONDS", .01)
+    calls = []
+
+    class Client:
+        def __init__(self, **_):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def post(self, url, *, json, headers):
+            calls.append(url)
+            await asyncio.sleep(.1)
+
+    monkeypatch.setattr(fallback.httpx, "AsyncClient", Client)
+    with pytest.raises(GenerationError) as error:
+        await fallback.groq_generate(generator, [slot], [chunk], "vi", [], "ninerouter")
+    assert error.value.code == "NETWORK_ERROR"
+    assert calls == [fallback.NINEROUTER_URL]

@@ -167,14 +167,16 @@ async def execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
         cancelled = False
 
         # One initial pass and at most one supplemental pass for still-unfilled slots.
+        batch_size = (settings.NINEROUTER_BATCH_SIZE
+                      if settings.GENERATION_PRIMARY_PROVIDER == "ninerouter" and settings.NINEROUTER_API_KEY else 5)
         for generation_round in range(2):
             pending = [slot for slot in slots if slot["slot_index"] not in accepted_slots]
             if not pending or stop_error or cancelled:
                 break
             if generation_round:
                 pending = generator.plan_source_focus(pending, chunks, used_quotes)
-            for offset in range(0, len(pending), 5):
-                batch_slots = pending[offset:offset+5]
+            for offset in range(0, len(pending), batch_size):
+                batch_slots = pending[offset:offset+batch_size]
                 async with get_session_factory()() as db:
                     current = await db.get(GenerationJob, job_id)
                     if current.cancel_requested_at is not None:

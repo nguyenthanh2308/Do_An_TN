@@ -5,6 +5,7 @@ import random
 import re
 import asyncio
 import logging
+import time
 from typing import List, Dict, Any, Optional
 import httpx
 from pydantic import ValidationError
@@ -470,11 +471,16 @@ class LLMGenerator:
             try:
                 from app.services.generation_fallback import reserve, record_response
                 estimated_tokens = int(len(json.dumps(payload, ensure_ascii=False)) / 3.5 * 1.25) + 4096
+                reserve_started = time.monotonic()
                 await reserve("gemini", estimated_tokens)
+                quota_wait_ms = (time.monotonic() - reserve_started) * 1000
                 async with httpx.AsyncClient(timeout=45.0) as client:
                     self.last_provider_call_count += 1
+                    request_started = time.monotonic()
                     resp = await client.post(url, json=payload, headers={"x-goog-api-key": self.api_key})
-                    record_response(self, "gemini", self.model_name, resp, pending_slots)
+                    record_response(self, "gemini", self.model_name, resp, pending_slots,
+                                    request_latency_ms=(time.monotonic() - request_started) * 1000,
+                                    quota_wait_ms=quota_wait_ms)
 
                     if resp.status_code == 200:
                         data = resp.json()

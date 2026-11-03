@@ -13,6 +13,26 @@ from app.services.question_quality import bloom_operation_issue, evidence_answer
 
 
 class ClosedBookTests(unittest.TestCase):
+    def test_analyze_rejects_correct_option_repeated_in_stem(self):
+        stem = ("Trong xã hội cộng sản nguyên thủy, quyền lực do toàn xã hội tổ chức ra, "
+                "chưa mang tính giai cấp, phục vụ lợi ích của cả cộng đồng. Khi xuất hiện "
+                "nhà nước thì quyền lực công cộng đặc biệt được thiết lập. Sự khác biệt cơ "
+                "bản nào giữa hai hình thái quyền lực này?")
+        answer = ("Quyền lực trong xã hội cộng sản nguyên thủy phục vụ toàn cộng đồng và "
+                  "chưa mang tính giai cấp, trong khi quyền lực nhà nước là quyền lực công "
+                  "cộng đặc biệt phục vụ giai cấp cầm quyền")
+        raw = {
+            "question_type": "MCQ", "ability_level": "kha", "bloom_level": "Analyze",
+            "stem": stem,
+            "options": [{"text": answer, "is_correct": True}]
+                       + [{"text": f"Phương án khác {i}", "is_correct": False} for i in range(3)],
+            "answer_text": answer, "explanation": "So sánh bản chất quyền lực.", "rubric": [],
+            "sources": [{"chunk_id": uuid.uuid4(), "evidence_quote": answer,
+                         "evidence_start": 0, "evidence_end": len(answer)}],
+        }
+        self.assertEqual(bloom_operation_issue(GeneratedQuestion.model_validate(raw)),
+                         "HIGH_BLOOM_ANSWER_RESTATES_STEM")
+
     def test_external_material_and_evidence_id_are_rejected(self):
         for stem in (
             "Theo nội dung học liệu, hãy chọn đáp án đúng.",

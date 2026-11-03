@@ -50,6 +50,11 @@ def bloom_operation_issue(question: GeneratedQuestion) -> str | None:
         if stem_words and len(set(stem_words) & source_words) / len(set(stem_words)) >= 0.72:
             return "SOURCE_RECALL_AS_HIGH_BLOOM"
 
+    if question.question_type == "MCQ" and question.bloom_level in {"Apply", "Analyze", "Evaluate", "Create"}:
+        answer_terms = _content_words(question.answer_text)
+        if len(answer_terms) >= 10 and len(answer_terms & _content_words(question.stem)) / len(answer_terms) >= 0.90:
+            return "HIGH_BLOOM_ANSWER_RESTATES_STEM"
+
     stem = question.stem.casefold()
     if question.bloom_level == "Evaluate":
         judgment = re.search(r"đánh\s+giá|nhận\s+xét|so\s+sánh|lựa\s+chọn|chọn|quyết\s+định|nên\s+dùng|phù\s+hợp|tối\s+ưu", stem)

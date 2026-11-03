@@ -92,3 +92,13 @@ Tài liệu cũ một chunk tăng lên 15/20 sau sửa bước đầu; không é
 4. Đã quan sát 429 thật khi index và generation OS.pdf; retry generation thành công. Chưa xác minh toàn bộ ngưỡng quota hoặc thử cạn quota ngày. Không tự chuyển sang API trả phí.
 
 SRS/kiến trúc và hai bản Word nguồn không bị đổi trong đợt sửa này. Trang [hợp đồng câu hỏi](../reference/question-contract.md) giải thích adapter mã chứng cứ và dữ liệu chuẩn hóa; không thay hợp đồng API trả cho frontend. Không dùng Git, không xóa dữ liệu/tài liệu cũ. Test sử dụng các database QA riêng.
+
+## Cập nhật tối ưu Kiro ngày 28/10/2026
+
+Job thử 20 MCQ trên học liệu 230 chunk được hủy sau khi đã lưu 16/20 câu; checkpoint trước khi dừng ghi 22 lượt 9Router/Kiro HTTP 200 và 181.142 token. Đây là ca **chưa đạt** cả số lượng lẫn thời gian; không suy ra quota Kiro đã cạn từ các mã HTTP 200. Backend cũ đã dừng, bước khôi phục đặt trạng thái `CANCELLED` và giữ các câu đã lưu.
+
+Đã code nhóm tối đa 4 slot mỗi lượt Kiro, output budget 4.096 token, chuyển provider ngay khi 9Router trả 429, giới hạn toàn bộ một request ở 90 giây và ghi thời gian request/chờ pacing vào checkpoint. Bài giả lập 20 slot hợp lệ dùng 5 request thay vì 10. Sau khi 9Router mở lại, ba lượt thử thật 4 MCQ trên cùng bốn chunk lần lượt đạt 3/4 trong 53,18 giây, 3/4 trong 51,62 giây và 4/4 trong 34,96 giây. Lượt cuối không cần sửa nên chưa chứng minh hiệu quả feedback mới. Đã thêm kiểm tra loại câu mức cao lặp đáp án trong stem và hướng dẫn sửa theo lỗi từng slot; 11 kiểm thử provider và 16 kiểm thử closed-book đạt. Các câu qua validator vẫn phải được giảng viên thẩm định ý nghĩa và Bloom. NFR1.2 và đánh giá nguồn/Bloom vẫn mở; xem [benchmark](BENCHMARK_REPORT.md).
+
+## Kiểm tra mốc 95% ngày 01/11/2026
+
+Database cấu hình tại máy thử chỉ có ba job gần nhất: job 20 câu ngày 28/10 đã `CANCELLED` với 16/20 câu, job 10 câu `SUCCEEDED`, và job 20 câu trước đó `PARTIAL_FAILED`. Không có job mới đang `RUNNING`. Lúc kiểm tra, 9Router nhận kết nối còn backend cổng 8000 không chạy. Vì vậy màn hình cũ hiển thị 95% không chứng minh bản tối ưu mới lại bị kẹt. Frontend đã bổ sung cảnh báo khi polling không kết nối backend và ghi rõ “Tiến độ lúc hủy” cho job `CANCELLED`; `npm run build` đạt. Chưa có job 20 câu end-to-end mới để đo bản tối ưu.

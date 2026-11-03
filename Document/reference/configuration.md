@@ -21,11 +21,17 @@ Generation có thêm [Groq dự phòng](../specifications/changes/CHANGE_REQUEST
 | `GROQ_MAX_COMPLETION_TOKENS` | `1536` | Dự trữ output cho từng request 1–2 slot, gồm phần reasoning theo provider |
 | `NINEROUTER_GENERATION_RPM_BUDGET` | `4` | Mức pacing nội bộ thử nghiệm; không phải quota Kiro |
 | `NINEROUTER_GENERATION_TPM_BUDGET` | `30000` | Trần token bảo thủ theo ứng dụng; không phải quota Kiro |
-| `NINEROUTER_MAX_COMPLETION_TOKENS` | `2048` | Output tối đa cho từng request Kiro |
+| `NINEROUTER_BATCH_SIZE` | `4` | Số slot tối đa mỗi request Kiro; nhóm có thể tách nhỏ nếu vượt ngân sách context |
+| `NINEROUTER_MAX_COMPLETION_TOKENS` | `4096` | Output tối đa cho từng request Kiro; tăng theo nhóm 4 slot |
+| `NINEROUTER_WALL_TIMEOUT_SECONDS` | `90` | Giới hạn thời gian toàn bộ một request 9Router, kể cả stream kéo dài; quá hạn sẽ chuyển provider nếu khả dụng |
 
 Groq dùng `tiktoken==0.14.0`, encoding `o200k_harmony` cho model GPT-OSS; cộng 25% và 256 token để chừa envelope, rồi đối chiếu usage thật. Nếu tokenizer chưa sẵn sàng, dùng ước lượng byte bảo thủ, có thể chậm hơn. 9Router/Kiro dùng endpoint OpenAI-compatible cục bộ; bản đang thử trả SSE và có thể bọc JSON trong Markdown, backend đã xử lý cả hai. Không tải model/GPU local. Quota ngày vẫn do provider thi hành; không có bộ đếm số dư account live.
 
 `provider_model` sau checkpoint là model thực tế hoặc `mixed`; `checkpoint_json.question_provenance` ghi từng slot. API/exam schema không đổi. Cooldown quota ngày bảo thủ 24 h và lỗi tạm sau retry 60 s nằm trong RAM, mất khi restart; không đại diện thời điểm reset provider.
+
+Từ bản tối ưu ngày 28/10, Kiro trả 429 sẽ chuyển sang Gemini ngay nếu Gemini khả dụng, không chờ toàn bộ `Retry-After` của 9Router. Một request 9Router bị giới hạn tổng thời gian 90 giây; timeout cũng chuyển provider nếu khả dụng. `checkpoint_json.provider_events` ghi `request_latency_ms` và `quota_wait_ms` để tách thời gian gọi model với thời gian pacing. Thay đổi này cần khởi động lại backend; các job đang chạy từ tiến trình cũ không nhận mã mới. Bài thử giả lập 20 slot hợp lệ giảm từ 10 xuống 5 request Kiro; đây chưa phải đo hiệu năng hoặc tỷ lệ câu hợp lệ trên model thật.
+
+Nếu một slot bị loại, lượt sửa nhận phản hồi ngắn theo mã lỗi chất lượng. Bộ kiểm tra cũng loại MCQ bậc cao khi đáp án đúng gần như chỉ lặp lại nội dung stem; đây là bộ lọc từ vựng bảo thủ, không thay thế việc giảng viên soát xét ngữ nghĩa.
 
 Ảnh ngày 23/10 xác nhận Gemini generation 15 RPM/250K input TPM/500 RPD, embedding 100 RPM/30K TPM/1K RPD; Groq 30 RPM/8K TPM/1K RPD/200K TPD. Không dùng ảnh ngày trước hoặc biến cấu hình app như cam kết quota tương lai. [Bằng chứng và giới hạn](../reports/GROQ_FALLBACK_REPORT_20261023.md).
 

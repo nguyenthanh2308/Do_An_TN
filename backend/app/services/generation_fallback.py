@@ -70,10 +70,15 @@ def strict_schema(value):
     return result
 
 
-def record_response(generator, provider, model, response, slots, reservation=None, parsed_body=None):
+def record_response(generator, provider, model, response, slots, reservation=None, parsed_body=None,
+                    request_latency_ms=None, quota_wait_ms=None):
     """Only allow-listed metadata reaches checkpoints, never payloads or credentials."""
     event = {"provider": provider, "model": model, "http_status": response.status_code,
              "slot_indices": [slot["slot_index"] for slot in slots]}
+    if request_latency_ms is not None:
+        event["request_latency_ms"] = max(0, int(request_latency_ms))
+    if quota_wait_ms is not None:
+        event["quota_wait_ms"] = max(0, int(quota_wait_ms))
     if provider == "groq":
         event["rate_limit_headers"] = {key: str(response.headers[key])[:64] for key in (
             "x-ratelimit-limit-requests", "x-ratelimit-limit-tokens", "x-ratelimit-remaining-requests",
@@ -129,7 +134,7 @@ def parse_question_json(content):
     return json.loads(match.group(1) if match else content)
 
 
-def compact_payload(generator, slots, full_catalog, existing_stems, provider="groq"):
+def compact_payload(generator, slots, full_catalog, existing_stems, provider="groq", repair_feedback=None):
     from app.services.llm_generator import GENERATION_RESPONSE_SCHEMA, GenerationError
     schema = strict_schema(GENERATION_RESPONSE_SCHEMA)
     exam_profile = slots[0].get("exam_profile", "BALANCED") if slots else "BALANCED"
@@ -157,7 +162,9 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
         "A true/false paraphrase is Remember. Analyze needs interacting case facts; "
         "Evaluate needs a concrete proposal or competing options plus a criterion and reasoned choice. "
         "If the assigned type cannot express the required Bloom level, omit that slot. Check actual reasoning before labeling. "
-        "Do not give away the correct option or its cause in the stem. "
+        "Do not state the correct option's conclusion or distinction in the stem; provide only case facts. "
+        "For Evaluate MCQ, name two competing proposals and state an explicit 'theo tieu chi' decision criterion in the stem. "
+        "Do not just ask which statement describes a source fact. "
         "High-Bloom true/false needs a new case, not a restated quote. "
         "Do not repeat existing stems. Return only the required JSON."
     )
@@ -176,7 +183,8 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
         text = json.dumps({"slots": compact_slots,
                            "evidence": [{"evidence_id": key, "quote": source["evidence_quote"]}
                                         for key, source in catalog.items()],
-                           "avoid_stems": existing_stems[-4:]}, ensure_ascii=False)
+                           "avoid_stems": existing_stems[-4:],
+                           "repair_feedback": repair_feedback or []}, ensure_ascii=False)
         if provider == "ninerouter":
             # Kiro's OpenAI-compatible gateway may not implement response_format.
             # Include the shape in the prompt; local validation remains authoritative.
@@ -231,7 +239,8 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
     full_catalog = generator._build_evidence_catalog(chunks)
     accepted = {}
     generator._fallback_accepted = accepted
-    groups = [slots[offset:offset + 2] for offset in range(0, len(slots), 2)]
+    group_size = settings.NINEROUTER_BATCH_SIZE if provider == "ninerouter" else 2
+    groups = [slots[offset:offset + group_size] for offset in range(0, len(slots), group_size)]
     fitting_groups = []
     for group in groups:
         try:
@@ -241,24 +250,42 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
             if error.code != "GENERATION_BUDGET_TOO_LARGE" or len(group) == 1:
                 raise
             fitting_groups.extend([[slot] for slot in group])
-    # One or two slots per request; each group is budgeted independently.
+    # Each group is budgeted independently; Groq retains its smaller request size.
     for group in fitting_groups:
         pending = group
         for repair in range(2):
+            repair_hints = []
+            if repair:
+                feedback_by_code = {
+                    "EVALUATE_MISSING_DECISION_CRITERIA": "State two competing proposals and an explicit decision criterion in the stem.",
+                    "HIGH_BLOOM_ANSWER_RESTATES_STEM": "Do not state the correct conclusion in the stem; require a new inference from case facts.",
+                    "LOW_EVIDENCE_STEM_COVERAGE": "Use only case facts supported by the supplied evidence; cite the relevant evidence ids.",
+                    "LOW_EVIDENCE_ANSWER_COVERAGE": "The correct answer must follow from the cited evidence, without invented claims.",
+                }
+                pending_indices = {slot["slot_index"] for slot in pending}
+                repair_hints = [{"slot_index": diagnostic["slot_index"], "instruction": feedback_by_code[diagnostic["code"]]}
+                                for diagnostic in generator.last_diagnostics
+                                if diagnostic.get("slot_index") in pending_indices and diagnostic.get("code") in feedback_by_code]
             payload, catalog, tokens = compact_payload(generator, pending, full_catalog,
-                existing_stems + [question.stem for question in accepted.values()], provider)
+                existing_stems + [question.stem for question in accepted.values()], provider, repair_hints)
             response = None
             for attempt in range(4):
+                reserve_started = time.monotonic()
                 reservation = await reserve(provider, tokens)
+                quota_wait_ms = (time.monotonic() - reserve_started) * 1000
                 try:
                     async with httpx.AsyncClient(timeout=60) as client:
                         async with generator.provider_semaphore:
                             generator.last_provider_call_count += 1
-                            response = await client.post(
+                            request_started = time.monotonic()
+                            request = client.post(
                                 NINEROUTER_URL if provider == "ninerouter" else GROQ_URL,
                                 json=payload,
                                 headers={"Authorization": "Bearer " + (settings.NINEROUTER_API_KEY if provider == "ninerouter"
                                                                          else settings.GROQ_API_KEY)})
+                            response = (await asyncio.wait_for(request, timeout=settings.NINEROUTER_WALL_TIMEOUT_SECONDS)
+                                        if provider == "ninerouter" else await request)
+                            request_latency_ms = (time.monotonic() - request_started) * 1000
                 except httpx.ConnectError:
                     if provider == "ninerouter":
                         raise ProviderUnavailableError("9Router cục bộ chưa chạy hoặc không thể kết nối.") from None
@@ -267,6 +294,8 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                     await asyncio.sleep([2,8,32][attempt])
                     continue
                 except (httpx.RequestError, asyncio.TimeoutError):
+                    if provider == "ninerouter":
+                        raise GenerationError("NETWORK_ERROR", "9Router không hoàn tất yêu cầu trong thời hạn.") from None
                     if attempt == 3:
                         raise GenerationError("NETWORK_ERROR", "Không kết nối được provider dự phòng.") from None
                     await asyncio.sleep([2,8,32][attempt])
@@ -279,7 +308,7 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                         generator.last_diagnostics.append({"code": "INVALID_GENERATION_JSON"})
                 record_response(generator, provider,
                     settings.NINEROUTER_GENERATION_MODEL if provider == "ninerouter" else settings.GROQ_GENERATION_MODEL,
-                    response, pending, reservation, parsed_body)
+                    response, pending, reservation, parsed_body, request_latency_ms, quota_wait_ms)
                 if response.status_code == 200:
                     break
                 if response.status_code in (401,403,404):
@@ -291,6 +320,10 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                         code_text = ""
                     if any(marker in code_text for marker in ("tokens per day", "requests per day", "tpd", "rpd")):
                         raise QuotaExhaustedError("Đã hết quota provider dự phòng trong ngày.")
+                    if provider == "ninerouter":
+                        # 9Router has already handled its own account rotation/retries.
+                        # A returned 429 must release this job promptly for Gemini failover or cancellation.
+                        raise GenerationError("RATE_LIMIT", "Kiro qua 9Router đang giới hạn lượt gọi.")
                 if response.status_code != 429 and response.status_code < 500:
                     raise GenerationError("API_ERROR", f"Provider dự phòng từ chối yêu cầu (HTTP {response.status_code}).")
                 if attempt == 3:
