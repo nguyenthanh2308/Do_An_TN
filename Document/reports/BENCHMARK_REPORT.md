@@ -1,4 +1,27 @@
-# Báo cáo benchmark PHASE 7 — cập nhật 23/10/2026
+# Báo cáo benchmark PHASE 7 — cập nhật 04/11/2026
+
+## Sau tối ưu worker/transport và chọn ứng viên — 04/11/2026
+
+Browser thật chạy tuần tự cùng học liệu QA TXT 12.279 byte, 6 chunk; MCQ BALANCED 40/40/20. Model route ghi nhận `kr/claude-sonnet-4.5`, embedding `gemini-embedding-001`; môi trường Windows/Ryzen 5 5600H/RAM 23,39 GiB, Python 3.13.15/httpx 0.28.1, Chromium 151.0.7922.34/Playwright 1.64.1. Giữ cache giữa các lượt.
+
+| Cỡ đề | n | Số câu qua tự động / trạng thái | Thời gian đến terminal | Request generation / usage token |
+| --- | ---: | --- | ---: | ---: |
+| 5 | 1 | 5/5 SUCCEEDED | 34,624 s | 1 / 9.153 |
+| 10 | 1 | 10/10 SUCCEEDED | 135,773 s | 6 / 49.503 |
+| 15 | 1 | 15/15 SUCCEEDED | 209,882 s | 8 / 68.223 |
+| 20 | 1 | 20/20 SUCCEEDED | 322,981 s | 12 / 107.593 |
+
+27/27 generation HTTP 200, không quan sát lỗi quota; terminal lỗi 0/4 trong **vòng cuối này**. Giữ các vòng trước, kể cả vòng 20 RUNNING đến timeout/hủy trước sửa lỗi unique thứ tự. Không dùng bốn cỡ đề khác nhau để tính p50/p90/p95; chưa đạt mục tiêu 30 giây hoặc benchmark thống kê. Soát cả 50 câu vẫn phát hiện đáp án/tình huống/Bloom cần sửa, mọi đề giữ DRAFT. [Báo cáo và mọi vòng đo](GENERATION_LADDER_OPTIMIZATION_20261104.md), [so sánh thô](../evidence/generation-ladder-20261104T091734Z-4fe06f/comparison.json), [postcheck DB](../evidence/generation-ladder-20261104T091734Z-4fe06f/postcheck.json). Các phần sau là mốc lịch sử, không phải code mới nhất.
+
+## Quan sát UI thật 20 MCQ qua Kiro — 04/11/2026
+
+Một job browser thật, 20 MCQ, BALANCED 40/40/20 trên học liệu QA TXT 6 chunk. Kết quả **PARTIAL_FAILED 13/20 sau 486,32 s**, không đạt số lượng hoặc thời gian mục tiêu. UI ở 95% trong 172,33 s, valid_count vẫn tăng 12 → 13 trong khoảng này.
+
+13 generation requests đều HTTP 200, model ID checkpoint `kr/claude-sonnet-4.5`; tổng request latency 448,238 s, pacing 21,437 s, usage 141.246 token; 6 batch có lượt sửa. Không quan sát 429 hoặc hết quota ngày. Tỷ lệ slot không đạt 7/20 = 35%; tỷ lệ HTTP generation lỗi 0/13; job kết thúc một phần 1/1. Không đồng nhất các tỷ lệ này với tỷ lệ đúng chuyên môn.
+
+Upload → READY 5,61 s có dùng cache còn lưu. Python 3.13.15/httpx 0.28.1, ChromaDB 1.5.9, Gemini embedding `gemini-embedding-001`; Chromium 151.0.7922.34/Playwright 1.64.1; Windows 11, Ryzen 5 5600H, RAM 23,39 GiB. Generation qua 9Router cục bộ, ngân sách ứng dụng 4 RPM/30.000 TPM; không phải hạn mức tài khoản xác minh trực tiếp từ nhà cung cấp.
+
+**n=1, không tính p50/p90/p95 và chưa đạt benchmark.** Soát 13 câu còn lỗi về tính duy nhất đáp án, Bloom và dữ kiện tình huống. Hai file xuất QA chỉ có 13 câu; đề đã trả DRAFT. [Báo cáo UI](UI_20_QUESTIONS_REPORT_20261104.md), [số đo](../evidence/ui20-20261104T074824Z/metrics.json), [checkpoint và tiến độ](../evidence/ui20-20261104T074824Z/result.json), [soát nội dung](../evidence/ui20-20261104T074824Z/manual-review.md). Giữ các phép đo lịch sử phía dưới theo cấu hình riêng, không gộp vào mẫu mới.
 
 ## Bổ sung Groq fallback và kiểm tra demo — 23/10
 

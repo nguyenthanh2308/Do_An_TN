@@ -108,8 +108,9 @@ async def test_groq_unknown_evidence_cannot_be_accepted(monkeypatch):
     async def failed(*_):raise QuotaExhaustedError()
     monkeypatch.setattr(generator,"_call_gemini_api_with_retry",failed)
     requests=provider(monkeypatch,generator,slots,chunk,unknown=True)
-    with pytest.raises(GenerationError):
+    with pytest.raises(GenerationError) as error:
         await generator.generate_questions(slots,[chunk])
+    assert error.value.code == "NO_VALID_QUESTIONS"
     assert len(requests)<=2
 
 

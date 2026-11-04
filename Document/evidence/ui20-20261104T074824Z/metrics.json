@@ -1,0 +1,36 @@
+{
+  "final_exam_status_in_db": "DRAFT",
+  "repair_batches": 6,
+  "provider_call_count": 13,
+  "models": {
+    "kr/claude-sonnet-4.5": 13
+  },
+  "provider_http_statuses": {
+    "200": 13
+  },
+  "request_latency_seconds": 448.238,
+  "quota_wait_seconds": 21.437,
+  "provider_total_tokens": 141246,
+  "ability_counts": {
+    "trung_binh": 8,
+    "kha": 5
+  },
+  "bloom_counts": {
+    "Remember": 4,
+    "Understand": 4,
+    "Apply": 4,
+    "Analyze": 1
+  },
+  "time_at_95_percent_seconds": 172.33,
+  "local_start": "2026-11-04T14:48:36.122773+07:00",
+  "local_end": "2026-11-04T14:56:39.997025+07:00",
+  "python": "3.13.15",
+  "httpx": "0.28.1",
+  "chromadb": "1.5.9",
+  "playwright": "1.64.1",
+  "os": "Windows-11-10.0.26300-SP0",
+  "chunk_target_tokens": 800,
+  "chunk_overlap_tokens": 150,
+  "ninerouter_rpm_budget": 4,
+  "ninerouter_tpm_budget": 30000
+}

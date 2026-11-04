@@ -1,0 +1,67 @@
+{
+  "review_scope": "Latest candidate run, all five newly generated questions; independent of previous-run judgments",
+  "exam_id": "abf6afce-2d98-4d20-b594-990faf77162e",
+  "job_id": "980b6efa-a5f2-4fb9-8b3e-4388aec7c51d",
+  "requested_count": 5,
+  "reviewed_count": 5,
+  "academic_approval": false,
+  "overall": "technical_quantity_met_but_bloom_needs_revision",
+  "limitations": "Manual QA assessment of the displayed questions, answer choices and supplied quotes. Not faculty approval or a statistically validated quality score.",
+  "questions": [
+    {
+      "order_index": 1,
+      "question_id": "cca5a1e4-2908-4f77-83a3-30d76eb3fb0a",
+      "verdict": "acceptable_basic",
+      "correct_answer_unique": "yes_against_supplied_choices",
+      "source_entailment": "direct",
+      "case_facts": "self_contained_recall",
+      "bloom": {"assigned": "Remember", "assessment": "appropriate"},
+      "flags": [],
+      "note_vi": "Đáp án duy nhất nêu đủ ba thành phần của nguồn. Có thể biên tập yêu cầu kiểm thử hoàn chỉnh thành yêu cầu có thể kiểm thử để thống nhất thuật ngữ với ý testable requirement."
+    },
+    {
+      "order_index": 2,
+      "question_id": "3706979a-3e94-477e-8bab-990d1148dec3",
+      "verdict": "revise_partly_true_distractor",
+      "correct_answer_unique": "best_general_definition_but_partial_truth_in_option_A",
+      "source_entailment": "direct_for_marked_answer",
+      "case_facts": "self_contained_concept_question",
+      "bloom": {"assigned": "Understand", "assessment": "low_Understand_or_Remember"},
+      "flags": ["PARTLY_TRUE_DISTRACTOR", "LOW_REASONING_DEMAND"],
+      "note_vi": "Đáp án B phân biệt đầy đủ danh tính và quyền trên tài nguyên. A mô tả cơ chế mật khẩu/vai trò có thể đúng ở một hệ thống cụ thể, dù không phải định nghĩa tổng quát. Nên dùng nhiễu sai rõ ràng nhưng cùng chủ đề, hoặc hỏi định nghĩa phân biệt chính xác nhất."
+    },
+    {
+      "order_index": 3,
+      "question_id": "bd3c0dee-50b4-493c-8ee5-c479cda3c9eb",
+      "verdict": "content_supported_but_bloom_overstated",
+      "correct_answer_unique": "yes_as_the_stated_primary_reason",
+      "source_entailment": "direct_near_verbatim_reason",
+      "case_facts": "sufficient_for_basic_concept_question",
+      "bloom": {"assigned": "Analyze", "assessment": "Understand_or_simple_Apply"},
+      "flags": ["STATED_REASON_AS_ANALYZE", "EASY_DISTRACTORS"],
+      "note_vi": "Stem chỉ hỏi lại tại sao không giữ transaction mở trong lúc chờ AI; đáp án gần nguyên văn lý do của nguồn. Chưa có trình tự giao dịch, nhiều yếu tố hoặc hành vi quan sát cần phân tích. Nhãn Analyze chưa được chứng minh; các nhiễu timeout tự động 30 giây và cấm gọi API trong transaction rất dễ loại."
+    },
+    {
+      "order_index": 4,
+      "question_id": "1b184607-6a59-494e-a997-646ee227f6b4",
+      "verdict": "acceptable_simple_application",
+      "correct_answer_unique": "yes_against_supplied_choices",
+      "source_entailment": "direct_rule_applied_to_counts",
+      "case_facts": "sufficient_requested_and_accepted_counts",
+      "bloom": {"assigned": "Apply", "assessment": "simple_Apply"},
+      "flags": ["LOW_COMPLEXITY"],
+      "note_vi": "8 slot, 5 câu hợp lệ và 3 câu không đạt đủ để áp dụng quy tắc bộ đếm. D phù hợp; B có số thiếu đúng nhưng thêm yêu cầu thử lại ngay không có căn cứ. Câu dùng được ở mức vận dụng đơn giản."
+    },
+    {
+      "order_index": 5,
+      "question_id": "9d75aaa5-b72e-4452-87e6-108d57b8972a",
+      "verdict": "content_supported_but_high_bloom_not_met",
+      "correct_answer_unique": "yes_under_taught_job_state_policy",
+      "source_entailment": "direct_rule_application",
+      "case_facts": "sufficient_requested_and_saved_counts",
+      "bloom": {"assigned": "Evaluate", "assessment": "Apply"},
+      "flags": ["RULE_APPLICATION_AS_EVALUATE", "NO_GENUINE_TRADEOFF", "NARROW_TOPIC_OVERLAP_WITH_QUESTION_4"],
+      "note_vi": "6/10 và chưa đủ là áp dụng quy tắc PARTIAL_FAILED trong nguồn. Các phương án còn lại đều vi phạm quy tắc hoặc xóa kết quả tốt; không có hai phương án khả thi và đánh đổi cần đánh giá. Nêu tiêu chí giữ lại kết quả chưa đủ để đạt Evaluate. Cùng câu 4 chiếm hai trên năm câu quanh kết quả sinh một phần, nên độ phủ chủ đề còn hẹp."
+    }
+  ]
+}

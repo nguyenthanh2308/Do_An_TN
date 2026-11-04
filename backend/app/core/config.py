@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     GROQ_GENERATION_TPM_BUDGET: int = Field(default=7000, ge=1)
     NINEROUTER_GENERATION_RPM_BUDGET: int = Field(default=4, ge=1)
     NINEROUTER_GENERATION_TPM_BUDGET: int = Field(default=30000, ge=1)
-    NINEROUTER_BATCH_SIZE: int = Field(default=4, ge=1, le=5)
+    NINEROUTER_BATCH_SIZE: int = Field(default=5, ge=1, le=5)
     NINEROUTER_WALL_TIMEOUT_SECONDS: float = Field(default=90, ge=10, le=600)
     NINEROUTER_MAX_COMPLETION_TOKENS: int = Field(default=4096, ge=256, le=4096)
     GROQ_MAX_COMPLETION_TOKENS: int = Field(default=1536, ge=256, le=4096)

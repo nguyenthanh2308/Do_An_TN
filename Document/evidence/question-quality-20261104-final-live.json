@@ -1,0 +1,76 @@
+{
+  "run_at_utc": "2026-11-04T02:52:08.148975+00:00",
+  "document_id": "eb76ab02-4ec1-4f9c-8fb7-111d5f0f31b6",
+  "document_title": "Triết học Mac-Lenin: Chương 2",
+  "requested_count": 5,
+  "returned_count": 0,
+  "accepted_after_local_checks": 0,
+  "error_code": "INVALID_GENERATION_JSON",
+  "provider_events": [
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "request_latency_ms": 9198,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 5769,
+      "completion_tokens": 303,
+      "total_tokens": 6072
+    },
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "request_latency_ms": 8825,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 5808,
+      "completion_tokens": 378,
+      "total_tokens": 6186
+    },
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        5
+      ],
+      "request_latency_ms": 12510,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 6280,
+      "completion_tokens": 547,
+      "total_tokens": 6827
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "INVALID_GENERATION_JSON"
+    },
+    {
+      "code": "INVALID_GENERATION_JSON"
+    },
+    {
+      "code": "NINEROUTER_UNFILLED_SLOTS"
+    },
+    {
+      "code": "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+      "slot_index": 5
+    },
+    {
+      "code": "NINEROUTER_UNFILLED_SLOTS"
+    }
+  ],
+  "repair_count": 1,
+  "questions": []
+}

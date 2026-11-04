@@ -1,0 +1,15 @@
+{
+  "recorded_at_utc": "2026-11-04T09:20:21.168183+00:00",
+  "passed": 143,
+  "skipped": 1,
+  "subtests_passed": 13,
+  "duration_seconds": 39.79,
+  "generation_credentials_in_pytest": "test-only for Kiro/Groq",
+  "new_regressions": [
+    "test_generation_optimization.py",
+    "test_generation_wire.py",
+    "test_job_finalization.py",
+    "test_generation_alternatives.py"
+  ],
+  "unique_order_failure_reproduced_before_fix": true
+}

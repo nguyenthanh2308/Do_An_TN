@@ -1,0 +1,279 @@
+{
+  "id": "abf6afce-2d98-4d20-b594-990faf77162e",
+  "title": "Đề thi tự động - 04/11/2026 09:17",
+  "document_id": "9833376f-9abf-43c0-9f5b-a5855b738802",
+  "job_id": "980b6efa-a5f2-4fb9-8b3e-4388aec7c51d",
+  "total_questions": 5,
+  "ability_distribution": {
+    "kha": 40,
+    "gioi": 20,
+    "trung_binh": 40
+  },
+  "review_status": "DRAFT",
+  "created_at": "2026-11-04T09:17:44.921511Z",
+  "updated_at": "2026-11-04T09:18:16.051229Z",
+  "questions": [
+    {
+      "id": "cca5a1e4-2908-4f77-83a3-30d76eb3fb0a",
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Remember",
+      "stem": "Một yêu cầu kiểm thử hoàn chỉnh cần bao gồm những thành phần nào?",
+      "order_index": 1,
+      "answers": [
+        {
+          "id": "b6f86fcb-be8b-4cb4-8860-07fa41a6c46f",
+          "answer_text": "Điều kiện đầu vào, kịch bản thực thi và báo cáo lỗi",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "f0f7e2c8-6f64-430b-ab38-16fb38df2155",
+          "answer_text": "Mô tả chức năng, dữ liệu đầu vào và thời gian thực hiện",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "ff3e4117-d7dc-4db5-965e-707bcb41e896",
+          "answer_text": "Điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể",
+          "is_correct": true,
+          "option_order": 3,
+          "explanation": "Yêu cầu kiểm thử phải có điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể.",
+          "rubric_json": null
+        },
+        {
+          "id": "b0471c83-240d-48cc-a094-4abc794e0a16",
+          "answer_text": "Kết quả mong đợi, môi trường kiểm thử và người thực hiện",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "e2a1a456-2dfc-48e6-a919-2f60c1d88715",
+          "evidence_start": 535,
+          "evidence_end": 627,
+          "evidence_quote": "Một yêu cầu kiểm thử được cần có điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể.",
+          "retrieval_score": 0.7858484983444214
+        }
+      ]
+    },
+    {
+      "id": "3706979a-3e94-477e-8bab-990d1148dec3",
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Understand",
+      "stem": "Trong hệ thống bảo mật, xác thực và phân quyền khác nhau như thế nào?",
+      "order_index": 2,
+      "answers": [
+        {
+          "id": "8db6f831-a277-4896-b2de-839aae36b7f8",
+          "answer_text": "Xác thực kiểm tra mật khẩu đúng hay sai, phân quyền kiểm tra vai trò của người dùng",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "7136f93b-6b1c-405f-a0ba-a7d87c5b3fa6",
+          "answer_text": "Xác thực xác định người dùng là ai, phân quyền xác định người dùng được làm gì trên tài nguyên nào",
+          "is_correct": true,
+          "option_order": 2,
+          "explanation": "Xác thực trả lời người dùng là ai, phân quyền trả lời người dùng được làm gì trên tài nguyên nào.",
+          "rubric_json": null
+        },
+        {
+          "id": "aff75fe1-547a-4e8d-97df-180894704342",
+          "answer_text": "Xác thực mã hóa dữ liệu truyền đi, phân quyền giải mã dữ liệu nhận về",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "48061c71-9367-431c-9f89-f59e314c6b1f",
+          "answer_text": "Xác thực ghi lại lịch sử truy cập, phân quyền chặn các yêu cầu không hợp lệ",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "794ef199-5a7b-4052-b908-79178fc1a05a",
+          "evidence_start": 10,
+          "evidence_end": 129,
+          "evidence_quote": "Bảo mật và phân quyền\nXác thực trả lời người dùng là ai; phân quyền trả lời người dùng được làm gì trên tài nguyên nào.",
+          "retrieval_score": 0.7826773524284363
+        }
+      ]
+    },
+    {
+      "id": "bd3c0dee-50b4-493c-8ee5-c479cda3c9eb",
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Analyze",
+      "stem": "Một ứng dụng gọi dịch vụ AI qua mạng để phân tích văn bản, đồng thời cần cập nhật trạng thái vào cơ sở dữ liệu. Tại sao không nên giữ giao dịch cơ sở dữ liệu mở trong suốt lúc chờ dịch vụ AI trả về?",
+      "order_index": 3,
+      "answers": [
+        {
+          "id": "418f2c75-1a81-46fa-9fb5-fe720b210263",
+          "answer_text": "Vì kéo dài thời gian giữ tài nguyên cơ sở dữ liệu, ảnh hưởng hiệu năng hệ thống",
+          "is_correct": true,
+          "option_order": 1,
+          "explanation": "Giữ giao dịch mở khi chờ dịch vụ mạng kéo dài thời gian giữ tài nguyên cơ sở dữ liệu, gây nghẽn hệ thống.",
+          "rubric_json": null
+        },
+        {
+          "id": "3929d6a0-2aaf-4f90-b137-a8b127c8d8a6",
+          "answer_text": "Vì dịch vụ AI có thể không hỗ trợ giao dịch phân tán",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "ce8d8183-7f81-4d5e-b4e5-70fe374eb78d",
+          "answer_text": "Vì giao dịch sẽ tự động rollback nếu dịch vụ AI mất quá 30 giây",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "669d2b4a-6015-469f-a4c3-19dee186708f",
+          "answer_text": "Vì cơ sở dữ liệu không cho phép gọi API bên ngoài trong giao dịch",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "4aff9378-943a-4f82-b8d4-5cb35283cf7b",
+          "evidence_start": 1739,
+          "evidence_end": 1854,
+          "evidence_quote": "Không giữ giao dịch mở trong khi chờ dịch vụ AI qua mạng vì điều đó kéo dài thời gian giữ tài nguyên cơ sở dữ liệu.",
+          "retrieval_score": 0.7809637188911438
+        }
+      ]
+    },
+    {
+      "id": "1b184607-6a59-494e-a997-646ee227f6b4",
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Apply",
+      "stem": "Hệ thống sinh câu hỏi yêu cầu tạo 8 câu cho một đề thi. Sau khi chạy, hệ thống tạo được 5 câu hợp lệ và chấp nhận, nhưng 3 câu còn lại không đạt yêu cầu. Bộ đếm tiến độ nên hiển thị trạng thái như thế nào?",
+      "order_index": 4,
+      "answers": [
+        {
+          "id": "613aa149-2985-4022-b1e0-7323351438cb",
+          "answer_text": "8 trên 8 câu đã xử lý, tác vụ hoàn thành thành công",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "f8f745fa-ad9f-41f9-b919-5f56747b6f76",
+          "answer_text": "3 trên 8 câu còn thiếu, cần thử lại ngay lập tức",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "1ed0e194-f54c-4887-be37-a0875900162b",
+          "answer_text": "0 trên 8 câu vì chưa đủ số lượng, bỏ qua kết quả hiện có",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "ff5a497f-0161-4520-8ccd-a5a262e2918e",
+          "answer_text": "5 trên 8 câu hoàn thành, không đạt yêu cầu đầy đủ",
+          "is_correct": true,
+          "option_order": 4,
+          "explanation": "Bộ đếm phải phản ánh số slot yêu cầu và số slot đã có câu được chấp nhận, không cộng lặp khi thử lại.",
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "51f1bd39-48c5-47a9-8418-b96391cd3863",
+          "evidence_start": 303,
+          "evidence_end": 413,
+          "evidence_quote": "Bộ đếm phải phản ánh số slot yêu cầu và số slot đã có câu được chấp nhận, không cộng lặp một slot khi thử lại.",
+          "retrieval_score": 0.7557239532470703
+        }
+      ]
+    },
+    {
+      "id": "9d75aaa5-b72e-4452-87e6-108d57b8972a",
+      "question_type": "MCQ",
+      "ability_level": "gioi",
+      "bloom_level": "Evaluate",
+      "stem": "Hệ thống sinh câu hỏi yêu cầu tạo 10 câu. Sau khi chạy, hệ thống tạo được 6 câu hợp lệ nhưng còn thiếu 4 câu. Theo tiêu chí ưu tiên giữ lại kết quả tốt đã có và cho phép tiếp tục hoàn thiện sau, nên chọn phương án xử lý nào?",
+      "order_index": 5,
+      "answers": [
+        {
+          "id": "278acdb4-723d-4b44-9c21-575a548ca8f2",
+          "answer_text": "Đặt trạng thái PARTIAL_FAILED, giữ lại 6 câu đã tạo và lưu tiến độ để thử lại sau",
+          "is_correct": true,
+          "option_order": 1,
+          "explanation": "PARTIAL_FAILED giữ lại bản nháp khi đã có một số câu hợp lệ nhưng chưa đủ, không xóa kết quả tốt.",
+          "rubric_json": null
+        },
+        {
+          "id": "5c2149b7-1771-4e0c-844f-fb1e6fe810ea",
+          "answer_text": "Đặt trạng thái SUCCEEDED vì đã tạo được hơn một nửa số câu yêu cầu",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "8de195ba-5cae-4839-980f-e5a06dd4d13d",
+          "answer_text": "Đặt trạng thái FAILED và xóa toàn bộ 6 câu để đảm bảo tính đồng nhất của đề thi",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "06d79946-4b36-44ab-81e9-4545ce1c46b7",
+          "answer_text": "Đặt trạng thái RUNNING và tự động thử lại ngay lập tức cho đến khi đủ 10 câu",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "51f1bd39-48c5-47a9-8418-b96391cd3863",
+          "evidence_start": 199,
+          "evidence_end": 302,
+          "evidence_quote": "Nếu đã lưu được một số câu nhưng chưa đủ, PARTIAL_FAILED phải giữ lại bản nháp thay vì xóa kết quả tốt.",
+          "retrieval_score": 0.7557239532470703
+        },
+        {
+          "chunk_id": "51f1bd39-48c5-47a9-8418-b96391cd3863",
+          "evidence_start": 142,
+          "evidence_end": 198,
+          "evidence_quote": "SUCCEEDED chỉ phù hợp khi đủ số câu hợp lệ theo yêu cầu.",
+          "retrieval_score": 0.7557239532470703
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "review_method": "Manual reading of all saved stems, options, marked answers, Bloom labels and source quotes; no judging-provider calls.",
+  "exam_path": "exam.json",
+  "requested_question_count": 15,
+  "saved_question_count": 15,
+  "academic_approval": false,
+  "overall": "Technical15/15; content/Bloom review still requires revisions and does not establish academic acceptance.",
+  "clearly_acceptable_indices": [
+    1,
+    5,
+    12
+  ],
+  "acceptable_with_minor_note_indices": [
+    2,
+    7,
+    10
+  ],
+  "requires_review_or_revision_indices": [
+    3,
+    4,
+    6,
+    8,
+    9,
+    11,
+    13,
+    14,
+    15
+  ],
+  "questions": [
+    {
+      "index": 1,
+      "status": "acceptable_basic",
+      "severity": "Low",
+      "finding": "The marked answer gives the three components in the source and Remember is appropriate."
+    },
+    {
+      "index": 2,
+      "status": "acceptable_with_minor_note",
+      "severity": "Low",
+      "finding": "The answer correctly explains the complementary identity and permission roles; a simple Understand classification is defensible. Distractors assign obviously unrelated functions.",
+      "fix": "Use plausible security misconceptions as distractors."
+    },
+    {
+      "index": 3,
+      "status": "needs_revision",
+      "severity": "Med",
+      "finding": "The defining primary-key answer is supported, but increased query speed can be a true implementation consequence under the broad function stem.",
+      "fix": "Ask specifically for the defining identification role and replace the partly true speed alternative."
+    },
+    {
+      "index": 4,
+      "status": "needs_revision",
+      "severity": "High",
+      "finding": "Lifecycle enum names depend on the particular application. The question asks about a generic background job, for which several alternative state sets can be valid conventions.",
+      "fix": "Name the taught exam-generation system whose lifecycle is being tested."
+    },
+    {
+      "index": 5,
+      "status": "acceptable_basic",
+      "severity": "Low",
+      "finding": "The teacher-approval responsibility is precisely scoped to approval rather than general generated-content quality; the answer is supported and Remember is appropriate."
+    },
+    {
+      "index": 6,
+      "status": "needs_revision",
+      "severity": "Med",
+      "finding": "The answer is the source definition and the stem itself cues responsibility scope. The task demonstrates recall, not Understand.",
+      "fix": "Use Remember or ask an explanation/application that is not already cued in the stem."
+    },
+    {
+      "index": 7,
+      "status": "acceptable_with_minor_note",
+      "severity": "Low",
+      "finding": "The answer identifies the direct-HTTP attack path that bypasses hidden UI controls and the need for backend ownership checks. Basic Analyze is defensible from the UI/backend distinction, although distractors are weak.",
+      "fix": "Use realistic competing authorization defects rather than unrelated password-policy issues."
+    },
+    {
+      "index": 8,
+      "status": "needs_revision",
+      "severity": "Med",
+      "finding": "The event order now clearly opens the transaction before the network wait, so the resource-holding answer follows. The item largely applies the stated source rule rather than demonstrating Analyze.",
+      "fix": "Use Apply or add interacting concurrency facts that require analysis."
+    },
+    {
+      "index": 9,
+      "status": "needs_revision",
+      "severity": "Med",
+      "finding": "The marked partial-result preservation policy is supported. Choosing a status from seven valid out of ten is direct rule application, not Analyze; the retry limit is also not explicitly stated.",
+      "fix": "Say the allowed attempts have ended and use Apply, or redesign for genuine analysis."
+    },
+    {
+      "index": 10,
+      "status": "acceptable_with_minor_note",
+      "severity": "Low",
+      "finding": "The case distinguishes changing a password hash from invalidating existing sessions. The marked cause is supported and a simple Analyze classification is defensible, although it is close to restating the observed symptom.",
+      "fix": "Ask which missing lifecycle action is required and improve competing causal alternatives."
+    },
+    {
+      "index": 11,
+      "status": "needs_revision",
+      "severity": "Med",
+      "finding": "Rejecting a missing required field is grounded, but the stem lists name/email/password without explicitly declaring password mandatory.",
+      "fix": "State that password is required by this API contract before asking the missing-field behavior."
+    },
+    {
+      "index": 12,
+      "status": "acceptable_basic",
+      "severity": "Low",
+      "finding": "The case supplies the must_change_password flag and the marked option enforces the sourced access gate. The UI redirect is an implementation choice consistent with that policy; Apply is appropriate."
+    },
+    {
+      "index": 13,
+      "status": "needs_revision",
+      "severity": "High",
+      "finding": "The marked PARTIAL_FAILED draft-preservation plan is supported, but other options directly violate completion or preservation rules. There is no meaningful comparison of viable plans under a trade-off, so Evaluate is not established.",
+      "fix": "Use Apply or create a criterion-based comparison of at least two feasible recovery plans."
+    },
+    {
+      "index": 14,
+      "status": "needs_revision",
+      "severity": "Med",
+      "finding": "The no-suitable-context premise supports reporting retrieval failure. The marked option additionally requires more learning material, although the source warns against inferring material insufficiency; query/index/relevance problems can also explain retrieval failure. The task is mainly policy application rather than Evaluate.",
+      "fix": "Report retrieval failure and propose checking retrieval diagnostics before prescribing new material; redesign if Evaluate is required."
+    },
+    {
+      "index": 15,
+      "status": "needs_revision",
+      "severity": "High",
+      "finding": "HTTP202 supports asynchronous job acceptance, but the stated criterion of a non-frozen interface does not uniquely require it. A browser using asynchronous fetch can remain responsive while awaiting a later HTTP200. The source explains HTTP202 semantics, not a guarantee about UI thread responsiveness.",
+      "fix": "Require immediate acceptance, a separately polled job state and independent long-running execution; distinguish those needs from merely keeping the browser responsive."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "job_id": "62f65e79-e0d2-44fb-80e0-e015d97c2747",
+  "status_after_restart": "CANCELLED",
+  "valid_count": 17,
+  "failed_count": 3,
+  "completed_at": "2026-11-04T08:56:42.528593+00:00",
+  "recovery_reason": "Startup reconciled QA cancel_requested after worker finalization failure; this is not a successful generation sample."
+}

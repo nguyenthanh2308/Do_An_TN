@@ -1,0 +1,122 @@
+{
+  "review_scope": "Latest candidate run, all ten newly generated questions; independent of earlier-round judgments",
+  "exam_id": "918ef5c7-bb68-45bd-879e-af05bc59bfb0",
+  "job_id": "41e65081-fc48-4141-8aca-0eae7198490e",
+  "requested_count": 10,
+  "reviewed_count": 10,
+  "academic_approval": false,
+  "overall": "technical_quantity_met_but_answer_scope_and_bloom_need_revision",
+  "limitations": "Manual QA assessment against the question choices and supplied quotes, not faculty approval or a statistical quality benchmark.",
+  "questions": [
+    {
+      "order_index": 1,
+      "question_id": "dc91ff53-2f44-42b1-9a18-3a7d09aa5ed5",
+      "verdict": "acceptable_basic",
+      "correct_answer_unique": "yes_against_supplied_choices",
+      "source_entailment": "direct",
+      "case_facts": "self_contained_recall",
+      "bloom": {"assigned": "Remember", "assessment": "appropriate"},
+      "flags": [],
+      "note_vi": "Đáp án B có đủ ba thành phần theo nguồn, các lựa chọn khác thiếu hoặc thêm thành phần không tương ứng. Có thể chuẩn hóa thuật ngữ yêu cầu có thể kiểm thử."
+    },
+    {
+      "order_index": 2,
+      "question_id": "3c181e6b-cb27-4724-9174-044f42bda2f3",
+      "verdict": "revise_partly_true_distractor",
+      "correct_answer_unique": "best_general_definition_but_partial_truth_in_option_A",
+      "source_entailment": "direct_for_marked_answer",
+      "case_facts": "self_contained_concept_question",
+      "bloom": {"assigned": "Understand", "assessment": "low_Understand_or_Remember"},
+      "flags": ["PARTLY_TRUE_DISTRACTOR", "LOW_REASONING_DEMAND"],
+      "note_vi": "Đáp án C phân biệt đầy đủ danh tính và quyền trên tài nguyên. A mô tả cơ chế mật khẩu/vai trò có thể đúng ở một hệ thống cụ thể, dù không phải định nghĩa tổng quát. Nên dùng nhiễu sai rõ ràng nhưng hợp lý hoặc yêu cầu phân biệt khái niệm chính xác nhất."
+    },
+    {
+      "order_index": 3,
+      "question_id": "f08a7545-c2c6-4f56-85cf-306f770a9f9b",
+      "verdict": "revise_answer_uniqueness",
+      "correct_answer_unique": "not_secure_under_broad_role_question",
+      "source_entailment": "direct_for_defining_role_only",
+      "case_facts": "self_contained_but_scope_too_broad",
+      "bloom": {"assigned": "Remember", "assessment": "appropriate"},
+      "flags": ["BROAD_STEM_MULTIPLE_PLAUSIBLE_FUNCTIONS"],
+      "note_vi": "Định danh hàng là vai trò định nghĩa của PK. Đánh chỉ mục để tăng tốc tìm kiếm có thể là hệ quả thật khi DBMS tạo index cho PK; PK cũng thường là đích tham chiếu để liên kết bảng. Stem có vai trò gì quá rộng. Hỏi vai trò định danh cơ bản hoặc thay nhiễu."
+    },
+    {
+      "order_index": 4,
+      "question_id": "0741ee81-b08c-4016-b2be-9aba6e011a85",
+      "verdict": "revise_scope_uniqueness_and_bloom",
+      "correct_answer_unique": "no_without_named_state_machine_convention",
+      "source_entailment": "source_defines_one_convention_not_universal_job_states",
+      "case_facts": "missing_system_specific_state_convention",
+      "bloom": {"assigned": "Understand", "assessment": "Remember_if_convention_is_identified"},
+      "flags": ["UNSPECIFIED_SYSTEM_CONVENTION", "MULTIPLE_PLAUSIBLE_ENUM_SETS", "ENUM_RECALL_AS_UNDERSTAND"],
+      "note_vi": "Các bộ enum nhiễu đều có thể là vòng đời tác vụ nền hợp lệ của hệ thống khác. Câu không chỉ rõ quy ước hệ thống được học nên chưa có đáp án duy nhất. Ngay khi chỉ rõ quy ước, nhớ tên enum là Remember, chưa phải Understand."
+    },
+    {
+      "order_index": 5,
+      "question_id": "cd03deac-b25f-47c8-a973-29cc16001e53",
+      "verdict": "acceptable_application",
+      "correct_answer_unique": "yes_under_source_requirement_for_model_consistency",
+      "source_entailment": "consistent_rule_application",
+      "case_facts": "sufficient_old_and_new_models_and_dimensions",
+      "bloom": {"assigned": "Apply", "assessment": "appropriate"},
+      "flags": [],
+      "note_vi": "Đổi model và số chiều đòi hỏi re-index bằng model mới trước khi truy vấn bằng model mới. Phép chiếu tuyến tính tùy ý không được cung cấp phép căn chỉnh đã huấn luyện, nên không thay thế việc thống nhất không gian embedding. Đáp án A phù hợp nguồn."
+    },
+    {
+      "order_index": 6,
+      "question_id": "7c677262-2a0f-4aad-bb4a-d2b7007c2b9d",
+      "verdict": "content_supported_but_bloom_overstated",
+      "correct_answer_unique": "yes_for_security_criterion",
+      "source_entailment": "direct_reason_from_source",
+      "case_facts": "sufficient_for_basic_security_rationale",
+      "bloom": {"assigned": "Analyze", "assessment": "Understand_or_simple_Apply"},
+      "flags": ["STATED_REASON_AS_ANALYZE", "EASY_DISTRACTORS"],
+      "note_vi": "Đáp án bảo vệ API key đúng. Stem chỉ mô tả tuyến backend và hỏi lại lý do khóa ở backend, chưa có sự cố hoặc nhiều yếu tố cần phân tích. Nhiễu frontend không hỗ trợ HTTPS sai rất rõ; cache là lợi ích có thể đúng nhưng không trả lời tiêu chí an toàn."
+    },
+    {
+      "order_index": 7,
+      "question_id": "9c68689c-79bb-4b88-8a6e-d9125b056a5b",
+      "verdict": "answer_disclosed_in_stem_bloom_not_met",
+      "correct_answer_unique": "yes_but_already_stated",
+      "source_entailment": "direct",
+      "case_facts": "stem_explicitly_gives_missing_owner_check",
+      "bloom": {"assigned": "Analyze", "assessment": "Understand_at_most_as_written"},
+      "flags": ["ANSWER_ALREADY_STATED_IN_STEM", "LOW_REASONING_DEMAND"],
+      "note_vi": "Stem đã nói backend không kiểm tra owner_id, rồi hỏi nguyên nhân và đáp án lặp đúng điều đó. Để thành Analyze, chỉ cho hành vi quan sát UI lọc đúng nhưng request đổi ID vẫn tải được; yêu cầu suy ra kiểm soát bị thiếu, không nêu sẵn lỗi backend."
+    },
+    {
+      "order_index": 8,
+      "question_id": "191e29e7-edcf-4ae3-b6f6-f703fb16c51a",
+      "verdict": "content_supported_bloom_weak",
+      "correct_answer_unique": "yes_for_main_resource_problem",
+      "source_entailment": "direct_rule_applied_to_operation_sequence",
+      "case_facts": "sufficient_transaction_sequence_and_network_wait",
+      "bloom": {"assigned": "Analyze", "assessment": "simple_Apply_or_low_Analyze"},
+      "flags": ["LOW_REASONING_DEMAND", "DISTRACTOR_MISSTATES_GIVEN_SEQUENCE"],
+      "note_vi": "Giữ giao dịch qua thời gian gọi AI gây giữ tài nguyên là đáp án đúng. Tuy nhiên suy luận ngắn, gần áp dụng trực tiếp một quy tắc. Nhiễu C nói commit sau khi trả HTTP 202 trong khi stem nêu commit rồi trả, nên dễ loại mà không cần kiến thức."
+    },
+    {
+      "order_index": 9,
+      "question_id": "cbf04613-7a61-40af-ac47-ce6e0e7b0e84",
+      "verdict": "content_supported_but_high_bloom_not_met",
+      "correct_answer_unique": "yes_if_retry_preserves_same_payload",
+      "source_entailment": "combines_idempotency_and_partial_result_rules",
+      "case_facts": "sufficient_timeout_and_saved_result_case_but_same_payload_should_be_explicit",
+      "bloom": {"assigned": "Evaluate", "assessment": "Apply_or_Analyze"},
+      "flags": ["RULE_COMBINATION_AS_EVALUATE", "NO_GENUINE_TRADEOFF"],
+      "note_vi": "Gửi lại cùng key cho cùng thao tác và giữ 8 câu phù hợp hai quy tắc nguồn. Nên ghi rõ payload không thay đổi. Các lựa chọn khác đều tạo trùng, xóa dữ liệu hoặc gán SUCCEEDED sai nên đây là áp dụng/kết hợp quy tắc, chưa phải đánh giá hai phương án khả thi với đánh đổi. Không suy ra chỉ từ nguồn rằng job endpoint phải nhúng cả tám câu thay vì trả liên kết đề."
+    },
+    {
+      "order_index": 10,
+      "question_id": "b8c6b167-66f6-40bc-8ce9-ddf5a6fdf1a4",
+      "verdict": "budget_arithmetic_supported_but_criterion_and_bloom_need_revision",
+      "correct_answer_unique": "best_budget_filling_choice_under_additional_quality_assumptions",
+      "source_entailment": "supports_4000_token_budget_not_a_general_proof_of_maximal_source_quality",
+      "case_facts": "complete_for_arithmetic_but_quality_objective_is_underspecified",
+      "bloom": {"assigned": "Evaluate", "assessment": "Apply"},
+      "flags": ["BUDGET_ARITHMETIC_AS_EVALUATE", "QUALITY_OBJECTIVE_UNDERSPECIFIED", "NO_GENUINE_TRADEOFF"],
+      "note_vi": "8000−2000−500−1500 = 4000 token, đủ 10 chunk là phép áp dụng ngân sách đúng. Tuy nhiên lấy thêm chunk không tự chứng minh tối đa chất lượng nguồn nếu chưa có giả định về liên quan/độ trùng và mục tiêu tối ưu. Nên hỏi số chunk nhiều nhất theo thứ hạng trong ngân sách; khi đó đáp án B rõ ràng và nhãn Apply phù hợp. Câu hiện tại chưa đạt Evaluate."
+    }
+  ]
+}

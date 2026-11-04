@@ -1,0 +1,106 @@
+{
+  "review_method": "Manual reading of questions11..20, all options, marked answers, Bloom labels and evidence quotes; no judging-provider calls.",
+  "exam_path": "exam.json",
+  "requested_question_count": 20,
+  "saved_question_count": 20,
+  "reviewed_indices": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "academic_approval": false,
+  "overall": "Technical20/20 achieved. This second-half review still finds unsupported or incomplete answer claims and high-Bloom tasks that require revision; counts alone do not establish academic quality.",
+  "clearly_acceptable_indices": [
+    11,
+    12
+  ],
+  "acceptable_with_minor_note_indices": [
+    13,
+    14
+  ],
+  "requires_review_or_revision_indices": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "questions": [
+    {
+      "index": 11,
+      "status": "acceptable_basic",
+      "severity": "Low",
+      "finding": "The case supplies the index model and dimension; choosing the same model and dimension for the query directly applies the cited compatibility rule. The marked answer is unique."
+    },
+    {
+      "index": 12,
+      "status": "acceptable_basic",
+      "severity": "Low",
+      "finding": "The resource-owner check correctly compares the exam owner_id with the authenticated lecturer ID. The case is self-contained and Apply is appropriate."
+    },
+    {
+      "index": 13,
+      "status": "acceptable_with_minor_note",
+      "severity": "Low",
+      "finding": "The event sequence explicitly opens a transaction, writes the request, then waits for AI before commit. The marked resource-holding problem follows from the source; a simple process-analysis classification is defensible. Distractors are relatively weak.",
+      "fix": "Use plausible competing transaction/concurrency defects to strengthen Analyze."
+    },
+    {
+      "index": 14,
+      "status": "acceptable_with_minor_note",
+      "severity": "Low",
+      "finding": "Measuring only successful jobs excludes failures and can bias the reported experience, so the marked answer is supported. The stem does not explicitly say slow successful jobs were excluded; that part should not be overclaimed.",
+      "fix": "State exactly which jobs were omitted and that end-to-end timing includes queue/quota/retry before asking for the diagnostic conclusion."
+    },
+    {
+      "index": 15,
+      "status": "needs_revision",
+      "severity": "Med",
+      "finding": "Retrieving relevant passages is supported, but the marked answer adds processing-cost reduction not established by the two cited quotes. The task mainly asks for the rationale of a stated RAG step rather than Analyze.",
+      "fix": "Cite a token/context-budget or processing-cost rule, or remove the unsupported cost clause; use Understand/Apply unless interacting facts must be analyzed."
+    },
+    {
+      "index": 16,
+      "status": "needs_revision",
+      "severity": "High",
+      "finding": "The case contains multiple failures: model factual errors, backend not validating, and teacher not reviewing. The source assigns responsibilities but does not rank primary blame across these failures. Selecting only the teacher as primarily responsible is not uniquely entailed.",
+      "fix": "Ask who owns the approval responsibility, or ask for a complete mapping of failed controls to responsible components rather than an unsupported ranking of blame."
+    },
+    {
+      "index": 17,
+      "status": "needs_revision",
+      "severity": "Med",
+      "finding": "The multiple-query plan follows the taught retrieval strategy. However, the sole criterion is complete topic coverage, with no context/token/cost limit stated; retrieving all material can also satisfy coverage. The preferred plan is not uniquely justified by the limited criteria, and Evaluate is weak.",
+      "fix": "State the relevant budget and relevance constraints, then compare feasible query strategies under the explicit priority."
+    },
+    {
+      "index": 18,
+      "status": "needs_revision",
+      "severity": "High",
+      "finding": "The marked budget plan explicitly subtracts instructions, schema and safety but does not explicitly reserve generation output, although the cited source requires output reservation. Filling the remaining window under the described calculation can leave insufficient output space.",
+      "fix": "Subtract reserved output as well as instructions/schema/safety before admitting source chunks, and state that reserve in both case and marked plan."
+    },
+    {
+      "index": 19,
+      "status": "needs_revision",
+      "severity": "High",
+      "finding": "The backend-owned-key plan is source-supported. The alternatives mostly expose the service key or bypass the prescribed boundary, so the task is direct security-rule application rather than a comparison of viable architectures with a meaningful trade-off. A user-owned-key alternative would also need a clearly specified key-ownership policy.",
+      "fix": "Clarify that the key belongs to the application and redesign competing feasible plans for Evaluate, or label Apply."
+    },
+    {
+      "index": 20,
+      "status": "needs_revision",
+      "severity": "High",
+      "finding": "The stem requires already queued jobs to stop selecting the deleted document, while the marked plan only excludes it from new jobs. The source also only states the new-job rule, so the answer does not explicitly satisfy the stronger queued-job condition. Other plans largely violate hard preservation/recovery constraints rather than offer genuine trade-offs.",
+      "fix": "Either scope the case to future jobs, or add a sourced queued-job revalidation policy and include that recheck in the marked plan before assigning Evaluate."
+    }
+  ]
+}

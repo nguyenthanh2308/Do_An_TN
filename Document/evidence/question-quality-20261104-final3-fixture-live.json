@@ -1,0 +1,97 @@
+{
+  "run_at_utc": "2026-11-04T03:10:20.683540+00:00",
+  "fixture": "tests/fixtures/software_engineering_lesson_vi.txt",
+  "model": "kr/claude-sonnet-4.5",
+  "requested_count": 3,
+  "returned_count": 1,
+  "error_code": null,
+  "provider_events": [
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3
+      ],
+      "request_latency_ms": 18350,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 7309,
+      "completion_tokens": 797,
+      "total_tokens": 8106
+    },
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        3
+      ],
+      "request_latency_ms": 13333,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 6859,
+      "completion_tokens": 541,
+      "total_tokens": 7400
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "EVALUATE_MISSING_DECISION_CRITERIA",
+      "slot_index": 3
+    },
+    {
+      "code": "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+      "slot_index": 3
+    },
+    {
+      "code": "NINEROUTER_UNFILLED_SLOTS"
+    }
+  ],
+  "repair_count": 1,
+  "questions": [
+    {
+      "slot_index": 2,
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Apply",
+      "stem": "Một cơ sở dữ liệu quản lý thông tin sinh viên và lớp học. Bảng SINHVIEN có cột MaSV là khóa chính. Bảng LOP có cột MaLop là khóa chính và cột TruongLop chứa mã sinh viên làm trưởng lớp. Để đảm bảo mỗi trưởng lớp phải là sinh viên tồn tại trong hệ thống, cần áp dụng ràng buộc nào cho cột TruongLop?",
+      "options": [
+        {
+          "text": "Đặt TruongLop làm khóa ngoại tham chiếu đến MaSV của bảng SINHVIEN",
+          "is_correct": true
+        },
+        {
+          "text": "Đặt TruongLop làm khóa chính của bảng LOP",
+          "is_correct": false
+        },
+        {
+          "text": "Đặt TruongLop làm khóa ngoại tham chiếu đến MaLop của bảng LOP",
+          "is_correct": false
+        },
+        {
+          "text": "Đặt ràng buộc UNIQUE cho cột TruongLop",
+          "is_correct": false
+        }
+      ],
+      "answer_text": "Đặt TruongLop làm khóa ngoại tham chiếu đến MaSV của bảng SINHVIEN",
+      "explanation": "Theo C2S16, khóa ngoại ràng buộc một giá trị phải tham chiếu đến hàng tồn tại ở bảng khác. Trong trường hợp này, TruongLop cần tham chiếu đến MaSV (khóa chính của SINHVIEN theo C2S15) để đảm bảo mỗi trưởng lớp là sinh viên đã tồn tại.",
+      "rubric": [],
+      "sources": [
+        {
+          "chunk_id": "26f7fb69-dae5-40e3-9f04-78d78798e7f6",
+          "evidence_quote": "Dữ liệu quan hệ và giao dịch\nKhóa chính định danh duy nhất một hàng.",
+          "evidence_start": 1121,
+          "evidence_end": 1189
+        },
+        {
+          "chunk_id": "26f7fb69-dae5-40e3-9f04-78d78798e7f6",
+          "evidence_quote": "Khóa ngoại ràng buộc một giá trị phải tham chiếu đến hàng tồn tại ở bảng khác.",
+          "evidence_start": 1190,
+          "evidence_end": 1268
+        }
+      ]
+    }
+  ]
+}

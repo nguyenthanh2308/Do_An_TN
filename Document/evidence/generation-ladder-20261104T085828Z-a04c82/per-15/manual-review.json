@@ -1,0 +1,181 @@
+{
+  "review_scope": "Read-only manual semantic review of all 14 questions retained from the 15-question UI job",
+  "exam_id": "a5f7ae97-e0c6-4d6f-968b-fd74cd03861e",
+  "job_id": "28d3c6d8-7b56-4124-b1b7-73de7e6bb319",
+  "requested_count": 15,
+  "reviewed_count": 14,
+  "academic_approval": false,
+  "overall": "needs_revision",
+  "limitations": "Assessment by the QA agent against the supplied quotes; not a faculty-approved rubric or a statistical quality benchmark. A source existing verbatim does not establish answer uniqueness or correct Bloom classification.",
+  "missing_slot": {
+    "slot_index": 15,
+    "ability_level": "gioi",
+    "expected_ability_counts": {"trung_binh": 6, "kha": 6, "gioi": 3},
+    "actual_ability_counts": {"trung_binh": 6, "kha": 6, "gioi": 2},
+    "provider_calls": 8,
+    "provider_http_statuses": {"200": 8},
+    "observed_rejection_sequence_for_slot_15": [
+      "UNRELATED_EVIDENCE_QUOTE",
+      "EVALUATE_MISSING_DECISION_CRITERIA",
+      "EVALUATE_MISSING_DECISION_CRITERIA",
+      "LOW_EVIDENCE_STEM_COVERAGE"
+    ],
+    "conclusion": "One high-ability slot failed content/source/Bloom validation through the available repair and supplemental attempts. This run does not show provider quota exhaustion. Aggregate rejection counters include repeat attempts and must not be interpreted as numbers of distinct failed questions."
+  },
+  "questions": [
+    {
+      "order_index": 1,
+      "question_id": "8da0b69e-b608-43a7-898d-3daf42730f18",
+      "verdict": "acceptable_basic",
+      "correct_answer_unique": "yes_against_supplied_choices",
+      "case_facts": "self_contained_recall",
+      "source_entailment": "direct",
+      "bloom": {"assigned": "Remember", "assessment": "appropriate"},
+      "flags": [],
+      "note_vi": "Đáp án duy nhất chứa đủ ba thành phần theo nguồn. Có thể chuẩn hóa cách gọi thành yêu cầu có thể kiểm thử để tránh nhầm yêu cầu kiểm thử với tiêu chí kiểm thử được."
+    },
+    {
+      "order_index": 2,
+      "question_id": "be9fe840-af99-4057-9c62-052f6dc45a06",
+      "verdict": "revise_distractors",
+      "correct_answer_unique": "best_general_definition_but_partial_truth_in_distractors",
+      "case_facts": "self_contained_concept_question",
+      "source_entailment": "direct_for_marked_answer",
+      "bloom": {"assigned": "Understand", "assessment": "low_Understand_or_Remember"},
+      "flags": ["PARTLY_TRUE_DISTRACTOR", "LOW_REASONING_DEMAND"],
+      "note_vi": "B phân biệt đầy đủ danh tính và quyền trên tài nguyên. A mô tả đúng hai cơ chế cụ thể mật khẩu/vai trò trong nhiều hệ thống, nên nhiễu đúng một phần; C cũng có thể là thứ tự xử lý phổ biến dù không phải định nghĩa. Nên hỏi phân biệt khái niệm chính xác nhất và thay các nhiễu bằng nhận định sai rõ ràng nhưng hợp lý."
+    },
+    {
+      "order_index": 3,
+      "question_id": "08c01f3c-8c71-4cb6-aea6-78fdec21cf40",
+      "verdict": "revise_answer_uniqueness",
+      "correct_answer_unique": "not_secure_under_broad_stem",
+      "case_facts": "self_contained_but_scope_too_broad",
+      "source_entailment": "direct_for_defining_role_only",
+      "bloom": {"assigned": "Remember", "assessment": "appropriate"},
+      "flags": ["BROAD_STEM_MULTIPLE_PLAUSIBLE_FUNCTIONS"],
+      "note_vi": "Định danh duy nhất một hàng là vai trò định nghĩa của PK. Tăng tốc truy vấn có thể là hệ quả thật của index được tạo cho PK trong DBMS phổ biến, còn PK cũng có thể là đích tham chiếu liên kết bảng. Stem chỉ hỏi có vai trò gì quá rộng. Hỏi vai trò định danh cơ bản hoặc thay các nhiễu."
+    },
+    {
+      "order_index": 4,
+      "question_id": "1a80919e-c3dd-4f05-8c05-d00069e26132",
+      "verdict": "revise_scope_and_uniqueness",
+      "correct_answer_unique": "no_without_named_state_machine_convention",
+      "case_facts": "missing_system_specific_state_convention",
+      "source_entailment": "source_defines_one_convention_not_universal_job_states",
+      "bloom": {"assigned": "Remember", "assessment": "appropriate_only_for_explicitly_named_convention"},
+      "flags": ["UNSPECIFIED_SYSTEM_CONVENTION", "MULTIPLE_PLAUSIBLE_ENUM_SETS"],
+      "note_vi": "Các bộ tên trạng thái còn lại cũng có thể là vòng đời hợp lệ của một hệ thống tác vụ nền khác. Nguồn quy định một hệ thống cụ thể nhưng câu hỏi đang hỏi tác vụ nền nói chung. Cần nêu hệ thống/quy ước đang kiểm tra hoặc hỏi ý nghĩa chuyển trạng thái qua một tình huống."
+    },
+    {
+      "order_index": 5,
+      "question_id": "058ec665-f055-4096-9bfa-9d5cc7b0973b",
+      "verdict": "content_acceptable_relabel_bloom",
+      "correct_answer_unique": "yes_against_supplied_choices",
+      "case_facts": "self_contained_recall",
+      "source_entailment": "direct",
+      "bloom": {"assigned": "Understand", "assessment": "Remember"},
+      "flags": ["DEFINITION_RECALL_AS_UNDERSTAND"],
+      "note_vi": "Câu chỉ yêu cầu nhận biết hai thành phần của định nghĩa RAG. Đáp án có căn cứ nhưng chưa cần giải thích, diễn giải hoặc suy luận để được gắn Understand."
+    },
+    {
+      "order_index": 6,
+      "question_id": "eb30b59b-a7e7-4bb6-ac6e-4707c15511a6",
+      "verdict": "content_acceptable_relabel_bloom",
+      "correct_answer_unique": "yes_against_supplied_choices",
+      "case_facts": "self_contained_recall",
+      "source_entailment": "direct_near_verbatim",
+      "bloom": {"assigned": "Understand", "assessment": "Remember"},
+      "flags": ["DEFINITION_RECALL_AS_UNDERSTAND"],
+      "note_vi": "Đáp án lặp lại gần nguyên văn định nghĩa ranh giới hệ thống trong nguồn. Hỏi đóng vai trò gì vẫn là nhớ định nghĩa; nên hạ Remember hoặc đưa tình huống phân định trách nhiệm cụ thể."
+    },
+    {
+      "order_index": 7,
+      "question_id": "25369e05-fb8b-42c0-b417-ca7ab7d26e74",
+      "verdict": "acceptable_with_weak_distractors",
+      "correct_answer_unique": "yes",
+      "case_facts": "sufficient_for_authorization_bug_diagnosis",
+      "source_entailment": "direct_rule_applied_to_new_case",
+      "bloom": {"assigned": "Analyze", "assessment": "plausible_low_Analyze"},
+      "flags": ["EASY_UNRELATED_DISTRACTORS"],
+      "note_vi": "Cần đối chiếu lọc UI với việc sửa exam_id và trách nhiệm kiểm tra owner ở backend; đáp án A phù hợp. Nhiễu lưu mật khẩu gốc và đổi mật khẩu lần đầu không liên quan trực tiếp nên khá dễ loại."
+    },
+    {
+      "order_index": 8,
+      "question_id": "ba706157-ceda-414b-97d8-6a43de158c79",
+      "verdict": "acceptable_basic",
+      "correct_answer_unique": "yes_as_primary_problem_indicated_by_latency",
+      "case_facts": "sufficient_transaction_sequence_and_network_wait",
+      "source_entailment": "direct_rule_applied_to_new_case",
+      "bloom": {"assigned": "Analyze", "assessment": "plausible"},
+      "flags": [],
+      "note_vi": "Trình tự mở giao dịch trước khi gọi API và commit sau 8 giây đủ để xác định vấn đề giữ tài nguyên. Nguồn hỗ trợ đáp án. Nhiễu không có rollback không được chứng minh bởi một danh sách happy path nhưng không phải vấn đề chính được tình huống nhấn mạnh."
+    },
+    {
+      "order_index": 9,
+      "question_id": "475576c6-c34a-4623-8f50-fd579b77a7d1",
+      "verdict": "acceptable_basic",
+      "correct_answer_unique": "yes_under_taught_job_state_policy",
+      "case_facts": "sufficient_requested_and_saved_counts_and_interruption",
+      "source_entailment": "direct_rule_applied_to_new_case",
+      "bloom": {"assigned": "Apply", "assessment": "appropriate"},
+      "flags": [],
+      "note_vi": "Cụ thể hóa 20 slot, đã lưu 18 và không thể tiếp tục; áp dụng quy tắc chưa đủ thì PARTIAL_FAILED và giữ kết quả tốt. Các phương án giải thích ý nghĩa trạng thái giúp xác định lựa chọn phù hợp."
+    },
+    {
+      "order_index": 10,
+      "question_id": "38fc120b-e7ef-499d-8031-c59539645e38",
+      "verdict": "acceptable_basic",
+      "correct_answer_unique": "yes_against_supplied_choices",
+      "case_facts": "sufficient_same_dimension_but_different_models",
+      "source_entailment": "consistent_with_source_requirement_for_same_embedding_model",
+      "bloom": {"assigned": "Analyze", "assessment": "plausible"},
+      "flags": [],
+      "note_vi": "Tình huống dùng hai model A/B cùng 512 chiều đã tránh lỗi kỹ thuật so cosine khác chiều của mẫu trước. Cần phân biệt khớp số chiều với khớp không gian biểu diễn; nguồn hỗ trợ yêu cầu thống nhất model. Các nhiễu không đưa ra căn cứ tốt hơn."
+    },
+    {
+      "order_index": 11,
+      "question_id": "465bc144-6ccd-4af0-b756-38c7b570bfa3",
+      "verdict": "revise_technical_case_and_bloom",
+      "correct_answer_unique": "marked_answer_is_best_but_case_has_unsupported_mechanism",
+      "case_facts": "network_silently_removing_one_field_is_not_established",
+      "source_entailment": "supports_backend_validation_not_the_claimed_network_failure",
+      "bloom": {"assigned": "Analyze", "assessment": "Understand_or_simple_Apply"},
+      "flags": ["UNSUPPORTED_TECHNICAL_CASE_CAUSE", "LOW_REASONING_DEMAND"],
+      "note_vi": "Lỗi mạng thông thường không tự âm thầm xóa riêng email khỏi một HTTP/JSON request hợp lệ; có thể là client lỗi, request bị sửa hoặc proxy xử lý sai. Nguồn chỉ nói client bị bỏ qua/thay đổi và backend phải kiểm lại. Câu đang hỏi lại lý do của một quy tắc hơn là phân tích nhiều quan hệ. Đổi nguyên nhân thành client bị sửa/gọi API trực tiếp và yêu cầu chẩn đoán hành vi server cụ thể."
+    },
+    {
+      "order_index": 12,
+      "question_id": "0527de7e-8fce-4efd-9efe-2afe14ef8c35",
+      "verdict": "revise_policy_scope_and_distractors",
+      "correct_answer_unique": "best_permission_set_under_taught_policy_but_other_option_is_true_later_action",
+      "case_facts": "company_security_policy_not_explicitly_identified",
+      "source_entailment": "direct_for_marked_answer_under_source_specific_policy",
+      "bloom": {"assigned": "Apply", "assessment": "simple_Apply_or_policy_recall"},
+      "flags": ["UNSPECIFIED_POLICY_SCOPE", "DISTRACTOR_TESTS_DIFFERENT_TIME_PHASE"],
+      "note_vi": "D khớp chính sách trong nguồn; tuy nhiên must_change_password không tự quy định phổ quát rằng mọi chức năng khác đều bị khóa. C mô tả hành động có thể đúng sau khi đổi mật khẩu, khác thời điểm và khác loại với tập quyền hiện tại. Nên nêu mục tiêu hạn chế rủi ro của mật khẩu tạm và dùng cả bốn lựa chọn đều là tập thao tác được phép trong cùng giai đoạn."
+    },
+    {
+      "order_index": 13,
+      "question_id": "487832bd-449d-4deb-a222-147eebf601a8",
+      "verdict": "content_acceptable_but_high_bloom_not_met",
+      "correct_answer_unique": "yes_under_taught_job_state_policy",
+      "case_facts": "sufficient_counts_and_reason_for_missing_questions",
+      "source_entailment": "direct_rule_application",
+      "bloom": {"assigned": "Evaluate", "assessment": "Apply"},
+      "flags": ["RULE_APPLICATION_AS_EVALUATE", "NO_GENUINE_TRADEOFF"],
+      "note_vi": "42/50 và giữ bản nháp là áp dụng thẳng quy tắc trạng thái được nêu trong nguồn. Câu không có hai phương án khả thi với đánh đổi cần cân nhắc; các nhiễu đều vi phạm quy tắc đơn giản hoặc chọn trạng thái không liên quan. Nêu tiêu chí giữ lại dữ liệu chưa đủ để biến thành Evaluate."
+    },
+    {
+      "order_index": 14,
+      "question_id": "eb953750-5b5f-43d9-a16b-ea1a637599b1",
+      "verdict": "revise_missing_search_stage_and_bloom",
+      "correct_answer_unique": "not_secure_without_exhausted_retrieval_condition",
+      "case_facts": "does_not_state_whether_broad_retrieval_or_fallback_search_is_exhausted",
+      "source_entailment": "supports_reporting_final_retrieval_failure_but_does_not_forbid_valid_search_expansion",
+      "bloom": {"assigned": "Evaluate", "assessment": "Apply_at_most_as_written"},
+      "flags": ["MISSING_SEARCH_STAGE_CONDITION", "PLAUSIBLE_ALTERNATIVE_RETRIEVAL_ACTION", "RULE_APPLICATION_AS_EVALUATE"],
+      "note_vi": "A mở rộng truy xuất có thể là bước hợp lệ trước khi kết luận không có context, miễn vẫn kiểm chứng liên quan; stem chưa nói đã hết query/fallback/ngân sách. D đúng khi quy trình truy xuất đã kết thúc thất bại. Nguồn không cấm mở rộng truy xuất, nên cần chỉ rõ điều kiện kết thúc. Các nhiễu còn lại quá hiển nhiên; lựa chọn theo một quy tắc không đạt Evaluate thật sự."
+    }
+  ]
+}

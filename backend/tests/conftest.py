@@ -22,6 +22,7 @@ settings.DATABASE_URL = settings.TEST_DATABASE_URL
 from app.core.database import get_db, get_engine, get_session_factory
 from app.core.security import hash_password
 from app.core.rate_limiter import limiter
+from app.services.generation_fallback import BUDGETS, COOLDOWNS
 from app.models.base import Base
 from app.models.user import User
 from app.main import app
@@ -37,6 +38,16 @@ async def reset_rate_limiter():
     limiter.reset()
     yield
     limiter.reset()
+
+
+@pytest.fixture(autouse=True)
+def reset_generation_provider_state():
+    """Keep provider quota/cooldown simulations independent between tests."""
+    BUDGETS.clear()
+    COOLDOWNS.clear()
+    yield
+    BUDGETS.clear()
+    COOLDOWNS.clear()
 
 
 @pytest_asyncio.fixture(scope="session", autouse=True)

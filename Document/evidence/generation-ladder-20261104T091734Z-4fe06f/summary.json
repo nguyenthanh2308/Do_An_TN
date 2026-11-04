@@ -1,0 +1,16 @@
+{
+  "all_technical_checks": true,
+  "all_recorded_checks": true,
+  "provider_http_statuses": {
+    "200": 27
+  },
+  "models": {
+    "kr/claude-sonnet-4.5": 27
+  },
+  "accepted_questions": 50,
+  "checked_source_quotes": 68,
+  "generation_token_total": 234472,
+  "two_candidate_requests": 11,
+  "fixture_bytes": 12279,
+  "page_api_errors": 0
+}

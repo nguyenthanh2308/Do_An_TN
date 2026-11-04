@@ -21,7 +21,7 @@ Generation có thêm [Groq dự phòng](../specifications/changes/CHANGE_REQUEST
 | `GROQ_MAX_COMPLETION_TOKENS` | `1536` | Dự trữ output cho từng request 1–2 slot, gồm phần reasoning theo provider |
 | `NINEROUTER_GENERATION_RPM_BUDGET` | `4` | Mức pacing nội bộ thử nghiệm; không phải quota Kiro |
 | `NINEROUTER_GENERATION_TPM_BUDGET` | `30000` | Trần token bảo thủ theo ứng dụng; không phải quota Kiro |
-| `NINEROUTER_BATCH_SIZE` | `4` | Số slot tối đa mỗi request Kiro; nhóm có thể tách nhỏ nếu vượt ngân sách context |
+| `NINEROUTER_BATCH_SIZE` | `5` | Số slot tối đa mỗi request Kiro; nhóm có thể tách nhỏ nếu vượt ngân sách context |
 | `NINEROUTER_MAX_COMPLETION_TOKENS` | `4096` | Output tối đa cho từng request Kiro; tăng theo nhóm 4 slot |
 | `NINEROUTER_WALL_TIMEOUT_SECONDS` | `90` | Giới hạn thời gian toàn bộ một request 9Router, kể cả stream kéo dài; quá hạn sẽ chuyển provider nếu khả dụng |
 

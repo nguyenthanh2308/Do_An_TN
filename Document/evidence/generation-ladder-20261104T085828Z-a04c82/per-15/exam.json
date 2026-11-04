@@ -1,0 +1,780 @@
+{
+  "id": "a5f7ae97-e0c6-4d6f-968b-fd74cd03861e",
+  "title": "Đề thi tự động - 04/11/2026 09:01",
+  "document_id": "b904aa38-e929-40a6-866d-9ea42b544ae0",
+  "job_id": "28d3c6d8-7b56-4124-b1b7-73de7e6bb319",
+  "total_questions": 14,
+  "ability_distribution": {
+    "kha": 40,
+    "gioi": 20,
+    "trung_binh": 40
+  },
+  "review_status": "DRAFT",
+  "created_at": "2026-11-04T09:01:03.189332Z",
+  "updated_at": "2026-11-04T09:03:51.436895Z",
+  "questions": [
+    {
+      "id": "8da0b69e-b608-43a7-898d-3daf42730f18",
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Remember",
+      "stem": "Một yêu cầu kiểm thử hoàn chỉnh cần có những thành phần nào?",
+      "order_index": 1,
+      "answers": [
+        {
+          "id": "6bc1e7a1-ca6f-4a10-b0ad-a4b70e2894c0",
+          "answer_text": "Điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể",
+          "is_correct": true,
+          "option_order": 1,
+          "explanation": "Yêu cầu kiểm thử cần có điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể.",
+          "rubric_json": null
+        },
+        {
+          "id": "306c1aca-44a1-4123-bc13-cd4809047086",
+          "answer_text": "Điều kiện đầu vào, kết quả mong đợi và mô tả lỗi",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "75e0059a-acf6-41ac-9c13-580a99ede8da",
+          "answer_text": "Tên ca kiểm thử, dữ liệu đầu vào và kết quả thực tế",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "06d2fa90-8b8c-4f1c-a902-d2bb74b625c9",
+          "answer_text": "Mục tiêu kiểm thử, phương pháp thực hiện và báo cáo kết quả",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "9b40f995-9a92-4adb-b377-e405c83ca6e5",
+          "evidence_start": 535,
+          "evidence_end": 627,
+          "evidence_quote": "Một yêu cầu kiểm thử được cần có điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể.",
+          "retrieval_score": 0.7858484983444214
+        }
+      ]
+    },
+    {
+      "id": "be9fe840-af99-4057-9c62-052f6dc45a06",
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Understand",
+      "stem": "Trong một hệ thống bảo mật, xác thực và phân quyền khác nhau như thế nào?",
+      "order_index": 2,
+      "answers": [
+        {
+          "id": "84d0668c-b36e-4f0a-9184-09ec15ae1d94",
+          "answer_text": "Xác thực kiểm tra mật khẩu, phân quyền kiểm tra vai trò",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "65cd8c62-9bac-4816-9420-10751b5215bc",
+          "answer_text": "Xác thực xác định danh tính người dùng, phân quyền xác định quyền truy cập tài nguyên của người dùng đó",
+          "is_correct": true,
+          "option_order": 2,
+          "explanation": "Xác thực trả lời người dùng là ai, phân quyền trả lời người dùng được làm gì trên tài nguyên nào.",
+          "rubric_json": null
+        },
+        {
+          "id": "7d215b25-9076-489d-84ee-5ca5f3e8078e",
+          "answer_text": "Xác thực là bước đầu tiên, phân quyền là bước thứ hai trong quy trình đăng nhập",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "1bc90968-b1d8-4851-8fe2-0653fb926f95",
+          "answer_text": "Xác thực bảo vệ dữ liệu, phân quyền bảo vệ giao diện",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "b3a3e7cb-0dbc-45e3-9c7f-80ed6c76c7a8",
+          "evidence_start": 10,
+          "evidence_end": 129,
+          "evidence_quote": "Bảo mật và phân quyền\nXác thực trả lời người dùng là ai; phân quyền trả lời người dùng được làm gì trên tài nguyên nào.",
+          "retrieval_score": 0.7826773524284363
+        }
+      ]
+    },
+    {
+      "id": "08c01f3c-8c71-4cb6-aea6-78fdec21cf40",
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Remember",
+      "stem": "Trong cơ sở dữ liệu quan hệ, khóa chính có vai trò gì?",
+      "order_index": 3,
+      "answers": [
+        {
+          "id": "e93f0618-ccea-46e2-a218-3d0d8d6b59fd",
+          "answer_text": "Tăng tốc độ truy vấn dữ liệu",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "ba4704a3-74e2-4d5e-97a4-bfa1dd43f73c",
+          "answer_text": "Liên kết với bảng khác",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "ea3524d8-bc1a-47f4-8d7b-4b29fe2848bd",
+          "answer_text": "Định danh duy nhất một hàng",
+          "is_correct": true,
+          "option_order": 3,
+          "explanation": "Khóa chính định danh duy nhất một hàng trong bảng dữ liệu quan hệ.",
+          "rubric_json": null
+        },
+        {
+          "id": "a0b9275b-0cda-4037-a67d-86b562add30d",
+          "answer_text": "Sắp xếp thứ tự các hàng",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "a9da9982-1b57-4e41-9a23-44f16be28e68",
+          "evidence_start": 1121,
+          "evidence_end": 1189,
+          "evidence_quote": "Dữ liệu quan hệ và giao dịch\nKhóa chính định danh duy nhất một hàng.",
+          "retrieval_score": 0.7809637188911438
+        }
+      ]
+    },
+    {
+      "id": "1a80919e-c3dd-4f05-8c05-d00069e26132",
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Remember",
+      "stem": "Một tác vụ nền có thể trải qua những trạng thái nào trong vòng đời của nó?",
+      "order_index": 4,
+      "answers": [
+        {
+          "id": "7f599eaa-648f-4510-8aa5-8369ae9d7106",
+          "answer_text": "PENDING, EXECUTING, COMPLETED, ERROR",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "6597045d-7f6b-44bf-a3b6-12aa594a89bc",
+          "answer_text": "NEW, ACTIVE, SUSPENDED, TERMINATED",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "b24413ab-1e12-4827-8266-c511f9a4fcdb",
+          "answer_text": "QUEUED, RUNNING, SUCCEEDED, PARTIAL_FAILED, FAILED, CANCELLED",
+          "is_correct": true,
+          "option_order": 3,
+          "explanation": "Tác vụ nền có thể đi qua các trạng thái QUEUED, RUNNING và kết thúc ở SUCCEEDED, PARTIAL_FAILED, FAILED hoặc CANCELLED.",
+          "rubric_json": null
+        },
+        {
+          "id": "d0a91a67-d18a-4f22-a0e7-bfa0a2d21ee8",
+          "answer_text": "INIT, PROCESS, FINISH, ABORT",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "969c3bc1-05ee-407f-9cb4-29897ee16ecf",
+          "evidence_start": 10,
+          "evidence_end": 141,
+          "evidence_quote": "Tác vụ nền, tính lặp và phục hồi\nMột tác vụ nền có thể đi qua QUEUED, RUNNING rồi SUCCEEDED, PARTIAL_FAILED, FAILED hoặc CANCELLED.",
+          "retrieval_score": 0.7557239532470703
+        }
+      ]
+    },
+    {
+      "id": "058ec665-f055-4096-9bfa-9d5cc7b0973b",
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Understand",
+      "stem": "RAG là phương pháp kết hợp hai hoạt động nào để tạo ra nội dung?",
+      "order_index": 5,
+      "answers": [
+        {
+          "id": "3fd9437c-79ff-4392-b34f-85f441f0d478",
+          "answer_text": "Truy xuất học liệu và sinh nội dung",
+          "is_correct": true,
+          "option_order": 1,
+          "explanation": "RAG kết hợp truy xuất học liệu và sinh nội dung theo định nghĩa trong tài liệu.",
+          "rubric_json": null
+        },
+        {
+          "id": "bfd1c0e5-858b-43f1-b989-b6f097484a53",
+          "answer_text": "Kiểm chứng nguồn và mã hóa dữ liệu",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "348bdf85-3a9d-4203-8e10-91eedadbaa90",
+          "answer_text": "Phân tích ngữ nghĩa và tổng hợp thông tin",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "4608ccbe-605a-45dc-a2c5-459504bd1869",
+          "answer_text": "Lọc nhiễu và tăng cường độ chính xác",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "f769717d-5bf4-4804-92b4-876f3d469b33",
+          "evidence_start": 10,
+          "evidence_end": 99,
+          "evidence_quote": "Truy xuất tăng cường và kiểm chứng nguồn\nRAG kết hợp truy xuất học liệu và sinh nội dung.",
+          "retrieval_score": 0.731042206287384
+        }
+      ]
+    },
+    {
+      "id": "eb30b59b-a7e7-4bb6-ac6e-4707c15511a6",
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Understand",
+      "stem": "Ranh giới hệ thống đóng vai trò gì trong việc phân định trách nhiệm với các thành phần bên ngoài?",
+      "order_index": 6,
+      "answers": [
+        {
+          "id": "8d1068ad-11bd-4841-8b9e-bc04804626bc",
+          "answer_text": "Quy định cách thức tích hợp với các API của bên thứ ba",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "36b767ac-a9c3-4269-bb57-f43c4eb52ad7",
+          "answer_text": "Định nghĩa giao thức truyền thông giữa các module nội bộ",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "079e9ec5-2c75-4f37-8f65-64876a7d75e5",
+          "answer_text": "Xác định trách nhiệm của sản phẩm và dịch vụ bên ngoài",
+          "is_correct": true,
+          "option_order": 3,
+          "explanation": "Ranh giới hệ thống xác định rõ trách nhiệm thuộc về sản phẩm và trách nhiệm thuộc về dịch vụ bên ngoài.",
+          "rubric_json": null
+        },
+        {
+          "id": "5d41c97b-c7a8-404f-9435-8e81926c2da9",
+          "answer_text": "Thiết lập quyền truy cập cho người dùng bên ngoài hệ thống",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "9b40f995-9a92-4adb-b377-e405c83ca6e5",
+          "evidence_start": 628,
+          "evidence_end": 702,
+          "evidence_quote": "Ranh giới hệ thống xác định trách nhiệm của sản phẩm và dịch vụ bên ngoài.",
+          "retrieval_score": 0.7858484983444214
+        }
+      ]
+    },
+    {
+      "id": "25369e05-fb8b-42c0-b417-ca7ab7d26e74",
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Analyze",
+      "stem": "Một hệ thống quản lý đề thi cho phép giảng viên tải xuống đề đã tạo. Khi giảng viên A nhấn nút xuất tệp, giao diện chỉ hiển thị những đề do chính họ tạo. Tuy nhiên, nếu giảng viên A sửa đổi tham số exam_id trong URL của yêu cầu xuất tệp, họ vẫn có thể tải được đề của giảng viên B. Nguyên nhân chính của lỗ hổng này là gì?",
+      "order_index": 7,
+      "answers": [
+        {
+          "id": "f04bf4fd-13ed-4434-8625-0aa4d46a913b",
+          "answer_text": "Backend không kiểm tra owner_id khi xử lý thao tác xuất tệp.",
+          "is_correct": true,
+          "option_order": 1,
+          "explanation": "Backend phải kiểm tra owner_id cho từng thao tác đọc, sửa, xóa và xuất tệp vì chỉ ẩn nút trên giao diện là không đủ để ngăn chặn truy cập trái phép.",
+          "rubric_json": null
+        },
+        {
+          "id": "05571768-887d-48ac-8a96-ee5435027bfc",
+          "answer_text": "Hệ thống lưu mật khẩu dưới dạng văn bản gốc thay vì dùng hàm băm.",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "ce179ea8-9403-4117-9889-0bc7bb4980fd",
+          "answer_text": "Giao diện không ẩn nút xuất tệp đối với các đề không thuộc quyền sở hữu.",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "a835b37e-f3de-4ce3-bc60-08a722456256",
+          "answer_text": "Tài khoản giảng viên không được yêu cầu đổi mật khẩu tạm thời.",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "b3a3e7cb-0dbc-45e3-9c7f-80ed6c76c7a8",
+          "evidence_start": 218,
+          "evidence_end": 332,
+          "evidence_quote": "Backend phải kiểm tra owner_id cho từng thao tác đọc, sửa, xóa và xuất tệp; chỉ ẩn nút trên giao diện là không đủ.",
+          "retrieval_score": 0.7826773524284363
+        },
+        {
+          "chunk_id": "b3a3e7cb-0dbc-45e3-9c7f-80ed6c76c7a8",
+          "evidence_start": 130,
+          "evidence_end": 217,
+          "evidence_quote": "Một giảng viên đăng nhập hợp lệ vẫn không có quyền xem hoặc sửa đề của giảng viên khác.",
+          "retrieval_score": 0.7826773524284363
+        }
+      ]
+    },
+    {
+      "id": "ba706157-ceda-414b-97d8-6a43de158c79",
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Analyze",
+      "stem": "Hệ thống tạo câu hỏi thực hiện các bước: (1) mở giao dịch cơ sở dữ liệu, (2) lưu bản ghi yêu cầu, (3) gọi API AI qua mạng để sinh câu, (4) lưu câu vào bảng questions, (5) commit giao dịch. Nếu API AI mất 8 giây để phản hồi, vấn đề chính của thiết kế này là gì?",
+      "order_index": 8,
+      "answers": [
+        {
+          "id": "83537da1-f4da-44d8-8028-5c3f36fc56e3",
+          "answer_text": "Không có cơ chế rollback khi API AI trả về lỗi",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "234662ed-5fa9-4e97-99e3-83bd87f5bef9",
+          "answer_text": "Giữ giao dịch mở trong 8 giây kéo dài thời gian giữ tài nguyên cơ sở dữ liệu",
+          "is_correct": true,
+          "option_order": 2,
+          "explanation": "Không nên giữ giao dịch mở trong khi chờ dịch vụ AI qua mạng vì điều đó kéo dài thời gian giữ tài nguyên cơ sở dữ liệu.",
+          "rubric_json": null
+        },
+        {
+          "id": "ec90400a-393b-40c4-8e62-e69dbf84cf0c",
+          "answer_text": "Bản ghi yêu cầu bị xóa nếu API AI thất bại",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "fbd76ab8-b350-42b1-aeec-6d418101e72f",
+          "answer_text": "Giao dịch không bảo vệ tính toàn vẹn của dữ liệu câu hỏi",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "a9da9982-1b57-4e41-9a23-44f16be28e68",
+          "evidence_start": 1739,
+          "evidence_end": 1854,
+          "evidence_quote": "Không giữ giao dịch mở trong khi chờ dịch vụ AI qua mạng vì điều đó kéo dài thời gian giữ tài nguyên cơ sở dữ liệu.",
+          "retrieval_score": 0.7809637188911438
+        }
+      ]
+    },
+    {
+      "id": "475576c6-c34a-4623-8f50-fd579b77a7d1",
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Apply",
+      "stem": "Một tác vụ sinh câu yêu cầu 20 slot. Hệ thống đã tạo được 18 câu hợp lệ và lưu vào cơ sở dữ liệu, nhưng khi sinh câu thứ 19 dịch vụ AI bị lỗi kết nối và không thể tiếp tục. Hệ thống nên đặt trạng thái tác vụ là gì?",
+      "order_index": 9,
+      "answers": [
+        {
+          "id": "e574d1ee-5b86-454c-9414-7053ff1380d4",
+          "answer_text": "SUCCEEDED vì đã có hơn 90% số câu yêu cầu",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "0f76792d-8e92-4f6f-af5b-0d32a861feac",
+          "answer_text": "FAILED và xóa toàn bộ 18 câu để đảm bảo tính nhất quán",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "2ca36ab1-f30d-4e03-b057-a420470e2775",
+          "answer_text": "PENDING để chờ client gửi lại yêu cầu sinh 2 câu còn lại",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "6bbc3797-c76c-4bc3-913e-3e862891f68b",
+          "answer_text": "PARTIAL_FAILED và giữ lại 18 câu đã lưu",
+          "is_correct": true,
+          "option_order": 4,
+          "explanation": "Nếu đã lưu được một số câu nhưng chưa đủ, trạng thái PARTIAL_FAILED phải giữ lại bản nháp thay vì xóa kết quả tốt.",
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "969c3bc1-05ee-407f-9cb4-29897ee16ecf",
+          "evidence_start": 199,
+          "evidence_end": 302,
+          "evidence_quote": "Nếu đã lưu được một số câu nhưng chưa đủ, PARTIAL_FAILED phải giữ lại bản nháp thay vì xóa kết quả tốt.",
+          "retrieval_score": 0.7557239532470703
+        },
+        {
+          "chunk_id": "969c3bc1-05ee-407f-9cb4-29897ee16ecf",
+          "evidence_start": 303,
+          "evidence_end": 413,
+          "evidence_quote": "Bộ đếm phải phản ánh số slot yêu cầu và số slot đã có câu được chấp nhận, không cộng lặp một slot khi thử lại.",
+          "retrieval_score": 0.7557239532470703
+        },
+        {
+          "chunk_id": "969c3bc1-05ee-407f-9cb4-29897ee16ecf",
+          "evidence_start": 142,
+          "evidence_end": 198,
+          "evidence_quote": "SUCCEEDED chỉ phù hợp khi đủ số câu hợp lệ theo yêu cầu.",
+          "retrieval_score": 0.7557239532470703
+        }
+      ]
+    },
+    {
+      "id": "38fc120b-e7ef-499d-8031-c59539645e38",
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Analyze",
+      "stem": "Hệ thống RAG lưu trữ các đoạn học liệu dưới dạng vector 512 chiều sử dụng mô hình embedding A. Khi truy vấn, hệ thống nhầm lẫn sử dụng mô hình embedding B cũng tạo vector 512 chiều và tính cosine similarity với các vector đã lưu. Tại sao kết quả tìm kiếm không đáng tin cậy dù số chiều khớp nhau?",
+      "order_index": 10,
+      "answers": [
+        {
+          "id": "44fd8ee7-2b0a-4d68-8d3c-0efe8532805d",
+          "answer_text": "Hai mô hình embedding khác nhau tạo không gian biểu diễn khác nhau nên phép so sánh không có ý nghĩa",
+          "is_correct": true,
+          "option_order": 1,
+          "explanation": "Khi lập chỉ mục và truy vấn, mô hình embedding phải thống nhất để phép so sánh có ý nghĩa trong cùng không gian biểu diễn.",
+          "rubric_json": null
+        },
+        {
+          "id": "482d90a9-4f0a-4706-942d-79afbe5d6b43",
+          "answer_text": "Cosine similarity chỉ hoạt động chính xác với vector có số chiều trên 1024",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "eab417c5-a3aa-4797-9152-e47d9167ebe6",
+          "answer_text": "Mô hình embedding B không được huấn luyện trên dữ liệu học liệu nên không nhận diện được thuật ngữ chuyên môn",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "3a1c4184-1ba2-425c-9d93-a8e20588c4d6",
+          "answer_text": "Vector 512 chiều không đủ để biểu diễn ngữ nghĩa phức tạp của học liệu đại học",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "f769717d-5bf4-4804-92b4-876f3d469b33",
+          "evidence_start": 998,
+          "evidence_end": 1100,
+          "evidence_quote": "Khi lập chỉ mục và truy vấn, mô hình embedding và số chiều phải thống nhất để phép so sánh có ý nghĩa.",
+          "retrieval_score": 0.731042206287384
+        },
+        {
+          "chunk_id": "f769717d-5bf4-4804-92b4-876f3d469b33",
+          "evidence_start": 800,
+          "evidence_end": 997,
+          "evidence_quote": "Cosine similarity đo mức gần nhau về hướng của hai vector; giá trị cao cho biết nội dung gần nhau trong không gian biểu diễn, không tự chứng minh hai câu có cùng đáp án hoặc cùng mục tiêu đánh giá.",
+          "retrieval_score": 0.731042206287384
+        }
+      ]
+    },
+    {
+      "id": "465bc144-6ccd-4af0-b756-38c7b570bfa3",
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Analyze",
+      "stem": "Một API nhận yêu cầu tạo tài khoản người dùng với trường email bắt buộc. Giao diện đã kiểm tra định dạng email hợp lệ trước khi gửi. Backend nhận được yêu cầu không có trường email do lỗi mạng đã loại bỏ dữ liệu một phần. Tại sao backend vẫn phải kiểm tra lại trường bắt buộc dù giao diện đã kiểm tra?",
+      "order_index": 11,
+      "answers": [
+        {
+          "id": "413a072f-5af4-4bd3-ac74-cd11b9d982d4",
+          "answer_text": "Giao diện chỉ kiểm tra định dạng chứ không kiểm tra trường bắt buộc nên backend cần bổ sung kiểm tra này",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "5c1272b8-4e60-4af0-878f-57169a17b951",
+          "answer_text": "Client-side validation có thể bị bỏ qua hoặc thay đổi nên backend phải kiểm tra lại để đảm bảo tính toàn vẹn",
+          "is_correct": true,
+          "option_order": 2,
+          "explanation": "Client có thể bị bypass hoặc dữ liệu bị thay đổi trong quá trình truyền, nên backend phải kiểm tra lại để đảm bảo ràng buộc trước khi tạo tác vụ có tác dụng phụ.",
+          "rubric_json": null
+        },
+        {
+          "id": "7351fe70-43d0-4405-8393-89686178ac8c",
+          "answer_text": "Backend cần kiểm tra lại để ghi log đầy đủ các lỗi validation cho mục đích giám sát hệ thống",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "93c6684f-86f2-42ea-a069-f2d9193a8632",
+          "answer_text": "Kiểm tra ở backend giúp giảm tải cho giao diện và cải thiện hiệu năng phía người dùng",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "9b40f995-9a92-4adb-b377-e405c83ca6e5",
+          "evidence_start": 2153,
+          "evidence_end": 2292,
+          "evidence_quote": "Kiểm tra kiểu dữ liệu ở giao diện giúp phản hồi sớm cho người dùng; backend vẫn phải kiểm tra lại vì client có thể bị bỏ qua hoặc thay đổi.",
+          "retrieval_score": 0.7858484983444214
+        },
+        {
+          "chunk_id": "9b40f995-9a92-4adb-b377-e405c83ca6e5",
+          "evidence_start": 2293,
+          "evidence_end": 2372,
+          "evidence_quote": "Một trường bắt buộc thiếu phải bị từ chối trước khi tạo tác vụ có tác dụng phụ.",
+          "retrieval_score": 0.7858484983444214
+        }
+      ]
+    },
+    {
+      "id": "0527de7e-8fce-4efd-9efe-2afe14ef8c35",
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Apply",
+      "stem": "Hệ thống quản lý nhân sự tạo tài khoản mới cho nhân viên với mật khẩu tạm thời và đặt cờ must_change_password. Nhân viên đăng nhập lần đầu bằng mật khẩu tạm thời này. Theo chính sách bảo mật, hệ thống nên cho phép nhân viên thực hiện những thao tác nào trong phiên đăng nhập này?",
+      "order_index": 12,
+      "answers": [
+        {
+          "id": "e6388059-e342-4c7b-9e2d-e734d22b3c7b",
+          "answer_text": "Cho phép xem thông tin cá nhân nhưng không cho phép cập nhật bất kỳ dữ liệu nào",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "b88688e2-afe2-44e8-ab42-ccce815ed464",
+          "answer_text": "Cho phép tất cả thao tác thông thường vì mật khẩu tạm thời đã được băm trong cơ sở dữ liệu",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "186e485e-7dbb-468e-ade7-3c92404b6c1a",
+          "answer_text": "Tự động làm mất hiệu lực phiên cũ và yêu cầu đăng nhập lại sau khi đổi mật khẩu",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "d9f1ec6d-2099-4826-b144-e60c3b3eed04",
+          "answer_text": "Chỉ cho phép đổi mật khẩu và các thao tác thiết yếu liên quan đến phiên đăng nhập",
+          "is_correct": true,
+          "option_order": 4,
+          "explanation": "Khi cờ must_change_password bật, hệ thống chỉ cho phép đổi mật khẩu và các thao tác thiết yếu liên quan đến phiên đăng nhập.",
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "b3a3e7cb-0dbc-45e3-9c7f-80ed6c76c7a8",
+          "evidence_start": 492,
+          "evidence_end": 599,
+          "evidence_quote": "Khi cờ này bật, hệ thống chỉ cho phép đổi mật khẩu và các thao tác thiết yếu liên quan đến phiên đăng nhập.",
+          "retrieval_score": 0.7826773524284363
+        },
+        {
+          "chunk_id": "b3a3e7cb-0dbc-45e3-9c7f-80ed6c76c7a8",
+          "evidence_start": 418,
+          "evidence_end": 491,
+          "evidence_quote": "Tài khoản được cấp mật khẩu tạm thời có thể mang cờ must_change_password.",
+          "retrieval_score": 0.7826773524284363
+        }
+      ]
+    },
+    {
+      "id": "487832bd-449d-4deb-a222-147eebf601a8",
+      "question_type": "MCQ",
+      "ability_level": "gioi",
+      "bloom_level": "Evaluate",
+      "stem": "Hệ thống tạo đề thi nhận yêu cầu sinh 50 câu hỏi. Sau khi gọi AI, hệ thống đã lưu thành công 42 câu hợp lệ vào cơ sở dữ liệu nhưng 8 câu còn lại bị từ chối do không đủ evidence. Theo tiêu chí ưu tiên giữ lại kết quả đã đạt được để giảng viên có thể sử dụng hoặc bổ sung sau, phương án xử lý nào phù hợp nhất?",
+      "order_index": 13,
+      "answers": [
+        {
+          "id": "2204f4a0-e967-4bfc-862d-36c879fc410a",
+          "answer_text": "Đặt trạng thái tác vụ là SUCCEEDED vì đã đạt được hơn 80% số câu yêu cầu và cập nhật bộ đếm là 42/50",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "51c4357d-ecb4-42ef-97e2-73fac8e0bdc2",
+          "answer_text": "Đặt trạng thái tác vụ là FAILED, xóa toàn bộ 42 câu đã lưu và yêu cầu giảng viên gửi lại yêu cầu mới",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "5a2fbf6b-0c08-4635-bcb4-42f5ae5c1af9",
+          "answer_text": "Đặt trạng thái tác vụ là PARTIAL_FAILED, giữ lại 42 câu trong bản nháp và ghi rõ thiếu 8 câu",
+          "is_correct": true,
+          "option_order": 3,
+          "explanation": "PARTIAL_FAILED phải giữ lại bản nháp thay vì xóa kết quả tốt khi chưa đủ số câu yêu cầu.",
+          "rubric_json": null
+        },
+        {
+          "id": "9af9d9c7-c95b-47ad-9b0d-bbccb7f706d9",
+          "answer_text": "Đặt trạng thái tác vụ là CANCELLED, giữ lại 42 câu trong bản nháp và dừng các lần thử lại tự động",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "969c3bc1-05ee-407f-9cb4-29897ee16ecf",
+          "evidence_start": 199,
+          "evidence_end": 302,
+          "evidence_quote": "Nếu đã lưu được một số câu nhưng chưa đủ, PARTIAL_FAILED phải giữ lại bản nháp thay vì xóa kết quả tốt.",
+          "retrieval_score": 0.7557239532470703
+        },
+        {
+          "chunk_id": "969c3bc1-05ee-407f-9cb4-29897ee16ecf",
+          "evidence_start": 142,
+          "evidence_end": 198,
+          "evidence_quote": "SUCCEEDED chỉ phù hợp khi đủ số câu hợp lệ theo yêu cầu.",
+          "retrieval_score": 0.7557239532470703
+        }
+      ]
+    },
+    {
+      "id": "eb953750-5b5f-43d9-a16b-ea1a637599b1",
+      "question_type": "MCQ",
+      "ability_level": "gioi",
+      "bloom_level": "Evaluate",
+      "stem": "Hệ thống RAG đang truy xuất context để sinh câu hỏi nhưng không tìm được đoạn học liệu phù hợp với yêu cầu. Theo tiêu chí ưu tiên tính chính xác và minh bạch với người dùng, phương án nào tốt nhất?",
+      "order_index": 14,
+      "answers": [
+        {
+          "id": "eb26a555-e95c-4c0b-a703-76540dda7de0",
+          "answer_text": "Tự động mở rộng phạm vi tìm kiếm sang các chunk có điểm tương đồng thấp hơn để cố gắng tìm được context",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "67ea4881-80ff-460b-b70b-53815b5cda9a",
+          "answer_text": "Sử dụng kiến thức tổng quát của mô hình AI để sinh câu mà không cần đoạn học liệu cụ thể",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "06d0ca0e-9c83-4281-9f7d-a6484c3e0b7f",
+          "answer_text": "Ghép nhiều chunk không liên quan với nhau để đủ ngân sách token rồi sinh câu dựa trên tập hợp này",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "3088e139-bd83-4194-9a8b-316ae7b5f7f1",
+          "answer_text": "Báo thất bại truy xuất để người dùng biết hệ thống chưa tìm được context phù hợp",
+          "is_correct": true,
+          "option_order": 4,
+          "explanation": "Khi không tìm được context phù hợp, hệ thống nên báo thất bại truy xuất thay vì kết luận sai hoặc tạo câu không có căn cứ.",
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "f769717d-5bf4-4804-92b4-876f3d469b33",
+          "evidence_start": 1353,
+          "evidence_end": 1473,
+          "evidence_quote": "Khi không tìm được context phù hợp, hệ thống báo thất bại truy xuất thay vì kết luận học liệu chắc chắn thiếu kiến thức.",
+          "retrieval_score": 0.731042206287384
+        }
+      ]
+    }
+  ]
+}

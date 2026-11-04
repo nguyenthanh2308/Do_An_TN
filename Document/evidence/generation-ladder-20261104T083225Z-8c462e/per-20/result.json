@@ -1,0 +1,570 @@
+{
+  "requested_count": 20,
+  "checks": {
+    "idempotency_header_present": true,
+    "job_accepted": true,
+    "submitted_config_exact": true,
+    "refresh_restores_same_job": true,
+    "requested_count_accepted": false,
+    "terminal_observed": false,
+    "no_browser_or_api_errors": true
+  },
+  "progress": [
+    {
+      "elapsed_seconds": 1.14,
+      "status": "RUNNING",
+      "progress_percent": 5,
+      "valid_count": 0,
+      "failed_count": 0,
+      "error_code": null
+    },
+    {
+      "elapsed_seconds": 4.159,
+      "status": "RUNNING",
+      "progress_percent": 20,
+      "valid_count": 0,
+      "failed_count": 0,
+      "error_code": null
+    },
+    {
+      "elapsed_seconds": 31.807,
+      "status": "RUNNING",
+      "progress_percent": 38,
+      "valid_count": 4,
+      "failed_count": 1,
+      "error_code": null
+    },
+    {
+      "elapsed_seconds": 81.169,
+      "status": "RUNNING",
+      "progress_percent": 57,
+      "valid_count": 8,
+      "failed_count": 2,
+      "error_code": null
+    },
+    {
+      "elapsed_seconds": 142.62,
+      "status": "RUNNING",
+      "progress_percent": 76,
+      "valid_count": 12,
+      "failed_count": 3,
+      "error_code": null
+    },
+    {
+      "elapsed_seconds": 243.331,
+      "status": "RUNNING",
+      "progress_percent": 95,
+      "valid_count": 15,
+      "failed_count": 5,
+      "error_code": null
+    },
+    {
+      "elapsed_seconds": 307.872,
+      "status": "RUNNING",
+      "progress_percent": 95,
+      "valid_count": 17,
+      "failed_count": 3,
+      "error_code": null
+    }
+  ],
+  "network_errors": [],
+  "request_failures": [],
+  "page_errors": [],
+  "console_errors": [],
+  "expected_ability_counts": {
+    "trung_binh": 8,
+    "kha": 8,
+    "gioi": 4
+  },
+  "submitted_config": {
+    "document_id": "300d3644-1778-43bc-a3ff-4aa56f890d9b",
+    "question_count": 20,
+    "ability_distribution": {
+      "trung_binh": 40,
+      "kha": 40,
+      "gioi": 20
+    },
+    "question_types": [
+      "MCQ"
+    ],
+    "exam_profile": "BALANCED",
+    "language": "vi"
+  },
+  "job_id": "62f65e79-e0d2-44fb-80e0-e015d97c2747",
+  "poll_response_parse_error": true,
+  "deadline_exceeded": true,
+  "cancellation_did_not_reach_terminal": true,
+  "generation_wall_seconds": 841.093,
+  "final_job": {
+    "job_id": "62f65e79-e0d2-44fb-80e0-e015d97c2747",
+    "status": "RUNNING",
+    "requested_count": 20,
+    "valid_count": 17,
+    "failed_count": 3,
+    "progress_percent": 95,
+    "error_code": null,
+    "error_message": null,
+    "exam_id": "95d13315-132b-4434-a829-aef160d6a6d2",
+    "next_retry_at": null,
+    "created_at": "2026-11-04T08:40:59.782505Z",
+    "completed_at": null
+  },
+  "time_at_95_percent_seconds": 597.762,
+  "checkpoint": {
+    "exam_id": "95d13315-132b-4434-a829-aef160d6a6d2",
+    "accepted_slot_indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19
+    ],
+    "completed_batches": 5,
+    "valid_questions": 17,
+    "rejection_counts": {
+      "MISSING_SLOT_OUTPUT": 8,
+      "INVALID_QUESTION_SCHEMA": 5,
+      "UNRELATED_EVIDENCE_QUOTE": 2,
+      "NINEROUTER_UNFILLED_SLOTS": 5,
+      "LOW_EVIDENCE_STEM_COVERAGE": 4,
+      "BLOOM_DOWNGRADED_TO_REMEMBER": 2,
+      "LOW_EVIDENCE_ANSWER_COVERAGE": 3,
+      "EVALUATE_MISSING_DECISION_CRITERIA": 6
+    },
+    "provider_events": [
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "http_status": 200,
+        "slot_indices": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "total_tokens": 8865,
+        "prompt_tokens": 7605,
+        "quota_wait_ms": 0,
+        "completion_tokens": 1260,
+        "request_latency_ms": 22197,
+        "validation_rejections": [
+          {
+            "code": "LOW_EVIDENCE_STEM_COVERAGE",
+            "slot_index": 5
+          }
+        ]
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "http_status": 200,
+        "slot_indices": [
+          5
+        ],
+        "total_tokens": 5971,
+        "prompt_tokens": 5668,
+        "quota_wait_ms": 0,
+        "completion_tokens": 303,
+        "request_latency_ms": 7118,
+        "validation_rejections": [
+          {
+            "code": "LOW_EVIDENCE_ANSWER_COVERAGE",
+            "slot_index": 5
+          }
+        ]
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "http_status": 200,
+        "slot_indices": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "total_tokens": 10023,
+        "prompt_tokens": 8562,
+        "quota_wait_ms": 700,
+        "completion_tokens": 1461,
+        "request_latency_ms": 29055,
+        "validation_rejections": [
+          {
+            "code": "LOW_EVIDENCE_STEM_COVERAGE",
+            "slot_index": 6
+          },
+          {
+            "code": "BLOOM_DOWNGRADED_TO_REMEMBER",
+            "slot_index": 7
+          },
+          {
+            "code": "LOW_EVIDENCE_ANSWER_COVERAGE",
+            "slot_index": 7
+          },
+          {
+            "code": "INVALID_QUESTION_SCHEMA",
+            "fields": [
+              "question_rules"
+            ],
+            "issues": [
+              {
+                "type": "value_error",
+                "field": "question_rules",
+                "message": "Value error, Câu hỏi thi đóng tham chiếu học liệu/chứng cứ không có trên đề."
+              }
+            ],
+            "slot_index": 8
+          }
+        ]
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "http_status": 200,
+        "slot_indices": [
+          6,
+          7,
+          8
+        ],
+        "total_tokens": 7812,
+        "prompt_tokens": 7012,
+        "quota_wait_ms": 0,
+        "completion_tokens": 800,
+        "request_latency_ms": 17397,
+        "validation_rejections": [
+          {
+            "code": "BLOOM_DOWNGRADED_TO_REMEMBER",
+            "slot_index": 7
+          },
+          {
+            "code": "INVALID_QUESTION_SCHEMA",
+            "fields": [
+              "question_rules"
+            ],
+            "issues": [
+              {
+                "type": "value_error",
+                "field": "question_rules",
+                "message": "Value error, Câu hỏi thi đóng tham chiếu học liệu/chứng cứ không có trên đề."
+              }
+            ],
+            "slot_index": 8
+          }
+        ]
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "http_status": 200,
+        "slot_indices": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "total_tokens": 11862,
+        "prompt_tokens": 10114,
+        "quota_wait_ms": 11909,
+        "completion_tokens": 1748,
+        "request_latency_ms": 37913,
+        "validation_rejections": [
+          {
+            "code": "UNRELATED_EVIDENCE_QUOTE",
+            "slot_index": 11
+          }
+        ]
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "http_status": 200,
+        "slot_indices": [
+          11
+        ],
+        "total_tokens": 6904,
+        "prompt_tokens": 6561,
+        "quota_wait_ms": 0,
+        "completion_tokens": 343,
+        "request_latency_ms": 9371,
+        "validation_rejections": [
+          {
+            "code": "LOW_EVIDENCE_STEM_COVERAGE",
+            "slot_index": 11
+          }
+        ]
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "http_status": 200,
+        "slot_indices": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "total_tokens": 12800,
+        "prompt_tokens": 10840,
+        "quota_wait_ms": 11057,
+        "completion_tokens": 1960,
+        "request_latency_ms": 45334,
+        "validation_rejections": [
+          {
+            "code": "EVALUATE_MISSING_DECISION_CRITERIA",
+            "slot_index": 17
+          },
+          {
+            "code": "EVALUATE_MISSING_DECISION_CRITERIA",
+            "slot_index": 18
+          },
+          {
+            "code": "EVALUATE_MISSING_DECISION_CRITERIA",
+            "slot_index": 19
+          },
+          {
+            "code": "EVALUATE_MISSING_DECISION_CRITERIA",
+            "slot_index": 20
+          }
+        ]
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "http_status": 200,
+        "slot_indices": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "total_tokens": 12014,
+        "prompt_tokens": 10313,
+        "quota_wait_ms": 0,
+        "completion_tokens": 1701,
+        "request_latency_ms": 41204,
+        "validation_rejections": [
+          {
+            "code": "INVALID_QUESTION_SCHEMA",
+            "fields": [
+              "question_rules"
+            ],
+            "issues": [
+              {
+                "type": "value_error",
+                "field": "question_rules",
+                "message": "Value error, Câu hỏi thi đóng tham chiếu học liệu/chứng cứ không có trên đề."
+              }
+            ],
+            "slot_index": 17
+          },
+          {
+            "code": "EVALUATE_MISSING_DECISION_CRITERIA",
+            "slot_index": 20
+          }
+        ]
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "http_status": 200,
+        "slot_indices": [
+          5,
+          8,
+          11,
+          17,
+          20
+        ],
+        "total_tokens": 12044,
+        "prompt_tokens": 10276,
+        "quota_wait_ms": 0,
+        "completion_tokens": 1768,
+        "request_latency_ms": 36583,
+        "validation_rejections": [
+          {
+            "code": "LOW_EVIDENCE_ANSWER_COVERAGE",
+            "slot_index": 8
+          },
+          {
+            "code": "UNRELATED_EVIDENCE_QUOTE",
+            "slot_index": 17
+          },
+          {
+            "code": "INVALID_QUESTION_SCHEMA",
+            "fields": [
+              "question_rules"
+            ],
+            "issues": [
+              {
+                "type": "value_error",
+                "field": "question_rules",
+                "message": "Value error, Câu hỏi thi đóng tham chiếu học liệu/chứng cứ không có trên đề."
+              }
+            ],
+            "slot_index": 20
+          }
+        ]
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "http_status": 200,
+        "slot_indices": [
+          8,
+          17,
+          20
+        ],
+        "total_tokens": 10561,
+        "prompt_tokens": 9274,
+        "quota_wait_ms": 0,
+        "completion_tokens": 1287,
+        "request_latency_ms": 28145,
+        "validation_rejections": [
+          {
+            "code": "LOW_EVIDENCE_STEM_COVERAGE",
+            "slot_index": 8
+          },
+          {
+            "code": "EVALUATE_MISSING_DECISION_CRITERIA",
+            "slot_index": 17
+          },
+          {
+            "code": "INVALID_QUESTION_SCHEMA",
+            "fields": [
+              "question_rules"
+            ],
+            "issues": [
+              {
+                "type": "value_error",
+                "field": "question_rules",
+                "message": "Value error, Câu hỏi thi đóng tham chiếu học liệu/chứng cứ không có trên đề."
+              }
+            ],
+            "slot_index": 20
+          }
+        ]
+      }
+    ],
+    "question_provenance": [
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 1
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 2
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 3
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 4
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 6
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 7
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 9
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 10
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 12
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 13
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 14
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 15
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 16
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 18
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 19
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 5
+      },
+      {
+        "model": "kr/claude-sonnet-4.5",
+        "provider": "ninerouter",
+        "slot_index": 11
+      }
+    ]
+  },
+  "metrics": {
+    "provider_model": "kr/claude-sonnet-4.5",
+    "provider_call_count": 10,
+    "repair_batches": 5,
+    "provider_models": {
+      "kr/claude-sonnet-4.5": 10
+    },
+    "provider_http_statuses": {
+      "200": 10
+    },
+    "provider_total_tokens": 98856,
+    "request_latency_seconds": 274.317,
+    "quota_wait_seconds": 23.666,
+    "local_start": "2026-11-04T15:40:59.782505+07:00",
+    "local_end": null,
+    "db_status": "RUNNING"
+  },
+  "completed_at_utc": "2026-11-04T08:55:00.908267+00:00",
+  "stage": "complete"
+}

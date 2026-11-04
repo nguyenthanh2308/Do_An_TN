@@ -69,8 +69,10 @@ Admin chuyển mật khẩu tạm thời cho giảng viên ngoài hệ thống. 
 | Tài liệu | `PROCESSING`, `READY`, `EXTRACTION_FAILED`, `ERROR` |
 | Job | `QUEUED`, `RUNNING`, `SUCCEEDED`, `PARTIAL_FAILED`, `FAILED`, `CANCELLED` |
 | Đề | `DRAFT`, `REVIEWED` |
-| Mã lỗi, không phải trạng thái | `PROCESS_INTERRUPTED`, `CONTEXT_NOT_FOUND`, `INDEX_INCONSISTENT`, `PROVIDER_QUOTA_EXHAUSTED`, `EXAM_NOT_REVIEWED`, `IDEMPOTENCY_CONFLICT` |
+| Mã lỗi, không phải trạng thái | `PROCESS_INTERRUPTED`, `CONTEXT_NOT_FOUND`, `INDEX_INCONSISTENT`, `PROVIDER_QUOTA_EXHAUSTED`, `GENERATION_INTERNAL_ERROR`, `EXAM_NOT_REVIEWED`, `IDEMPOTENCY_CONFLICT` |
 
 Phản hồi chi tiết `GET /generation-jobs/{id}` dự kiến có `progress_percent`, `requested_count`, `valid_count`, `failed_count`, `error_code`, `error_message`, `next_retry_at`, `exam_id`. Các trường cuối có thể `null`. `PUT` và `review` dùng `expected_updated_at` để tránh ghi đè phiên bản mới hơn. Xem [hướng dẫn job](../how-to/run-generation-job.md) khi triển khai.
+
+`GENERATION_INTERNAL_ERROR` cho biết worker gặp lỗi bất ngờ. Khi database còn ghi được, backend giữ số câu đã lưu và chốt `PARTIAL_FAILED`/`FAILED` hoặc `CANCELLED` nếu đã yêu cầu hủy; thông báo không chứa traceback hoặc dữ liệu provider. Lỗi chốt job không được coi là model đã sinh thành công đủ số câu.
 
 GET `/exams/{id}` trả JSON để giảng viên xem đáp án, lời giải, rubric và nguồn khi soát xét. File PDF/DOCX xuất ra chỉ chứa đề thi, không chứa các trường đó; bản hiện tại không có file đáp án hoặc export JSON.

@@ -1,0 +1,32 @@
+{
+  "run_at_utc": "2026-11-04T07:47:01.093595+00:00",
+  "requested_count": 20,
+  "matrix": {
+    "trung_binh": 40,
+    "kha": 40,
+    "gioi": 20
+  },
+  "profile": "BALANCED",
+  "fixture": "backend/tests/fixtures/software_engineering_lesson_vi.txt",
+  "primary_model": "kr/claude-sonnet-4.5",
+  "embedding_model": "gemini-embedding-001",
+  "pacing_enabled": true,
+  "checks": {
+    "no_self_registration": true,
+    "admin_created_teacher": true,
+    "mandatory_password_gate": true,
+    "changed_password": true,
+    "teacher_admin_menu_hidden": true,
+    "upload_accepted": true,
+    "document_ready": true
+  },
+  "network_errors": [],
+  "page_errors": [],
+  "progress": [],
+  "qa_admin_id": "1b3f6d28-d248-4382-beb0-dc2664a74e07",
+  "browser": "151.0.7922.34",
+  "document_id": "4692a204-1fdb-43d2-ab2d-55f4caa3bc3d",
+  "ingestion_wall_seconds": 5.63,
+  "stage": "configure_20",
+  "failure_type": "TimeoutError"
+}

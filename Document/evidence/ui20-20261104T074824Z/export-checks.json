@@ -1,0 +1,54 @@
+{
+  "pdf_signature_valid": true,
+  "docx_zip_valid": true,
+  "pdf_pages": 3,
+  "requested_count": 20,
+  "actual_saved_count": 13,
+  "pdf": {
+    "question_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "correct_count_and_order": true,
+    "exactly_20": false,
+    "missing_stems": [],
+    "missing_options": [],
+    "leaked_full_explanations": [],
+    "teacher_heading_present": false
+  },
+  "docx": {
+    "question_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "correct_count_and_order": true,
+    "exactly_20": false,
+    "missing_stems": [],
+    "missing_options": [],
+    "leaked_full_explanations": [],
+    "teacher_heading_present": false
+  },
+  "docx_correctness_highlight_markup": false
+}

@@ -32,6 +32,12 @@ Sau Pydantic, adapter generation còn kiểm tra cấu trúc Bloom và độ bao
 
 Backend lập danh mục các câu/đoạn trích nguyên văn trong những chunk đã truy xuất, kèm mã như `C1S1`. Prompt và response schema của Gemini dùng `sources: [{"evidence_id": "C1S1"}]`. Model chỉ được chọn mã được cung cấp. Adapter giải mã thành bốn trường nguồn chuẩn ở trên trước khi kiểm tra Pydantic/evidence; mã lạ bị từ chối. Client và dữ liệu đã lưu vẫn nhận quote, chunk UUID và offset, không nhận mã tạm này.
 
+Từ 04/11/2026, batch chỉ gồm MCQ qua 9Router dùng transport nội bộ gọn: `slot_index`, `bloom_level`, `stem`, `options` gồm bốn string, `correct_index` là số nguyên 0–3, `explanation` và `sources` theo evidence ID. Backend lấy loại câu/năng lực từ slot đã giao, dựng `is_correct`, `answer_text`, `rubric=[]`, rồi chạy toàn bộ kiểm tra nghiệp vụ ở trên. Chỉ số âm, vượt giới hạn, bool hoặc sai kiểu không được chuyển thành đáp án. Transport này không thay JSON API trả cho frontend và không bỏ hậu kiểm nguồn/Bloom. Batch loại khác và provider khác giữ hợp đồng đầy đủ.
+
+Lượt repair MCQ qua 9Router khi còn tối đa hai slot có thể yêu cầu hai câu ứng viên cho mỗi slot, tổng tối đa bốn ứng viên. Backend giữ ứng viên đầu tiên vượt kiểm tra cho từng slot, bỏ phần thừa và vẫn từ chối slot ngoài yêu cầu. Số câu nghiệp vụ, ma trận và giới hạn số lượt gọi không tăng. Ứng viên thay thế giúp xử lý schema/nguồn, nhưng chưa bảo đảm có thể cứu một câu bị loại bởi bước kiểm tra trùng ngữ nghĩa sau đó.
+
+Planner ưu tiên các đoạn có quy tắc, điều kiện và hệ quả cho câu Khá/Giỏi, giữ quote nguyên văn cùng đoạn để tránh mất mối quan hệ. Đây là gợi ý chọn căn cứ, không phải phép đo học liệu có đủ kiến thức dựa trên số chunk. Kết quả sinh thiếu chỉ khẳng định model chưa trả đủ câu vượt kiểm tra trong lượt đó.
+
 Backend xác minh từng câu, giữ phần đã đạt và chỉ gửi lại slot chưa đạt trong tối đa một lượt repair mỗi batch. `slot_index`, loại câu, năng lực và Bloom phải khớp kế hoạch. Sau lượt đầu của job, chỉ có tối đa một lượt sinh bổ sung cho slot còn thiếu. Bộ đếm terminal phản ánh các slot đã được chấp nhận, không cộng lặp các lần thử.
 
 Danh mục mã chứng cứ bảo đảm đoạn cắt nguyên văn tồn tại. Nó không bảo đảm model chọn đúng đoạn hỗ trợ đáp án hoặc gán đúng mức tư duy. [Báo cáo kiểm thử 23/10](../reports/GENERATION_RELIABILITY_REPORT_20261023.md) có ví dụ nguồn/Bloom chưa đạt khi soát xét.

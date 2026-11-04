@@ -1,0 +1,228 @@
+{
+  "id": "d70984d2-6b6c-4866-9bd2-f05627028807",
+  "title": "Đề thi tự động - 04/11/2026 08:32",
+  "document_id": "300d3644-1778-43bc-a3ff-4aa56f890d9b",
+  "job_id": "e4ea2609-ad5c-464d-9e16-e0da4c488712",
+  "total_questions": 4,
+  "ability_distribution": {
+    "kha": 40,
+    "gioi": 20,
+    "trung_binh": 40
+  },
+  "review_status": "DRAFT",
+  "created_at": "2026-11-04T08:32:35.912975Z",
+  "updated_at": "2026-11-04T08:33:18.075448Z",
+  "questions": [
+    {
+      "id": "e7f0fb9a-dd30-4ed6-8695-d3a2e0fc18fc",
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Remember",
+      "stem": "Một yêu cầu kiểm thử cần bao gồm những thành phần nào?",
+      "order_index": 1,
+      "answers": [
+        {
+          "id": "2aaf6248-1b80-45d6-8585-19207682ea1d",
+          "answer_text": "Mã nguồn chương trình, tài liệu thiết kế và báo cáo lỗi",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "a7fb6ddd-2581-463a-95fa-cc4c77aff7f5",
+          "answer_text": "Tên ca kiểm thử, người thực hiện và thời gian chạy",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "bc203d14-c602-4626-87bc-a71cab8ee2af",
+          "answer_text": "Môi trường kiểm thử, công cụ tự động và kịch bản kiểm tra",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "cdbbefed-f07b-4cba-8c99-fc95d0c26304",
+          "answer_text": "Điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể",
+          "is_correct": true,
+          "option_order": 4,
+          "explanation": "Yêu cầu kiểm thử cần có điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể.",
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "0c935a67-67c4-4340-9cc9-e6616fd1b908",
+          "evidence_start": 535,
+          "evidence_end": 627,
+          "evidence_quote": "Một yêu cầu kiểm thử được cần có điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể.",
+          "retrieval_score": 0.7858484983444214
+        }
+      ]
+    },
+    {
+      "id": "f9be6158-a805-4410-b6f5-e0d0c6d09fa8",
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Understand",
+      "stem": "Tại sao hệ thống cần cả xác thực và phân quyền?",
+      "order_index": 2,
+      "answers": [
+        {
+          "id": "192c777b-a2c6-4c2a-9cfd-8ede51257779",
+          "answer_text": "Xác thực mã hóa mật khẩu còn phân quyền ghi nhật ký hoạt động",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "6b7e2837-c554-4dad-9b0e-5c7d11f67d65",
+          "answer_text": "Xác thực lưu session còn phân quyền kiểm tra tính hợp lệ của dữ liệu",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "9a5353c9-89c1-467d-954c-570b2d8f6dd7",
+          "answer_text": "Xác thực xác định người dùng là ai còn phân quyền kiểm soát người dùng được làm gì trên tài nguyên nào",
+          "is_correct": true,
+          "option_order": 3,
+          "explanation": "Xác thực trả lời người dùng là ai trong khi phân quyền trả lời người dùng được làm gì trên tài nguyên nào.",
+          "rubric_json": null
+        },
+        {
+          "id": "9008d706-0140-4582-ba33-8dce4d316b11",
+          "answer_text": "Xác thực ngăn tấn công mạng còn phân quyền sao lưu dữ liệu",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "cdfaa947-c3d7-4542-9d96-f05c7325226f",
+          "evidence_start": 10,
+          "evidence_end": 129,
+          "evidence_quote": "Bảo mật và phân quyền\nXác thực trả lời người dùng là ai; phân quyền trả lời người dùng được làm gì trên tài nguyên nào.",
+          "retrieval_score": 0.7826773524284363
+        }
+      ]
+    },
+    {
+      "id": "f7ebe945-6cac-4b4a-90f5-10ad51911dff",
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Analyze",
+      "stem": "Một API cần gọi dịch vụ AI qua mạng để phân tích văn bản rồi lưu kết quả vào cơ sở dữ liệu trong một giao dịch. Tại sao thiết kế này gây vấn đề?",
+      "order_index": 3,
+      "answers": [
+        {
+          "id": "105687f6-aa2e-4bb0-afab-7e0bd34d06b2",
+          "answer_text": "Giữ giao dịch mở trong khi chờ mạng kéo dài thời gian giữ tài nguyên cơ sở dữ liệu",
+          "is_correct": true,
+          "option_order": 1,
+          "explanation": "Không nên giữ giao dịch mở trong khi chờ dịch vụ AI qua mạng vì kéo dài thời gian giữ tài nguyên cơ sở dữ liệu.",
+          "rubric_json": null
+        },
+        {
+          "id": "7e74f679-6ab5-4774-84d8-42eda9182687",
+          "answer_text": "Dịch vụ AI không thể truy cập được từ bên trong giao dịch cơ sở dữ liệu",
+          "is_correct": false,
+          "option_order": 2,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "0c2dbb35-ed44-4c65-a30c-977701dcadb2",
+          "answer_text": "Rollback sẽ làm mất kết quả phân tích AI đã nhận được qua mạng",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "920c4591-5fc1-4c51-8649-a3a0c8e36c1c",
+          "answer_text": "Kết quả từ dịch vụ AI không thể được lưu vào hàng đã bị xóa mềm",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "a1335365-08cb-4ef9-b7a6-29260cd044d3",
+          "evidence_start": 1739,
+          "evidence_end": 1854,
+          "evidence_quote": "Không giữ giao dịch mở trong khi chờ dịch vụ AI qua mạng vì điều đó kéo dài thời gian giữ tài nguyên cơ sở dữ liệu.",
+          "retrieval_score": 0.7809637188911438
+        }
+      ]
+    },
+    {
+      "id": "3163383a-0694-4f29-9eb3-f116251f8cbc",
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Analyze",
+      "stem": "Một tác vụ nền cần tạo 10 câu hỏi, đã tạo thành công 7 câu nhưng 3 câu còn lại không đạt yêu cầu kiểm thử. Trạng thái PARTIAL_FAILED nên xử lý thế nào?",
+      "order_index": 4,
+      "answers": [
+        {
+          "id": "e06c84d1-37bf-4032-bed0-0e8d536df079",
+          "answer_text": "Xóa toàn bộ 7 câu và đặt trạng thái FAILED vì chưa đủ số lượng yêu cầu",
+          "is_correct": false,
+          "option_order": 1,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "fe265280-f677-414b-b718-32d1a00aa65f",
+          "answer_text": "Giữ lại 7 câu đã tạo thành công như bản nháp để không mất kết quả tốt",
+          "is_correct": true,
+          "option_order": 2,
+          "explanation": "PARTIAL_FAILED phải giữ lại bản nháp thay vì xóa kết quả tốt khi đã lưu được một số câu nhưng chưa đủ.",
+          "rubric_json": null
+        },
+        {
+          "id": "ad3cf7ec-c287-4227-9e8d-690ee61edaa2",
+          "answer_text": "Chuyển trạng thái sang SUCCEEDED vì đã có hơn một nửa số câu yêu cầu",
+          "is_correct": false,
+          "option_order": 3,
+          "explanation": null,
+          "rubric_json": null
+        },
+        {
+          "id": "5ed83969-5618-442a-863f-4482eb1ee1a4",
+          "answer_text": "Đặt trạng thái QUEUED để thử lại toàn bộ 10 câu từ đầu",
+          "is_correct": false,
+          "option_order": 4,
+          "explanation": null,
+          "rubric_json": null
+        }
+      ],
+      "sources": [
+        {
+          "chunk_id": "cb08391a-2a65-4d14-a001-ab2d230c5ba5",
+          "evidence_start": 199,
+          "evidence_end": 302,
+          "evidence_quote": "Nếu đã lưu được một số câu nhưng chưa đủ, PARTIAL_FAILED phải giữ lại bản nháp thay vì xóa kết quả tốt.",
+          "retrieval_score": 0.7557239532470703
+        },
+        {
+          "chunk_id": "cb08391a-2a65-4d14-a001-ab2d230c5ba5",
+          "evidence_start": 142,
+          "evidence_end": 198,
+          "evidence_quote": "SUCCEEDED chỉ phù hợp khi đủ số câu hợp lệ theo yêu cầu.",
+          "retrieval_score": 0.7557239532470703
+        }
+      ]
+    }
+  ]
+}

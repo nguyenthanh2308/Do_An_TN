@@ -1,0 +1,153 @@
+{
+  "run_at_utc": "2026-11-04T03:03:28.247504+00:00",
+  "fixture": "tests/fixtures/software_engineering_lesson_vi.txt",
+  "model": "kr/claude-sonnet-4.5",
+  "requested_count": 3,
+  "returned_count": 2,
+  "error_code": null,
+  "source_focus_chunks": [
+    0,
+    1,
+    2
+  ],
+  "provider_events": [
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3
+      ],
+      "request_latency_ms": 22570,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 7387,
+      "completion_tokens": 1043,
+      "total_tokens": 8430
+    },
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3
+      ],
+      "request_latency_ms": 23276,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 7570,
+      "completion_tokens": 1057,
+      "total_tokens": 8627
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "PREFERRED_EVIDENCE_MISSING",
+      "slot_index": 1
+    },
+    {
+      "code": "LOW_EVIDENCE_STEM_COVERAGE",
+      "slot_index": 2
+    },
+    {
+      "code": "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+      "slot_index": 3
+    },
+    {
+      "code": "PREFERRED_EVIDENCE_MISSING",
+      "slot_index": 1
+    },
+    {
+      "code": "NINEROUTER_UNFILLED_SLOTS"
+    }
+  ],
+  "repair_count": 1,
+  "questions": [
+    {
+      "slot_index": 2,
+      "question_type": "MCQ",
+      "ability_level": "kha",
+      "bloom_level": "Apply",
+      "stem": "Một hệ thống quản lý thư viện có bảng SACH (ma_sach, ten_sach, ma_tac_gia) và bảng TAC_GIA (ma_tac_gia, ten_tac_gia). Cột ma_tac_gia trong bảng SACH được khai báo là khóa ngoại tham chiếu đến bảng TAC_GIA. Khi thêm một cuốn sách mới với ma_tac_gia = 105 nhưng giá trị 105 không tồn tại trong bảng TAC_GIA, hệ thống sẽ xử lý như thế nào?",
+      "options": [
+        {
+          "text": "Từ chối thêm hàng vì vi phạm ràng buộc khóa ngoại",
+          "is_correct": true
+        },
+        {
+          "text": "Tự động tạo hàng mới trong bảng TAC_GIA với ma_tac_gia = 105",
+          "is_correct": false
+        },
+        {
+          "text": "Thêm hàng vào bảng SACH và để ma_tac_gia = NULL",
+          "is_correct": false
+        },
+        {
+          "text": "Thêm hàng thành công và cảnh báo người dùng sau đó",
+          "is_correct": false
+        }
+      ],
+      "answer_text": "Từ chối thêm hàng vì vi phạm ràng buộc khóa ngoại",
+      "explanation": "Theo C2S16, khóa ngoại ràng buộc một giá trị phải tham chiếu đến hàng tồn tại ở bảng khác. Vì ma_tac_gia = 105 không tồn tại trong bảng TAC_GIA, hệ thống sẽ từ chối thao tác thêm hàng để duy trì tính toàn vẹn tham chiếu.",
+      "rubric": [],
+      "sources": [
+        {
+          "chunk_id": "5ec3010a-0e4a-4025-8d82-3fa60529a150",
+          "evidence_quote": "Dữ liệu quan hệ và giao dịch\nKhóa chính định danh duy nhất một hàng.",
+          "evidence_start": 1121,
+          "evidence_end": 1189
+        },
+        {
+          "chunk_id": "5ec3010a-0e4a-4025-8d82-3fa60529a150",
+          "evidence_quote": "Khóa ngoại ràng buộc một giá trị phải tham chiếu đến hàng tồn tại ở bảng khác.",
+          "evidence_start": 1190,
+          "evidence_end": 1268
+        }
+      ]
+    },
+    {
+      "slot_index": 3,
+      "question_type": "MCQ",
+      "ability_level": "gioi",
+      "bloom_level": "Evaluate",
+      "stem": "Một hệ thống quản lý đề thi có hai đề xuất cơ chế phân quyền: (A) Sau khi giảng viên GV01 đã xác thực thành công, hệ thống cho phép GV01 xem và sửa mọi đề thi trong cơ sở dữ liệu; (B) Sau khi giảng viên GV01 đã xác thực thành công, hệ thống chỉ cho phép GV01 xem và sửa các đề thi do chính GV01 tạo ra. Theo tiêu chí bảo mật dữ liệu riêng tư của từng giảng viên, đề xuất nào phù hợp hơn?",
+      "options": [
+        {
+          "text": "Đề xuất B, vì phân quyền ngăn giảng viên truy cập tài nguyên của người khác",
+          "is_correct": true
+        },
+        {
+          "text": "Đề xuất A, vì xác thực đã đảm bảo danh tính hợp lệ",
+          "is_correct": false
+        },
+        {
+          "text": "Đề xuất A, vì giảng viên cần chia sẻ đề thi để hợp tác",
+          "is_correct": false
+        },
+        {
+          "text": "Đề xuất B, vì xác thực không kiểm soát quyền trên tài nguyên",
+          "is_correct": false
+        }
+      ],
+      "answer_text": "Đề xuất B, vì phân quyền ngăn giảng viên truy cập tài nguyên của người khác",
+      "explanation": "Theo C3S18, xác thực trả lời người dùng là ai, còn phân quyền trả lời người dùng được làm gì trên tài nguyên nào. C3S19 nêu rõ một giảng viên đăng nhập hợp lệ vẫn không có quyền xem hoặc sửa đề của giảng viên khác. Đề xuất B thực thi phân quyền đúng, ngăn truy cập trái phép vào dữ liệu riêng tư, trong khi đề xuất A chỉ dựa vào xác thực mà không kiểm soát phạm vi quyền, vi phạm nguyên tắc bảo mật.",
+      "rubric": [],
+      "sources": [
+        {
+          "chunk_id": "9cecb8cc-34c2-4d67-8008-1a7e043506ea",
+          "evidence_quote": "Bảo mật và phân quyền\nXác thực trả lời người dùng là ai; phân quyền trả lời người dùng được làm gì trên tài nguyên nào.",
+          "evidence_start": 1347,
+          "evidence_end": 1466
+        },
+        {
+          "chunk_id": "9cecb8cc-34c2-4d67-8008-1a7e043506ea",
+          "evidence_quote": "Một giảng viên đăng nhập hợp lệ vẫn không có quyền xem hoặc sửa đề của giảng viên khác.",
+          "evidence_start": 1467,
+          "evidence_end": 1554
+        }
+      ]
+    }
+  ]
+}

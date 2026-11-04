@@ -1,0 +1,89 @@
+Đề thi tự động - 04/11/2026 07:48
+Thời gian: 60 phút | Đề thi gồm 13 câu hỏi
+Câu 1: Một yêu cầu kiểm thử hợp lệ cần có những thành phần nào?
+A. Điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể
+B. Tên ca kiểm thử, người thực hiện và thời gian dự kiến
+C. Mô tả chức năng, độ ưu tiên và loại kiểm thử
+D. Dữ liệu đầu vào, môi trường thực thi và phiên bản hệ thống
+Câu 2: Trong hệ thống bảo mật, xác thực và phân quyền khác nhau như thế nào?
+A. Xác thực trả lời người dùng là ai; phân quyền trả lời người dùng được làm gì trên tài nguyên nào
+B. Xác thực kiểm tra mật khẩu; phân quyền kiểm tra vai trò người dùng
+C. Xác thực cho phép truy cập hệ thống; phân quyền cho phép sửa đổi dữ liệu
+D. Xác thực xác minh danh tính tài khoản; phân quyền xác minh quyền sở hữu tài nguyên
+Câu 3: Trong cơ sở dữ liệu quan hệ, khóa chính có chức năng gì?
+A. Tham chiếu đến hàng ở bảng khác
+B. Định danh duy nhất một hàng
+C. Đánh chỉ mục để tăng tốc truy vấn
+D. Sắp xếp các hàng theo thứ tự tăng dần
+Câu 4: Một tác vụ nền có thể trải qua những trạng thái nào trong vòng đời của nó?
+A. QUEUED, RUNNING, SUCCEEDED, PARTIAL_FAILED, FAILED, CANCELLED
+B. PENDING, ACTIVE, COMPLETED, ERROR
+C. INITIALIZED, PROCESSING, DONE, ABORTED
+D. WAITING, EXECUTING, FINISHED, TIMEOUT
+Câu 5: RAG (Retrieval-Augmented Generation) là kỹ thuật kết hợp hai quá trình nào để tạo ra
+nội dung?
+A. Mã hóa dữ liệu và giải mã văn bản
+B. Truy xuất học liệu và sinh nội dung
+C. Phân tích ngữ nghĩa và tóm tắt văn bản
+D. Học có giám sát và học không giám sát
+Câu 6: Tiêu chí chấp nhận được dùng để làm gì?
+A. Đánh giá một yêu cầu đã được thực hiện
+B. Lập kế hoạch phát triển phần mềm
+C. Phân công công việc cho thành viên nhóm
+D. Ước lượng chi phí dự án
+Câu 7: Tại sao backend phải kiểm tra owner_id cho từng thao tác đọc, sửa, xóa và xuất tệp?
+A. Vì giao diện người dùng không thể hiển thị dữ liệu đúng
+B. Vì chỉ ẩn nút trên giao diện là không đủ để bảo mật
+C. Vì cơ sở dữ liệu không hỗ trợ phân quyền
+D. Vì frontend cần xác nhận lại mỗi thao tác
+Câu 8: Ràng buộc CHECK trong cơ sở dữ liệu có tác dụng gì?
+A. Ngăn lưu giá trị không hợp lệ
+B. Tự động sao lưu dữ liệu quan trọng
+C. Tăng tốc độ truy vấn dữ liệu
+D. Mã hóa thông tin nhạy cảm
+Câu 9: Một hệ thống sinh đề thi tự động tích hợp với dịch vụ AI của bên thứ ba để tạo câu hỏi.
+Khi giảng viên yêu cầu sinh 15 câu hỏi từ tài liệu, hệ thống gửi nội dung tài liệu đến API của
+dịch vụ AI và nhận về danh sách câu hỏi. Giảng viên phàn nàn rằng một số câu hỏi được sinh
+ra không liên quan đến nội dung tài liệu đã cung cấp. Theo nguyên tắc xác định trách nhiệm,
+ai chịu trách nhiệm về chất lượng nội dung câu hỏi được sinh ra?
+A. Dịch vụ AI bên thứ ba, vì họ cung cấp thuật toán sinh câu hỏi
+B. Backend hệ thống, vì chịu trách nhiệm kiểm tra dữ liệu đầu vào và đầu ra
+C. Không xác định được, vì ranh giới trách nhiệm chưa rõ ràng
+D. Giảng viên, vì họ phê duyệt nội dung câu hỏi trước khi sử dụng
+Câu 10: Một hệ thống cấp tài khoản tạm thời cho nhân viên mới với mật khẩu ban đầu được
+gửi qua email. Sau khi đăng nhập lần đầu, nhân viên được yêu cầu thay đổi mật khẩu. Trong
+thời gian chưa đổi mật khẩu, hệ thống cần hạn chế quyền truy cập của tài khoản này. Theo cơ
+chế đã mô tả, nhân viên có thể thực hiện những thao tác nào?
+A. Toàn bộ thao tác như người dùng thông thường nhưng phải đổi mật khẩu trong vòng 24 giờ
+B. Xem thông tin cá nhân, cập nhật hồ sơ và truy cập các tài liệu công ty
+C. Không thể đăng nhập cho đến khi quản trị viên đặt lại mật khẩu mới
+D. Chỉ đổi mật khẩu và các thao tác thiết yếu liên quan đến phiên đăng nhập
+Câu 11: Hệ thống sinh đề thi tự động thực hiện yêu cầu tạo 20 câu hỏi. Sau 15 phút, dịch vụ
+AI chỉ trả về được 18 câu do hết hạn mức API. Hệ thống đã lưu 18 câu này vào cơ sở dữ liệu và
+đánh dấu yêu cầu là 'partially_completed'. Người dùng cần đủ 20 câu để xuất đề. Theo cơ chế
+đã mô tả, bước tiếp theo phù hợp là gì?
+A. Hệ thống tự động thử lại yêu cầu cũ sau 1 giờ để sinh tiếp 2 câu còn lại
+B. Hệ thống tự động tạo yêu cầu con để sinh 2 câu còn thiếu và gắn vào yêu cầu gốc
+C. Người dùng tạo yêu cầu mới cho 2 câu còn thiếu
+D. Người dùng chỉnh sửa yêu cầu gốc từ 20 câu xuống 18 câu để khớp với kết quả
+Câu 12: Một hệ thống tìm kiếm tài liệu đang gặp vấn đề: người dùng tìm kiếm câu hỏi 'Làm
+thế nào để tối ưu hóa truy vấn?' nhưng không tìm thấy tài liệu có nội dung 'Cách cải thiện hiệu
+năng truy vấn cơ sở dữ liệu'. Sau kiểm tra, phát hiện: (1) Khi lập chỉ mục tài liệu, hệ thống
+dùng mô hình text-embedding-ada-002 tạo vector 1536 chiều, (2) Khi xử lý truy vấn tìm kiếm,
+hệ thống dùng mô hình multilingual-e5-base tạo vector 768 chiều, (3) Cả hai tài liệu và truy
+vấn đều được lưu và so sánh bằng cosine similarity. Nguyên nhân chính khiến tìm kiếm không
+hoạt động đúng là gì?
+A. Cosine similarity không phù hợp để so sánh các vector có nội dung khác nhau về mặt ngữ nghĩa
+B. Mô hình multilingual-e5-base không hỗ trợ tiếng Việt nên không tạo được vector có ý nghĩa cho
+truy vấn
+C. Vector 768 chiều không đủ để biểu diễn ngữ nghĩa phức tạp của câu truy vấn so với vector 1536
+chiều
+D. Mô hình embedding và số chiều không thống nhất giữa lúc lập chỉ mục (1536 chiều) và lúc truy
+vấn (768 chiều) nên phép so sánh không có ý nghĩa
+Câu 13: API xuất đề thi yêu cầu yêu cầu sinh câu hỏi phải ở trạng thái 'approved' mới được
+xuất. Người dùng gửi yêu cầu POST /api/export với request_id của một yêu cầu đang ở trạng
+thái 'pending_review'. Theo quy tắc đã nêu, API nên trả về mã trạng thái HTTP nào?
+A. 403 Forbidden
+B. 400 Bad Request
+C. 412 Precondition Failed
+D. 409 Conflict

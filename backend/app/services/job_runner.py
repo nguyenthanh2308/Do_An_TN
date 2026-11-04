@@ -4,10 +4,11 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import logging
+import random
 import uuid
 from typing import Any, Dict, List, Optional
 
-from sqlalchemy import select
+from sqlalchemy import select, func
 
 from app.core.config import settings
 from app.core.database import get_session_factory
@@ -21,6 +22,7 @@ from app.schemas.question import GeneratedQuestion, allocate_questions_by_matrix
 from app.services.llm_generator import LLMGenerator, QuotaExhaustedError, llm_generator
 from app.services.rag.budget import token_budget_manager
 from app.services.rag.retriever import broad_retriever, ContextNotFoundError, IndexInconsistentError
+from app.services.question_quality import source_framing_duplicate
 from app.services.verifier import DuplicateCheckError, EvidenceVerifier
 
 logger = logging.getLogger(__name__)
@@ -35,6 +37,23 @@ def compute_request_hash(payload_dict: Dict[str, Any]) -> str:
 def bound_batch_questions(questions: List[GeneratedQuestion], slot_count: int) -> tuple[List[GeneratedQuestion], int]:
     bounded = questions[:slot_count]
     return bounded, slot_count - len(bounded)
+
+
+def _mcq_answer_positions(slots, rng=None) -> dict[int, int]:
+    """Spread correct-option positions across the planned MCQ slots."""
+    mcq_indices = [slot["slot_index"] for slot in slots if slot["question_type"] == "MCQ"]
+    positions = [index % 4 for index in range(len(mcq_indices))]
+    (rng or random.SystemRandom()).shuffle(positions)
+    return dict(zip(mcq_indices, positions))
+
+
+def _ordered_mcq_options(question: GeneratedQuestion, correct_position: int | None):
+    if correct_position is None:
+        return question.options
+    correct = next(option for option in question.options if option.is_correct)
+    distractors = [option for option in question.options if not option.is_correct]
+    distractors.insert(correct_position, correct)
+    return distractors
 
 
 async def reconcile_interrupted_jobs_on_startup():
@@ -55,7 +74,7 @@ async def reconcile_interrupted_jobs_on_startup():
 
 async def _save_checkpoint(job_id, exam_id, questions, accepted_slots, processed_slots,
                            repair_count, provider_calls, batches, rejection_counts, scores, provider_events=None,
-                           question_provenance=None):
+                           question_provenance=None, correct_positions=None):
     """Persist accepted questions and counters in one short transaction."""
     async with get_session_factory()() as db:
         job = await db.get(GenerationJob, job_id)
@@ -70,7 +89,8 @@ async def _save_checkpoint(job_id, exam_id, questions, accepted_slots, processed
                             ability_level=question.ability_level, bloom_level=question.bloom_level,
                             stem=question.stem, order_index=question.slot_index))
             if question.question_type == "MCQ":
-                for option_order, option in enumerate(question.options, 1):
+                options = _ordered_mcq_options(question, (correct_positions or {}).get(question.slot_index))
+                for option_order, option in enumerate(options, 1):
                     db.add(Answer(question_id=question_id, answer_text=option.text, is_correct=option.is_correct,
                                   option_order=option_order,
                                   explanation=question.explanation if option.is_correct else None))
@@ -105,7 +125,24 @@ async def _save_checkpoint(job_id, exam_id, questions, accepted_slots, processed
         return True
 
 
-async def execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
+async def _compact_question_order(db, exam_id):
+    ordered = (await db.execute(
+        select(Question).where(Question.exam_id == exam_id).order_by(Question.order_index)
+    )).scalars().all()
+    if all(question.order_index == position for position, question in enumerate(ordered, 1)):
+        return
+    # The unique (exam_id, order_index) constraint is checked per UPDATE.
+    # ORM flush order follows UUIDs, so move all rows above the current range
+    # before assigning dense positions. Both moves commit with terminal status.
+    offset = max(question.order_index for question in ordered) + len(ordered)
+    for position, question in enumerate(ordered, 1):
+        question.order_index = offset + position
+    await db.flush()
+    for position, question in enumerate(ordered, 1):
+        question.order_index = position
+
+
+async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                                  custom_generator: Optional[LLMGenerator] = None,
                                  custom_verifier: Optional[EvidenceVerifier] = None):
     generator = custom_generator or llm_generator
@@ -157,6 +194,8 @@ async def execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
             await db.commit()
 
         accepted_slots, processed_slots = set(), set()
+        accepted_questions = []
+        correct_positions = _mcq_answer_positions(slots)
         existing_stems = []
         used_quotes = []
         slots = generator.plan_source_focus(slots, chunks)
@@ -240,16 +279,21 @@ async def execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                     for question, duplicate in zip(grounded, duplicate_flags):
                         if duplicate:
                             rejection_counts["DUPLICATE_QUESTION"] += 1
+                        elif any(source_framing_duplicate(question, prior)
+                                 for prior in accepted_questions + saved):
+                            rejection_counts["DUPLICATE_SOURCE_FRAMING"] += 1
                         else:
                             saved.append(question)
                             accepted_slots.add(question.slot_index)
                             existing_stems.append(question.stem)
                             used_quotes.extend(source.evidence_quote for source in question.sources)
+                accepted_questions.extend(saved)
                 checkpoint_ok = await _save_checkpoint(
                     job_id, exam_id, saved, accepted_slots, processed_slots, repair_count,
                     provider_calls, batches, rejection_counts, scores, provider_events,
                     question_provenance + [item for item in getattr(generator, "last_question_provenance", [])
-                                           if item["slot_index"] in {q.slot_index for q in saved}])
+                                           if item["slot_index"] in {q.slot_index for q in saved}],
+                    correct_positions)
                 question_provenance.extend(item for item in getattr(generator, "last_question_provenance", [])
                                            if item["slot_index"] in {q.slot_index for q in saved})
                 if not checkpoint_ok:
@@ -264,11 +308,7 @@ async def execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
             # planned order, then close gaps left by unfilled slots.
             exam = (await db.execute(select(Exam).where(Exam.job_id == job_id))).scalar_one_or_none()
             if exam is not None:
-                ordered_questions = (await db.execute(
-                    select(Question).where(Question.exam_id == exam.id).order_by(Question.order_index)
-                )).scalars().all()
-                for position, question in enumerate(ordered_questions, 1):
-                    question.order_index = position
+                await _compact_question_order(db, exam.id)
             if not cancelled:
                 job.valid_count = len(accepted_slots)
                 job.failed_count = total - len(accepted_slots)
@@ -283,3 +323,33 @@ async def execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                     job.error_message = f"Đã lưu {job.valid_count}/{total} câu hợp lệ; các câu còn thiếu chưa vượt qua kiểm chứng."
                 job.completed_at = datetime.now(timezone.utc)
             await db.commit()
+
+
+async def execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
+                                 custom_generator: Optional[LLMGenerator] = None,
+                                 custom_verifier: Optional[EvidenceVerifier] = None):
+    """Keep an unexpected worker error from leaving a checkpoint RUNNING forever."""
+    try:
+        await _execute_generation_job(job_id, owner_id, custom_generator, custom_verifier)
+    except Exception as error:
+        logger.error("Generation worker failed: job=%s code=%s", job_id, type(error).__name__)
+        try:
+            async with get_session_factory()() as db:
+                job = await db.get(GenerationJob, job_id)
+                if (job is None or job.owner_id != owner_id
+                        or job.status in {"SUCCEEDED", "PARTIAL_FAILED", "FAILED", "CANCELLED"}):
+                    return
+                saved = (await db.execute(select(func.count(Question.id)).join(
+                    Exam, Question.exam_id == Exam.id).where(Exam.job_id == job_id))).scalar_one()
+                job.valid_count = saved
+                job.failed_count = max(0, job.requested_count - saved)
+                job.status = ("CANCELLED" if job.cancel_requested_at else
+                              "PARTIAL_FAILED" if saved else "FAILED")
+                job.error_code = "GENERATION_INTERNAL_ERROR"
+                job.error_message = "Tác vụ gặp lỗi nội bộ; các câu đã lưu được bảo toàn. Vui lòng kiểm tra bản nháp trước khi tạo yêu cầu mới."
+                job.progress_percent = 100
+                job.completed_at = datetime.now(timezone.utc)
+                await db.commit()
+        except Exception as persistence_error:
+            logger.error("Cannot persist failed generation state: job=%s code=%s",
+                         job_id, type(persistence_error).__name__)

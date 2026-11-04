@@ -1,0 +1,104 @@
+{
+  "run_at_utc": "2026-11-04T03:15:49.130346+00:00",
+  "fixture": "tests/fixtures/software_engineering_lesson_vi.txt",
+  "model": "kr/claude-sonnet-4.5",
+  "requested_count": 3,
+  "returned_count": 1,
+  "error_code": null,
+  "focus_quotes": [
+    "Một yêu cầu kiểm thử được cần có điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể.",
+    "Dữ liệu quan hệ và giao dịch\nKhóa chính định danh duy nhất một hàng.",
+    "Bảo mật và phân quyền\nXác thực trả lời người dùng là ai; phân quyền trả lời người dùng được làm gì t"
+  ],
+  "provider_events": [
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3
+      ],
+      "request_latency_ms": 21628,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 7683,
+      "completion_tokens": 997,
+      "total_tokens": 8680
+    },
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        2,
+        3
+      ],
+      "request_latency_ms": 16472,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 7013,
+      "completion_tokens": 713,
+      "total_tokens": 7726
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "LOW_EVIDENCE_STEM_COVERAGE",
+      "slot_index": 2
+    },
+    {
+      "code": "AMBIGUOUS_OPTION_TARGET",
+      "slot_index": 3
+    },
+    {
+      "code": "LOW_EVIDENCE_STEM_COVERAGE",
+      "slot_index": 2
+    },
+    {
+      "code": "AMBIGUOUS_OPTION_TARGET",
+      "slot_index": 3
+    },
+    {
+      "code": "NINEROUTER_UNFILLED_SLOTS"
+    }
+  ],
+  "repair_count": 1,
+  "questions": [
+    {
+      "slot_index": 1,
+      "question_type": "MCQ",
+      "ability_level": "trung_binh",
+      "bloom_level": "Remember",
+      "stem": "Một yêu cầu kiểm thử đầy đủ cần bao gồm những thành phần nào?",
+      "options": [
+        {
+          "text": "Điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể",
+          "is_correct": true
+        },
+        {
+          "text": "Mục tiêu kiểm thử, phương pháp thực hiện và thời gian hoàn thành",
+          "is_correct": false
+        },
+        {
+          "text": "Tên ca kiểm thử, người thực hiện và môi trường kiểm thử",
+          "is_correct": false
+        },
+        {
+          "text": "Mô tả lỗi, mức độ nghiêm trọng và trạng thái xử lý",
+          "is_correct": false
+        }
+      ],
+      "answer_text": "Điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể",
+      "explanation": "Theo C1S6, một yêu cầu kiểm thử được cần có điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể.",
+      "rubric": [],
+      "sources": [
+        {
+          "chunk_id": "ea1cc742-9e9b-4e13-b7e7-480d1ebdb1e3",
+          "evidence_quote": "Một yêu cầu kiểm thử được cần có điều kiện đầu vào, kết quả quan sát và tiêu chí đạt cụ thể.",
+          "evidence_start": 535,
+          "evidence_end": 627
+        }
+      ]
+    }
+  ]
+}

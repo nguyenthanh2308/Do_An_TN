@@ -4,7 +4,7 @@
 
 ## Đồ án đang làm gì?
 
-Giảng viên tải đề cương, bài giảng hoặc giáo trình lên hệ thống. Backend chia học liệu thành các đoạn, lập chỉ mục và truy xuất đoạn phù hợp. Gemini tạo **câu hỏi mới** từ các đoạn đó; Groq là tuyến dự phòng tùy chọn. Nguyên mẫu Kiro qua 9Router đã qua smoke test một câu nhưng tắt mặc định theo quy định sử dụng của Kiro. Hệ thống không lấy câu từ ngân hàng câu hỏi có sẵn.
+Giảng viên tải đề cương, bài giảng hoặc giáo trình lên hệ thống. Backend chia học liệu thành các đoạn, lập chỉ mục và truy xuất đoạn phù hợp để model sinh **câu hỏi mới**. Provider mặc định là Gemini, Groq là tuyến dự phòng tùy chọn; cấu hình máy thử ngày 04/11 chọn Kiro qua 9Router cho generation và Gemini cho embedding. Xem [tối ưu và thử 5/10/15/20 câu qua UI](reports/GENERATION_LADDER_OPTIMIZATION_20261104.md). Hệ thống không lấy câu từ ngân hàng câu hỏi có sẵn.
 
 Giảng viên chọn số câu, mức Bloom, dạng câu và cách ra đề. `BALANCED` phù hợp môn có vận dụng hoặc bài tập; `THEORY` phù hợp môn thiên về khái niệm, sự kiện và lập luận. Job mới không sinh câu điền khuyết. Giảng viên kiểm tra câu, đáp án và chứng cứ rồi mới duyệt. File PDF/DOCX xuất ra là **bản đề thi cho thí sinh**, không kèm đáp án hoặc trích dẫn.
 
@@ -15,7 +15,7 @@ Giảng viên chọn số câu, mức Bloom, dạng câu và cách ra đề. `BA
 | Hiểu hệ thống ở mức tổng quan | [Ranh giới và kiến trúc](explanation/system-boundaries-and-architecture.md) → [RAG, Bloom và soát xét](explanation/rag-bloom-and-review.md) |
 | Chạy và thử hệ thống | [README chạy BE/FE](../README.md) → [một đề đầu tiên](tutorials/first-exam-on-paper.md) → [checklist test tay](how-to/manual-test.md) |
 | Đối chiếu yêu cầu chính thức | [Đề cương gốc](specifications/De_Cuong/De_cuong_do_an_v1_Nguyen_Minh_Thanh.docx) → [SRS v1.4](specifications/SRS.md) → [các thay đổi mới](#các-thay-đổi-sau-bản-srs-gốc) |
-| Xem đã làm đến đâu | [Báo cáo đồng bộ](reports/REPORT_DONG_BO.md) → [đánh giá chất lượng đề gần nhất](reports/EXAM_PROFILE_QUALITY_REPORT_20261026.md) → [benchmark](reports/BENCHMARK_REPORT.md) |
+| Xem đã làm đến đâu | [Báo cáo đồng bộ](reports/REPORT_DONG_BO.md) → [kết quả tối ưu 5/10/15/20 câu](reports/GENERATION_LADDER_OPTIMIZATION_20261104.md) → [benchmark](reports/BENCHMARK_REPORT.md) |
 | Tra cứu khi code | [API](reference/api-contract.md), [dữ liệu](reference/data-model.md), [cấu hình](reference/configuration.md), [hợp đồng câu hỏi](reference/question-contract.md) |
 
 ## Các thay đổi sau bản SRS gốc

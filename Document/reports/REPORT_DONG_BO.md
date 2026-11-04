@@ -1,4 +1,31 @@
-# Báo cáo đối chiếu SRS — kiến trúc — triển khai (23/10/2026)
+# Báo cáo đối chiếu SRS — kiến trúc — triển khai (cập nhật 04/11/2026)
+
+## Tối ưu và đo lại 5 → 10 → 15 → 20 câu — kết quả mới nhất 04/11/2026
+
+[Báo cáo đầy đủ](GENERATION_LADDER_OPTIMIZATION_20261104.md), [bằng chứng vòng cuối](../evidence/generation-ladder-20261104T091734Z-4fe06f/result.json).
+
+| Lớp trạng thái | Bằng chứng mới nhất | Kết luận |
+| --- | --- | --- |
+| Đặc tả | Giữ request MCQ 40/40/20, câu mới từ học liệu, teacher duyệt trước xuất | Không đổi số lượng hoặc ma trận để làm phép đo đạt |
+| Đã code | Sửa xung đột unique khi đánh lại số câu; guard worker; batch 5; JSON MCQ gọn; căn cứ theo Bloom; ứng viên repair có giới hạn | Lỗi chốt job đã có regression tái hiện đỏ → xanh, không chỉ sửa prompt |
+| Đã test | **143 passed, 1 skipped, 13 subtests**; browser thật đủ **5/5 — 34,624 s; 10/10 — 135,773 s; 15/15 — 209,882 s; 20/20 — 322,981 s** | 4/4 job cuối SUCCEEDED, 50 câu/68 quote đúng document và offset; mọi đề DRAFT |
+| Benchmark/chất lượng | n=1 mỗi cỡ; không tính p50/p90/p95; nội dung còn lỗi logic đáp án và Bloom | **Chưa đạt nghiệm thu**; đủ số câu tự động chưa chứng minh nội dung dùng được để thi |
+
+Các vòng thiếu câu và vòng 20 timeout trước sửa được giữ đầy đủ; job QA bị kẹt đã phục hồi CANCELLED, giữ 17 câu. Báo cáo bên dưới là lịch sử theo phiên bản, không thay cho kết quả mới nhất này.
+
+## Kiểm thử UI thật với yêu cầu 20 MCQ — 04/11/2026
+
+[Báo cáo đầy đủ](UI_20_QUESTIONS_REPORT_20261104.md), [bằng chứng browser/checkpoint](../evidence/ui20-20261104T074824Z/result.json).
+
+| Mức trạng thái | Kết quả hiện tại | Giới hạn |
+| --- | --- | --- |
+| Đã chốt đặc tả | Giữ baseline và các bổ sung hiện có | Lượt QA không thay mục tiêu số lượng, thời gian hoặc chất lượng |
+| Đã code | Luồng tài khoản, upload/index, RAG generation, soát nguồn, duyệt và tải PDF/DOCX đã có | Không sửa mã ứng dụng trong lượt này; thêm script kiểm thử browser |
+| Đã test | Admin cấp teacher → bắt đổi mật khẩu → upload TXT READY 6 chunk → yêu cầu 20 MCQ 40/40/20 → theo dõi/refresh → xem nguồn → duyệt QA/tải hai tệp → chỉnh stem và về DRAFT | Một job thật trên học liệu QA kỹ thuật phần mềm; không phải mọi ca PHASE 7 |
+| Đủ 20 câu | **Chưa đạt:** `PARTIAL_FAILED` 13/20, thiếu 7, sau 486,32 s | Trung bình 8/8, khá 5/8, giỏi 0/4; UI giữ 95% 172,33 s trong lượt bù |
+| Chất lượng / benchmark | **Chưa đạt** | 13 generation HTTP 200, 0 lỗi quota quan sát; nội dung vẫn có nhiễu/Bloom/tình huống cần sửa. n=1 không tính p50/p90/p95 |
+
+Hai tệp QA tải qua UI chứa đúng 13 câu đã lưu, không có lời giải/nguồn. REVIEWED chỉ tạm dùng để kiểm tra cơ chế xuất; đề cuối cùng đã về **DRAFT**. Bản 13 câu xuất được không chứng minh đạt yêu cầu đề 20 câu. Các mốc kiểm thử cũ bên dưới được giữ theo phiên bản, không đại diện cho code hoặc chất lượng hiện tại.
 
 ## Bổ sung cách ra đề theo môn — 26/10/2026
 

@@ -1,0 +1,191 @@
+{
+  "run_at_utc": "2026-11-04T02:54:15.831452+00:00",
+  "fixture": "tests/fixtures/software_engineering_lesson_vi.txt",
+  "requested_count": 3,
+  "returned_count": 3,
+  "accepted_after_local_checks": 3,
+  "error_code": null,
+  "provider_events": [
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3
+      ],
+      "request_latency_ms": 21882,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 7424,
+      "completion_tokens": 1019,
+      "total_tokens": 8443
+    },
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1
+      ],
+      "request_latency_ms": 5989,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 6153,
+      "completion_tokens": 262,
+      "total_tokens": 6415
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "PREFERRED_EVIDENCE_MISSING",
+      "slot_index": 1
+    }
+  ],
+  "repair_count": 1,
+  "questions": [
+    {
+      "slot_index": 1,
+      "source_valid": true,
+      "duplicate_source_framing": false,
+      "source_chunks": [
+        0
+      ],
+      "question": {
+        "slot_index": 1,
+        "question_type": "MCQ",
+        "ability_level": "trung_binh",
+        "bloom_level": "Remember",
+        "stem": "Tài liệu \"HỌC LIỆU QA TỔNG HỢP: THIẾT KẾ VÀ KIỂM THỬ HỆ THỐNG PHẦN MỀM\" được biên soạn nhằm mục đích nào?",
+        "options": [
+          {
+            "text": "Phục vụ kiểm thử kỹ thuật",
+            "is_correct": true
+          },
+          {
+            "text": "Phục vụ đào tạo lập trình viên",
+            "is_correct": false
+          },
+          {
+            "text": "Phục vụ quản lý dự án phần mềm",
+            "is_correct": false
+          },
+          {
+            "text": "Phục vụ phát triển giao diện người dùng",
+            "is_correct": false
+          }
+        ],
+        "answer_text": "Phục vụ kiểm thử kỹ thuật",
+        "explanation": "Theo tài liệu C1S1, học liệu QA tổng hợp về thiết kế và kiểm thử hệ thống phần mềm được biên soạn với mục đích phục vụ kiểm thử kỹ thuật.",
+        "rubric": [],
+        "sources": [
+          {
+            "chunk_id": "f32d259f-98ba-4148-8f63-ae7fce4d6470",
+            "evidence_quote": "HỌC LIỆU QA TỔNG HỢP: THIẾT KẾ VÀ KIỂM THỬ HỆ THỐNG PHẦN MỀM\nTài liệu tổng hợp phục vụ kiểm thử kỹ thuật.",
+            "evidence_start": 0,
+            "evidence_end": 105
+          }
+        ]
+      }
+    },
+    {
+      "slot_index": 2,
+      "source_valid": true,
+      "duplicate_source_framing": false,
+      "source_chunks": [
+        1
+      ],
+      "question": {
+        "slot_index": 2,
+        "question_type": "MCQ",
+        "ability_level": "kha",
+        "bloom_level": "Apply",
+        "stem": "Một hệ thống quản lý thư viện có bảng MUON_SACH với cột ma_sinh_vien tham chiếu đến bảng SINH_VIEN. Khi thêm một bản ghi mượn sách với ma_sinh_vien = 'SV999' nhưng sinh viên này chưa tồn tại trong bảng SINH_VIEN, hệ thống sẽ xử lý như thế nào nếu áp dụng đúng ràng buộc khóa ngoại?",
+        "options": [
+          {
+            "text": "Từ chối thêm bản ghi vì vi phạm ràng buộc tham chiếu",
+            "is_correct": true
+          },
+          {
+            "text": "Tự động tạo sinh viên mới với mã SV999 trong bảng SINH_VIEN",
+            "is_correct": false
+          },
+          {
+            "text": "Thêm bản ghi với giá trị ma_sinh_vien là NULL",
+            "is_correct": false
+          },
+          {
+            "text": "Thêm bản ghi thành công và cảnh báo người dùng",
+            "is_correct": false
+          }
+        ],
+        "answer_text": "Từ chối thêm bản ghi vì vi phạm ràng buộc tham chiếu",
+        "explanation": "Theo C2S16, khóa ngoại ràng buộc một giá trị phải tham chiếu đến hàng tồn tại ở bảng khác. Vì SV999 chưa tồn tại trong bảng SINH_VIEN, hệ thống phải từ chối thao tác thêm để duy trì tính toàn vẹn tham chiếu.",
+        "rubric": [],
+        "sources": [
+          {
+            "chunk_id": "82317241-a7bc-48fc-bfbb-1c679ee0eec9",
+            "evidence_quote": "Dữ liệu quan hệ và giao dịch\nKhóa chính định danh duy nhất một hàng.",
+            "evidence_start": 1121,
+            "evidence_end": 1189
+          },
+          {
+            "chunk_id": "82317241-a7bc-48fc-bfbb-1c679ee0eec9",
+            "evidence_quote": "Khóa ngoại ràng buộc một giá trị phải tham chiếu đến hàng tồn tại ở bảng khác.",
+            "evidence_start": 1190,
+            "evidence_end": 1268
+          }
+        ]
+      }
+    },
+    {
+      "slot_index": 3,
+      "source_valid": true,
+      "duplicate_source_framing": false,
+      "source_chunks": [
+        2
+      ],
+      "question": {
+        "slot_index": 3,
+        "question_type": "MCQ",
+        "ability_level": "gioi",
+        "bloom_level": "Evaluate",
+        "stem": "Giảng viên A đã đăng nhập thành công vào hệ thống quản lý đề thi và muốn truy cập để xem đề thi do giảng viên B tạo ra. Hệ thống có hai phương án: (1) Cho phép truy cập vì đã xác thực thành công; (2) Từ chối truy cập dù đã xác thực. Theo tiêu chí bảo mật phân quyền tài nguyên, phương án nào phù hợp hơn?",
+        "options": [
+          {
+            "text": "Phương án 2, vì xác thực chỉ xác định danh tính còn phân quyền quyết định quyền truy cập tài nguyên cụ thể",
+            "is_correct": true
+          },
+          {
+            "text": "Phương án 1, vì xác thực thành công đã đủ để truy cập mọi tài nguyên trong hệ thống",
+            "is_correct": false
+          },
+          {
+            "text": "Phương án 1, vì tất cả giảng viên có quyền như nhau sau khi đăng nhập",
+            "is_correct": false
+          },
+          {
+            "text": "Phương án 2, vì hệ thống không cho phép xem đề thi của bất kỳ ai",
+            "is_correct": false
+          }
+        ],
+        "answer_text": "Phương án 2, vì xác thực chỉ xác định danh tính còn phân quyền quyết định quyền truy cập tài nguyên cụ thể",
+        "explanation": "Theo C3S18, xác thực trả lời người dùng là ai; phân quyền trả lời người dùng được làm gì trên tài nguyên nào. C3S19 minh họa rằng một giảng viên đăng nhập hợp lệ vẫn không có quyền xem hoặc sửa đề của giảng viên khác. Do đó, phương án 2 đúng vì phân quyền phải kiểm soát quyền truy cập tài nguyên cụ thể sau khi xác thực.",
+        "rubric": [],
+        "sources": [
+          {
+            "chunk_id": "bdde05ef-6bf2-4425-87c1-6f51dc5c46b8",
+            "evidence_quote": "Bảo mật và phân quyền\nXác thực trả lời người dùng là ai; phân quyền trả lời người dùng được làm gì trên tài nguyên nào.",
+            "evidence_start": 1347,
+            "evidence_end": 1466
+          },
+          {
+            "chunk_id": "bdde05ef-6bf2-4425-87c1-6f51dc5c46b8",
+            "evidence_quote": "Một giảng viên đăng nhập hợp lệ vẫn không có quyền xem hoặc sửa đề của giảng viên khác.",
+            "evidence_start": 1467,
+            "evidence_end": 1554
+          }
+        ]
+      }
+    }
+  ]
+}

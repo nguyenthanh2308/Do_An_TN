@@ -193,7 +193,7 @@ async def test_evidence_quote_verification():
 
 
 @pytest.mark.asyncio
-async def test_generation_job_lifecycle_and_idempotency(client: httpx.AsyncClient, clean_tables, create_test_teacher, db_session: AsyncSession):
+async def test_generation_job_lifecycle_and_idempotency(client: httpx.AsyncClient, clean_tables, create_test_teacher, db_session: AsyncSession, monkeypatch):
     """AC P4-T2 & P4-T3: Tạo job sinh đề, polling SUCCEEDED, lưu batch vào PostgreSQL, kiểm tra Idempotency."""
     # Active teacher login
     login_resp = await client.post("/api/v1/auth/login", json={"email": "test_teacher@example.com", "password": "TeacherSecret123"})
@@ -218,6 +218,9 @@ async def test_generation_job_lifecycle_and_idempotency(client: httpx.AsyncClien
 
     # Use mock generator during unit/integration tests for deterministic behavior
     llm_generator.use_mock = True
+    async def no_semantic_duplicates(_self, questions, _existing_stems):
+        return [False] * len(questions)
+    monkeypatch.setattr(type(evidence_verifier), "check_duplicate_questions", no_semantic_duplicates)
     try:
         # 1. Create generation job
         idempotency_key = "idem-test-key-001"

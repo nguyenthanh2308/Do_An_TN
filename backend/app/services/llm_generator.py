@@ -12,7 +12,9 @@ from pydantic import ValidationError
 
 from app.core.config import settings
 from app.services.provider_control import PROVIDER_SEMAPHORE
-from app.services.question_quality import bloom_operation_issue, evidence_answer_issue, evidence_coverage_issue
+from app.services.question_quality import (bloom_operation_issue, evidence_answer_issue,
+                                           evidence_coverage_issue, mcq_option_issue, meta_framing_issue,
+                                           source_can_anchor_question, source_metadata_issue)
 from app.models.chunk import DocumentChunk
 from app.schemas.question import (
     BatchGenerationOutput,
@@ -284,29 +286,95 @@ class LLMGenerator:
 
     def plan_source_focus(self, slots: List[Dict[str, Any]], chunks: List[DocumentChunk],
                           used_quotes: Optional[List[str]] = None) -> List[Dict[str, Any]]:
-        """Spread preferred source facts across slots; this is a topic hint, not a knowledge threshold."""
+        """Spread topics and reserve rules/causes for reasoning slots, without a size threshold."""
         used = {" ".join(quote.casefold().split()) for quote in (used_quotes or [])}
-        unique = {}
-        for key, source in self._build_evidence_catalog(chunks).items():
+        catalog = self._build_evidence_catalog(chunks)
+        chunk_map = {chunk.id: chunk for chunk in chunks}
+        by_chunk = {}
+        seen = set()
+        for key, source in catalog.items():
             quote = source["evidence_quote"]
             normalized = " ".join(quote.casefold().split())
-            if len(quote) >= 50 and normalized not in used:
-                unique.setdefault(normalized, key)
-        choices = list(unique.values())
-        if not choices:
+            if source_can_anchor_question(quote) and normalized not in used and normalized not in seen:
+                by_chunk.setdefault(source["chunk_id"], []).append(key)
+                seen.add(normalized)
+        if not by_chunk:
             return slots
-        return [{**slot, "preferred_evidence_ids": [choices[min(len(choices)-1, index*len(choices)//len(slots))]]}
-                for index, slot in enumerate(slots)]
+        chunk_ids = list(by_chunk)
+        selected, claimed, reasoning_paragraphs = {}, set(), set()
+        chunk_load = {}
+
+        def reasoning_score(key):
+            text = catalog[key]["evidence_quote"].casefold()
+            return sum(weight for pattern, weight in (
+                (r"\b(?:nếu|khi|if|when)\b", 2),
+                (r"\b(?:vì|do|khiến|dẫn đến|because|causes)\b", 3),
+                (r"\b(?:phải|không được|ngăn|giới hạn|ràng buộc|must|requires)\b", 2),
+                (r"\b(?:thay vì|so với|ưu tiên|đánh đổi|rather than)\b", 2),
+            ) if re.search(pattern, text))
+
+        packet_cache = {}
+
+        def packet_for(key):
+            if key in packet_cache:
+                return packet_cache[key]
+            primary = catalog[key]
+            content = chunk_map[primary["chunk_id"]].content
+            anchor = primary["evidence_end"] - 1
+            boundaries = list(re.finditer(r"\n\s*\n", content))
+            left = max((match.end() for match in boundaries if match.end() <= anchor), default=0)
+            right = min((match.start() for match in boundaries if match.start() > anchor), default=len(content))
+            neighbors = [candidate for candidate in by_chunk[primary["chunk_id"]] if candidate != key
+                         and left <= catalog[candidate]["evidence_start"]
+                         and catalog[candidate]["evidence_end"] <= right]
+            neighbors.sort(key=lambda item: abs(catalog[item]["evidence_start"] - primary["evidence_start"]))
+            packet = sorted([key, *neighbors[:3]], key=lambda item: catalog[item]["evidence_start"])
+            packet_cache[key] = (packet, (primary["chunk_id"], left, right))
+            return packet_cache[key]
+
+        # Reserve rich reasoning packets globally for Evaluate; a fixed chunk
+        # assignment must not force a definition-only source on a reasoning task.
+        priority = {"gioi": 0, "kha": 1, "trung_binh": 2}
+        for index, slot in sorted(enumerate(slots), key=lambda pair: priority[pair[1]["ability_level"]]):
+            choices = by_chunk[chunk_ids[index % len(chunk_ids)]]
+            available = [key for key in choices if key not in claimed] or choices
+            reasoning = slot["ability_level"] != "trung_binh"
+            if slot["ability_level"] == "gioi":
+                available = [key for choices_in_chunk in by_chunk.values() for key in choices_in_chunk
+                             if key not in claimed]
+                fresh = [key for key in available if packet_for(key)[1] not in reasoning_paragraphs]
+                available = fresh or available or [key for group in by_chunk.values() for key in group]
+                key = max(available, key=lambda item: (
+                    reasoning_score(item) + 2 * len(packet_for(item)[0])
+                    - 3 * chunk_load.get(catalog[item]["chunk_id"], 0),
+                    -catalog[item]["evidence_start"]))
+            else:
+                key = min(available, key=lambda item: (-reasoning_score(item) if reasoning else reasoning_score(item),
+                                                      choices.index(item)))
+            claimed.add(key)
+            packet = [key]
+            if reasoning:
+                packet, paragraph = packet_for(key)
+                reasoning_paragraphs.add(paragraph)
+                chunk_load[catalog[key]["chunk_id"]] = chunk_load.get(catalog[key]["chunk_id"], 0) + 1
+            selected[index] = {**slot, "preferred_evidence_ids": [key], "supporting_evidence_ids": packet}
+        return [selected[index] for index in range(len(slots))]
 
     def _validate_partial_output(self, parsed: Any, slots: List[Dict[str, Any]],
-                                 catalog: Optional[Dict[str, Dict[str, Any]]] = None) -> List[GeneratedQuestion]:
+                                 catalog: Optional[Dict[str, Dict[str, Any]]] = None,
+                                 allow_alternatives: bool = False) -> List[GeneratedQuestion]:
         """Keep independently valid items and bind each to a requested slot."""
         if not isinstance(parsed, dict) or not isinstance(parsed.get("questions"), list):
             self.last_diagnostics.append({"code": "INVALID_JSON_SHAPE"})
             return []
         remaining = {slot["slot_index"]: slot for slot in slots}
+        requested_indices = set(remaining)
         valid = []
         for raw_question in parsed["questions"][:50]:
+            raw_index = raw_question.get("slot_index") if isinstance(raw_question, dict) else None
+            if (allow_alternatives and type(raw_index) is int
+                    and raw_index in requested_indices and raw_index not in remaining):
+                continue
             if isinstance(raw_question, dict) and isinstance(raw_question.get("sources"), list):
                 resolved_sources = []
                 unknown_reference = False
@@ -327,10 +395,17 @@ class LLMGenerator:
             try:
                 question = GeneratedQuestion.model_validate(raw_question)
             except ValidationError as exc:
-                self.last_diagnostics.append({
+                errors = exc.errors(include_input=False, include_url=False)
+                diagnostic = {
                     "code": "INVALID_QUESTION_SCHEMA",
-                    "fields": [".".join(map(str, error["loc"])) or "question_rules" for error in exc.errors()],
-                })
+                    "fields": [".".join(map(str, error["loc"])) or "question_rules" for error in errors],
+                    "issues": [{"field": ".".join(map(str, error["loc"])) or "question_rules",
+                                "type": error["type"], "message": error["msg"][:160]} for error in errors[:3]],
+                }
+                raw_slot = raw_question.get("slot_index") if isinstance(raw_question, dict) else None
+                if type(raw_slot) is int and 1 <= raw_slot <= 50:
+                    diagnostic["slot_index"] = raw_slot
+                self.last_diagnostics.append(diagnostic)
                 continue
             if question.slot_index is None:
                 # Compatible with old fixtures; never infer a different type/ability.
@@ -345,12 +420,31 @@ class LLMGenerator:
                     or question.bloom_level not in slot["allowed_bloom_levels"]):
                 self.last_diagnostics.append({"code": "SLOT_MISMATCH"})
                 continue
+            preferred = [catalog[key] for key in slot.get("preferred_evidence_ids", [])
+                         if catalog and key in catalog]
+            if preferred and not any(source.chunk_id == item["chunk_id"]
+                                     for source in question.sources for item in preferred):
+                self.last_diagnostics.append({"code": "PREFERRED_EVIDENCE_MISSING",
+                                              "slot_index": slot["slot_index"]})
+                continue
             quality_issue = bloom_operation_issue(question)
             if quality_issue == "SOURCE_RECALL_AS_HIGH_BLOOM" and "Remember" in slot["allowed_bloom_levels"]:
                 question.bloom_level = "Remember"
                 self.last_diagnostics.append({"code": "BLOOM_DOWNGRADED_TO_REMEMBER", "slot_index": slot["slot_index"]})
             elif quality_issue:
                 self.last_diagnostics.append({"code": quality_issue, "slot_index": slot["slot_index"]})
+                continue
+            framing_issue = meta_framing_issue(question)
+            if framing_issue:
+                self.last_diagnostics.append({"code": framing_issue, "slot_index": slot["slot_index"]})
+                continue
+            metadata_issue = source_metadata_issue(question)
+            if metadata_issue:
+                self.last_diagnostics.append({"code": metadata_issue, "slot_index": slot["slot_index"]})
+                continue
+            option_issue = mcq_option_issue(question)
+            if option_issue:
+                self.last_diagnostics.append({"code": option_issue, "slot_index": slot["slot_index"]})
                 continue
             answer_issue = evidence_answer_issue(question)
             if answer_issue:
@@ -392,13 +486,22 @@ class LLMGenerator:
             + profile_guidance +
             "Đa dạng góc hỏi và kiến thức, không chỉ thay cách diễn đạt của câu đã có. "
             "Mỗi slot có preferred_evidence_ids để phân bố chủ điểm trên toàn học liệu; "
-            "ưu tiên các căn cứ này và kết hợp căn cứ khác nếu cần. "
+            "phải hỏi theo căn cứ ưu tiên của slot và trích dẫn nó hoặc một câu hỗ trợ khác trong cùng chunk; "
+            "nếu căn cứ đó không đủ để trả lời thì bỏ slot. "
+            "Chỉ hỏi kiến thức của môn học; không dựng tình huống viết luận văn, giáo trình hay thiết kế môn học "
+            "khi học liệu không giảng về các hoạt động đó. Nếu nguồn chỉ liệt kê chủ đề mà không giải thích "
+            "quan hệ, quy tắc hoặc tiêu chí, không tự bịa nội dung để tạo câu Bloom cao. "
+            "Không hỏi mục đích biên soạn, tên hoặc đặc điểm của chính tệp học liệu. "
+            "Ở mức Evaluate MCQ, stem chỉ nêu tình huống, tiêu chí và ràng buộc; bốn lựa chọn là bốn giải pháp khác nhau "
+            "có đánh đổi thực sự và chỉ một giải pháp phù hợp nhất. Không nêu sẵn kết luận thắng trong stem. "
             "Tuân thủ nhãn năng lực và Bloom được yêu cầu. MCQ có đúng bốn phương án và một đáp án đúng; "
             "Nhãn Bloom phải phản ánh THAO TÁC TƯ DUY trong stem, không chỉ chọn tên trong enum. "
             "Ở mức Apply/Analyze/Evaluate, không chỉ đặt câu nguồn vào tình huống giả rồi cho phương án đúng chép lại câu nguồn. "
             "Apply cần dữ kiện cụ thể mới để dùng quy tắc; Analyze cần ít nhất hai yếu tố có quan hệ phải suy luận; "
             "Evaluate cần so sánh phương án theo tiêu chí và ràng buộc nêu trong câu. Nếu nguồn không đủ, bỏ slot. "
             "Các phương án nhiễu MCQ phải cùng chủ đề và có vẻ hợp lý, không dùng chi tiết lạc đề để dễ loại trừ. "
+            "Mỗi phương án MCQ phải là một lựa chọn khác nhau; không lặp cùng nhãn đề xuất A/B ở hai phương án. "
+            "Chỉ trích dẫn câu nguồn cần trực tiếp để chứng minh đáp án; bỏ trích dẫn nền không liên quan. "
             "Remember: nhớ/nhận biết; Understand: diễn giải và giải thích. "
             "Apply: đưa một tình huống cụ thể mới và yêu cầu áp dụng quy tắc từ nguồn. "
             "Analyze: cung cấp tình huống có các thành phần, lỗi hoặc quan hệ cần phân tích. "
@@ -410,7 +513,7 @@ class LLMGenerator:
             "Một phát biểu Đúng/Sai chép hoặc diễn đạt lại một câu nguồn vẫn chỉ là Remember, không phải Understand/Analyze. "
             "Không tạo câu điền khuyết, kể cả dưới dạng MCQ có chỗ trống; hỏi trực tiếp khái niệm hoặc quan hệ. "
             "Với Analyze, nêu các thành phần của tình huống và yêu cầu chỉ ra quan hệ/nguyên nhân/hệ quả. "
-            "Với Evaluate, đưa ít nhất hai phương án hoặc một đề xuất cụ thể kèm tiêu chí đánh giá; "
+            "Với Evaluate, đặt các giải pháp ở phần lựa chọn và nêu rõ tiêu chí đánh giá trong stem; "
             "buộc người học nhận xét/lựa chọn có lý do. Nếu loại câu được giao không thể thể hiện đúng bậc Bloom, bỏ slot. "
             "Trước khi trả JSON, tự đối chiếu từng stem với thao tác tư duy thật; không gán nhãn cao chỉ vì có từ 'đánh giá'. "
             "Không đưa nguyên nhân hoặc đáp án vào phần dẫn bằng cách nói lại đúng ý của phương án đúng. "

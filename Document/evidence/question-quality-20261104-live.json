@@ -1,0 +1,322 @@
+{
+  "run_at_utc": "2026-11-04T02:41:32.804844+00:00",
+  "document_id": "eb76ab02-4ec1-4f9c-8fb7-111d5f0f31b6",
+  "document_title": "Triết học Mac-Lenin: Chương 2",
+  "requested_count": 5,
+  "returned_count": 5,
+  "accepted_after_local_checks": 1,
+  "error_code": null,
+  "provider_events": [
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "request_latency_ms": 45223,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 9330,
+      "completion_tokens": 2067,
+      "total_tokens": 11397
+    },
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3
+      ],
+      "request_latency_ms": 35819,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 9279,
+      "completion_tokens": 1916,
+      "total_tokens": 11195
+    },
+    {
+      "provider": "ninerouter",
+      "model": "kr/claude-sonnet-4.5",
+      "http_status": 200,
+      "slot_indices": [
+        5
+      ],
+      "request_latency_ms": 15641,
+      "quota_wait_ms": 0,
+      "prompt_tokens": 7737,
+      "completion_tokens": 678,
+      "total_tokens": 8415
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+      "slot_index": 1
+    },
+    {
+      "code": "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+      "slot_index": 2
+    },
+    {
+      "code": "CREATE_MISSING_DESIGN_TASK",
+      "slot_index": 3
+    }
+  ],
+  "repair_count": 1,
+  "questions": [
+    {
+      "slot_index": 1,
+      "source_valid": true,
+      "duplicate_source_framing": false,
+      "source_chunks": [
+        0
+      ],
+      "question": {
+        "slot_index": 1,
+        "question_type": "MCQ",
+        "ability_level": "gioi",
+        "bloom_level": "Evaluate",
+        "stem": "Một nhóm nghiên cứu sinh đang thiết kế khóa học 'Lịch sử triết học' cho sinh viên năm thứ nhất. Họ đề xuất hai phương án: (A) Tập trung vào việc trình bày chi tiết các học thuyết triết học từ cổ đại đến hiện đại mà không phân tích giá trị và hạn chế của chúng; (B) Kết hợp việc trình bày các hệ thống triết học với việc phân tích những giá trị và hạn chế lịch sử của chúng để làm nền tảng cho các môn triết học tiếp theo. Theo tiêu chí đáp ứng nhiệm vụ nghiên cứu của môn lịch sử triết học, phương án nào phù hợp hơn?",
+        "options": [
+          {
+            "text": "Phương án A phù hợp hơn vì nhiệm vụ của môn học chỉ là nghiên cứu lịch sử phát triển các hệ thống triết học nối tiếp nhau",
+            "is_correct": false
+          },
+          {
+            "text": "Phương án B phù hợp hơn vì nhiệm vụ của môn học bao gồm nghiên cứu lịch sử phát triển tư duy triết học và tạo điều kiện thuận lợi cho việc nghiên cứu các môn triết học tiếp theo",
+            "is_correct": true
+          },
+          {
+            "text": "Phương án A phù hợp hơn vì môn học chỉ cần tập trung vào trình bày các học thuyết từ phương Đông sang phương Tây",
+            "is_correct": false
+          },
+          {
+            "text": "Phương án B phù hợp hơn vì nhiệm vụ của môn học là nghiên cứu độc lập các hệ thống triết học mà không cần liên hệ với các môn học khác",
+            "is_correct": false
+          }
+        ],
+        "answer_text": "Phương án B phù hợp hơn vì nhiệm vụ của môn học bao gồm nghiên cứu lịch sử phát triển tư duy triết học và tạo điều kiện thuận lợi cho việc nghiên cứu các môn triết học tiếp theo",
+        "explanation": "Theo C1S2, nhiệm vụ của môn lịch sử triết học là nghiên cứu về lịch sử phát sinh phát triển của tư duy triết học nhân loại được biểu hiện thành lịch sử phát triển của các hệ thống triết học. Theo C1S3, nghiên cứu môn học này cho phép đánh giá những giá trị và hạn chế lịch sử của các hệ thống triết học và tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin. Phương án B đáp ứng đầy đủ cả hai yêu cầu này, trong khi phương án A chỉ đáp ứng một phần nhiệm vụ (trình bày lịch sử phát triển) mà bỏ qua yêu cầu quan trọng về đánh giá và tạo nền tảng cho các môn học tiếp theo.",
+        "rubric": [],
+        "sources": [
+          {
+            "chunk_id": "1e5006a1-68ed-40af-b106-ef00ba1a10ec",
+            "evidence_quote": "GIỚI THIỆU CHUNG\n\nLịch sử triết học là một môn học có nhiệm vụ nghiên cứu về lịch sử phát sinh phát triển của tư duy triết học nhân loại được biểu hiện thành lịch sử phát triển của các hệ thống triết học nối tiếp nhau trong lịch sử suốt hai ngàn năm qua, từ phương Đông sang phương Tây, từ cổ đại đến nay.",
+            "evidence_start": 54,
+            "evidence_end": 359
+          },
+          {
+            "chunk_id": "1e5006a1-68ed-40af-b106-ef00ba1a10ec",
+            "evidence_quote": "Nghiên cứu chương này cho phép chúng ta đánh giá những giá trị và những hạn chế lịch sử của các hệ thống triết học trong lịch sử, tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin.",
+            "evidence_start": 360,
+            "evidence_end": 549
+          }
+        ]
+      }
+    },
+    {
+      "slot_index": 2,
+      "source_valid": true,
+      "duplicate_source_framing": true,
+      "source_chunks": [
+        0
+      ],
+      "question": {
+        "slot_index": 2,
+        "question_type": "MCQ",
+        "ability_level": "gioi",
+        "bloom_level": "Evaluate",
+        "stem": "Một giảng viên đang thiết kế bài giảng về triết học Hy Lạp cổ đại cho môn Lịch sử triết học. Có hai cách tiếp cận: (A) Chỉ giới thiệu các quan điểm của Platon và Aristotle mà không bình luận; (B) Giới thiệu các quan điểm của Platon và Aristotle, đồng thời phân tích những đóng góp và những hạn chế lịch sử của các quan điểm đó trong bối cảnh phát triển của tư duy triết học nhân loại. Theo tiêu chí đáp ứng mục đích nghiên cứu lịch sử triết học để tạo nền tảng cho các môn triết học tiếp theo, cách tiếp cận nào phù hợp hơn?",
+        "options": [
+          {
+            "text": "Cách tiếp cận A phù hợp hơn vì nhiệm vụ của môn học chỉ là trình bày lịch sử phát triển các hệ thống triết học",
+            "is_correct": false
+          },
+          {
+            "text": "Cách tiếp cận B phù hợp hơn vì môn học yêu cầu đánh giá giá trị và hạn chế lịch sử của các hệ thống triết học để tạo điều kiện thuận lợi cho nghiên cứu các môn triết học tiếp theo",
+            "is_correct": true
+          },
+          {
+            "text": "Cách tiếp cận A phù hợp hơn vì môn học chỉ nghiên cứu về sự nối tiếp nhau của các hệ thống triết học trong lịch sử",
+            "is_correct": false
+          },
+          {
+            "text": "Cách tiếp cận B phù hợp hơn vì môn học chỉ tập trung vào việc so sánh các triết gia với nhau mà không cần liên hệ với các môn học khác",
+            "is_correct": false
+          }
+        ],
+        "answer_text": "Cách tiếp cận B phù hợp hơn vì môn học yêu cầu đánh giá giá trị và hạn chế lịch sử của các hệ thống triết học để tạo điều kiện thuận lợi cho nghiên cứu các môn triết học tiếp theo",
+        "explanation": "Theo C1S3, nghiên cứu môn lịch sử triết học cho phép đánh giá những giá trị và những hạn chế lịch sử của các hệ thống triết học trong lịch sử, tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin (và các môn triết học khác). Cách tiếp cận B đáp ứng yêu cầu này bằng cách không chỉ giới thiệu các quan điểm mà còn phân tích đóng góp và hạn chế của chúng. Theo C1S2, môn học nghiên cứu về lịch sử phát sinh phát triển của tư duy triết học, điều này yêu cầu không chỉ liệt kê các học thuyết mà còn hiểu được sự phát triển và ý nghĩa của chúng.",
+        "rubric": [],
+        "sources": [
+          {
+            "chunk_id": "1e5006a1-68ed-40af-b106-ef00ba1a10ec",
+            "evidence_quote": "Nghiên cứu chương này cho phép chúng ta đánh giá những giá trị và những hạn chế lịch sử của các hệ thống triết học trong lịch sử, tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin.",
+            "evidence_start": 360,
+            "evidence_end": 549
+          },
+          {
+            "chunk_id": "1e5006a1-68ed-40af-b106-ef00ba1a10ec",
+            "evidence_quote": "GIỚI THIỆU CHUNG\n\nLịch sử triết học là một môn học có nhiệm vụ nghiên cứu về lịch sử phát sinh phát triển của tư duy triết học nhân loại được biểu hiện thành lịch sử phát triển của các hệ thống triết học nối tiếp nhau trong lịch sử suốt hai ngàn năm qua, từ phương Đông sang phương Tây, từ cổ đại đến nay.",
+            "evidence_start": 54,
+            "evidence_end": 359
+          }
+        ]
+      }
+    },
+    {
+      "slot_index": 3,
+      "source_valid": true,
+      "duplicate_source_framing": true,
+      "source_chunks": [
+        0
+      ],
+      "question": {
+        "slot_index": 3,
+        "question_type": "MCQ",
+        "ability_level": "gioi",
+        "bloom_level": "Evaluate",
+        "stem": "Một bộ môn đang xây dựng đề cương chi tiết cho môn Lịch sử triết học. Có hai đề xuất về nội dung học tập: (A) Sắp xếp theo trình tự thời gian các hệ thống triết học từ cổ đại đến nay, từ phương Đông sang phương Tây, tập trung vào việc ghi nhớ tên triết gia và nội dung học thuyết; (B) Sắp xếp theo trình tự thời gian các hệ thống triết học từ cổ đại đến nay, từ phương Đông sang phương Tây, kết hợp phân tích sự phát sinh phát triển của tư duy triết học và đánh giá giá trị cũng như hạn chế của từng hệ thống để chuẩn bị cho việc nghiên cứu triết học Mác-Lênin. Theo tiêu chí phù hợp với nhiệm vụ và mục đích của môn Lịch sử triết học, đề xuất nào nên được chọn?",
+        "options": [
+          {
+            "text": "Đề xuất A vì nhiệm vụ của môn học chỉ là nghiên cứu lịch sử các hệ thống triết học nối tiếp nhau trong hai ngàn năm qua",
+            "is_correct": false
+          },
+          {
+            "text": "Đề xuất B vì nhiệm vụ của môn học bao gồm nghiên cứu lịch sử phát sinh phát triển của tư duy triết học và đánh giá các hệ thống triết học để tạo điều kiện thuận lợi cho nghiên cứu triết học Mác-Lênin",
+            "is_correct": true
+          },
+          {
+            "text": "Đề xuất A vì môn học chỉ yêu cầu trình bày các hệ thống triết học theo trình tự lịch sử mà không cần phân tích",
+            "is_correct": false
+          },
+          {
+            "text": "Đề xuất B vì nhiệm vụ của môn học là tập trung độc quyền vào việc nghiên cứu triết học Mác-Lênin",
+            "is_correct": false
+          }
+        ],
+        "answer_text": "Đề xuất B vì nhiệm vụ của môn học bao gồm nghiên cứu lịch sử phát sinh phát triển của tư duy triết học và đánh giá các hệ thống triết học để tạo điều kiện thuận lợi cho nghiên cứu triết học Mác-Lênin",
+        "explanation": "Theo C1S2, lịch sử triết học có nhiệm vụ nghiên cứu về lịch sử phát sinh phát triển của tư duy triết học nhân loại được biểu hiện thành lịch sử phát triển của các hệ thống triết học nối tiếp nhau trong lịch sử suốt hai ngàn năm qua, từ phương Đông sang phương Tây, từ cổ đại đến nay. Theo C1S3, nghiên cứu môn này cho phép đánh giá những giá trị và những hạn chế lịch sử của các hệ thống triết học trong lịch sử, tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin. Đề xuất B đáp ứng đầy đủ cả hai yêu cầu: vừa nghiên cứu lịch sử phát triển tư duy triết học (không chỉ liệt kê) vừa đánh giá để tạo nền tảng cho triết học Mác-Lênin.",
+        "rubric": [],
+        "sources": [
+          {
+            "chunk_id": "1e5006a1-68ed-40af-b106-ef00ba1a10ec",
+            "evidence_quote": "GIỚI THIỆU CHUNG\n\nLịch sử triết học là một môn học có nhiệm vụ nghiên cứu về lịch sử phát sinh phát triển của tư duy triết học nhân loại được biểu hiện thành lịch sử phát triển của các hệ thống triết học nối tiếp nhau trong lịch sử suốt hai ngàn năm qua, từ phương Đông sang phương Tây, từ cổ đại đến nay.",
+            "evidence_start": 54,
+            "evidence_end": 359
+          },
+          {
+            "chunk_id": "1e5006a1-68ed-40af-b106-ef00ba1a10ec",
+            "evidence_quote": "Nghiên cứu chương này cho phép chúng ta đánh giá những giá trị và những hạn chế lịch sử của các hệ thống triết học trong lịch sử, tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin.",
+            "evidence_start": 360,
+            "evidence_end": 549
+          }
+        ]
+      }
+    },
+    {
+      "slot_index": 4,
+      "source_valid": true,
+      "duplicate_source_framing": true,
+      "source_chunks": [
+        0
+      ],
+      "question": {
+        "slot_index": 4,
+        "question_type": "MCQ",
+        "ability_level": "gioi",
+        "bloom_level": "Evaluate",
+        "stem": "Một trường đại học đang xây dựng chương trình môn Lịch sử triết học. Có hai đề xuất về mục tiêu học tập: (A) Sinh viên ghi nhớ tên các triết gia và niên đại các tác phẩm triết học nổi tiếng; (B) Sinh viên có khả năng đánh giá những giá trị và những hạn chế lịch sử của các hệ thống triết học để tạo nền tảng cho việc nghiên cứu triết học Mác-Lênin. Theo tiêu chí đáp ứng nhiệm vụ của môn lịch sử triết học, đề xuất nào phù hợp hơn?",
+        "options": [
+          {
+            "text": "Đề xuất A phù hợp hơn vì việc ghi nhớ thông tin chi tiết là nền tảng cần thiết trước khi có thể đánh giá bất kỳ hệ thống triết học nào",
+            "is_correct": false
+          },
+          {
+            "text": "Đề xuất B phù hợp hơn vì nghiên cứu lịch sử triết học cho phép đánh giá giá trị và hạn chế của các hệ thống triết học, tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin",
+            "is_correct": true
+          },
+          {
+            "text": "Đề xuất A phù hợp hơn vì mục tiêu của lịch sử triết học là lưu giữ di sản văn hóa thông qua việc ghi nhớ tên tuổi và tác phẩm",
+            "is_correct": false
+          },
+          {
+            "text": "Đề xuất B phù hợp hơn vì triết học Mác-Lênin là hệ thống duy nhất có giá trị và cần được ưu tiên trong mọi chương trình giảng dạy",
+            "is_correct": false
+          }
+        ],
+        "answer_text": "Đề xuất B phù hợp hơn vì nghiên cứu lịch sử triết học cho phép đánh giá giá trị và hạn chế của các hệ thống triết học, tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin",
+        "explanation": "Theo C1S3, nghiên cứu lịch sử triết học cho phép chúng ta đánh giá những giá trị và những hạn chế lịch sử của các hệ thống triết học trong lịch sử, tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin. Đây là nhiệm vụ chính của môn học, do đó đề xuất B đáp ứng tốt hơn tiêu chí về nhiệm vụ của môn lịch sử triết học.",
+        "rubric": [],
+        "sources": [
+          {
+            "chunk_id": "1e5006a1-68ed-40af-b106-ef00ba1a10ec",
+            "evidence_quote": "Nghiên cứu chương này cho phép chúng ta đánh giá những giá trị và những hạn chế lịch sử của các hệ thống triết học trong lịch sử, tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin.",
+            "evidence_start": 360,
+            "evidence_end": 549
+          },
+          {
+            "chunk_id": "1e5006a1-68ed-40af-b106-ef00ba1a10ec",
+            "evidence_quote": "GIỚI THIỆU CHUNG\n\nLịch sử triết học là một môn học có nhiệm vụ nghiên cứu về lịch sử phát sinh phát triển của tư duy triết học nhân loại được biểu hiện thành lịch sử phát triển của các hệ thống triết học nối tiếp nhau trong lịch sử suốt hai ngàn năm qua, từ phương Đông sang phương Tây, từ cổ đại đến nay.",
+            "evidence_start": 54,
+            "evidence_end": 359
+          }
+        ]
+      }
+    },
+    {
+      "slot_index": 5,
+      "source_valid": true,
+      "duplicate_source_framing": true,
+      "source_chunks": [
+        0
+      ],
+      "question": {
+        "slot_index": 5,
+        "question_type": "MCQ",
+        "ability_level": "gioi",
+        "bloom_level": "Evaluate",
+        "stem": "Một khoa triết học đang xem xét hai phương án giảng dạy môn Lịch sử triết học cho sinh viên năm thứ hai: Phương án (A) tổ chức nội dung theo các trường phái triết học riêng biệt (duy tâm, duy vật, hoài nghi...) mà không đề cập đến sự kế tiếp lịch sử giữa các hệ thống tư tưởng; Phương án (B) tổ chức nội dung theo trình tự phát triển lịch sử của tư duy triết học nhân loại, làm rõ sự nối tiếp giữa các hệ thống triết học từ cổ đại đến nay, từ phương Đông sang phương Tây, đồng thời đánh giá giá trị và hạn chế của từng hệ thống. Theo tiêu chí phù hợp với nhiệm vụ nghiên cứu về lịch sử phát sinh phát triển của tư duy triết học nhân loại, phương án nào nên được lựa chọn?",
+        "options": [
+          {
+            "text": "Phương án A, vì việc phân loại theo trường phái giúp sinh viên dễ so sánh các quan điểm triết học đối lập",
+            "is_correct": false
+          },
+          {
+            "text": "Phương án B, vì nó thể hiện lịch sử phát triển của tư duy triết học qua các hệ thống nối tiếp nhau và đánh giá giá trị cũng như hạn chế lịch sử",
+            "is_correct": true
+          },
+          {
+            "text": "Phương án A, vì nó tập trung vào bản chất triết học mà không bị ràng buộc bởi yếu tố thời gian và địa lý",
+            "is_correct": false
+          },
+          {
+            "text": "Phương án B, vì nó bao gồm đầy đủ tất cả các triết gia nổi tiếng trong lịch sử nhân loại",
+            "is_correct": false
+          }
+        ],
+        "answer_text": "Phương án B, vì nó thể hiện lịch sử phát triển của tư duy triết học qua các hệ thống nối tiếp nhau và đánh giá giá trị cũng như hạn chế lịch sử",
+        "explanation": "Theo C1S2, lịch sử triết học có nhiệm vụ nghiên cứu về lịch sử phát sinh phát triển của tư duy triết học nhân loại được biểu hiện thành lịch sử phát triển của các hệ thống triết học nối tiếp nhau trong lịch sử suốt hai ngàn năm qua, từ phương Đông sang phương Tây, từ cổ đại đến nay. Theo C1S3, nghiên cứu này cho phép đánh giá những giá trị và những hạn chế lịch sử của các hệ thống triết học. Phương án B phù hợp với cả hai yêu cầu: thể hiện sự nối tiếp lịch sử của các hệ thống triết học theo trình tự thời gian và không gian (từ cổ đại đến nay, từ phương Đông sang phương Tây) và bao gồm việc đánh giá giá trị cũng như hạn chế. Phương án A không đáp ứng nhiệm vụ nghiên cứu lịch sử phát sinh phát triển vì thiếu yếu tố kế tiếp lịch sử giữa các hệ thống.",
+        "rubric": [],
+        "sources": [
+          {
+            "chunk_id": "1e5006a1-68ed-40af-b106-ef00ba1a10ec",
+            "evidence_quote": "GIỚI THIỆU CHUNG\n\nLịch sử triết học là một môn học có nhiệm vụ nghiên cứu về lịch sử phát sinh phát triển của tư duy triết học nhân loại được biểu hiện thành lịch sử phát triển của các hệ thống triết học nối tiếp nhau trong lịch sử suốt hai ngàn năm qua, từ phương Đông sang phương Tây, từ cổ đại đến nay.",
+            "evidence_start": 54,
+            "evidence_end": 359
+          },
+          {
+            "chunk_id": "1e5006a1-68ed-40af-b106-ef00ba1a10ec",
+            "evidence_quote": "Nghiên cứu chương này cho phép chúng ta đánh giá những giá trị và những hạn chế lịch sử của các hệ thống triết học trong lịch sử, tạo điều kiện thuận lợi khi nghiên cứu triết học Mác-Lênin.",
+            "evidence_start": 360,
+            "evidence_end": 549
+          }
+        ]
+      }
+    }
+  ]
+}

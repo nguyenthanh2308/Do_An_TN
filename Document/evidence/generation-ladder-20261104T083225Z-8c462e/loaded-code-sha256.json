@@ -1,0 +1,6 @@
+{
+  "backend/app/services/generation_fallback.py": "89b9e0480d1f57f42f02cb696188e93a5fef5898eab53e83e3cbb5832a1db675",
+  "backend/app/services/llm_generator.py": "ba220465e2ac8c317810026f1e7f250281c2c8b265bb111fbaaa8714dbde51c0",
+  "backend/app/services/question_quality.py": "b720d93734615e2873c41eacdda913cd95d6022fee00fad20771d22ecca65cfb",
+  "backend/app/core/config.py": "6f26a4b521328c8b8efbb5313b8af027737737521e29ea896dcabba1119e0570"
+}

@@ -1,0 +1,296 @@
+{
+  "review_method": "Manual reading of each saved stem, all options, marked answer, Bloom label and evidence quotes; no provider calls for judging.",
+  "academic_approval": false,
+  "runs": {
+    "5": {
+      "exam_path": "per-5/exam.json",
+      "saved_question_count": 5,
+      "overall": "Needs revision; technical 5/5 does not establish content or Bloom quality.",
+      "clearly_acceptable_indices": [
+        1
+      ],
+      "requires_review_or_revision_indices": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "questions": [
+        {
+          "index": 1,
+          "status": "acceptable_basic",
+          "severity": "Low",
+          "finding": "The marked answer contains the three components stated in the source; alternatives do not supply the same complete set. Remember is appropriate."
+        },
+        {
+          "index": 2,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The marked answer is the general definition, but the password-authentication / role-authorization alternative can also describe a valid implementation. The broad role-comparison stem does not clearly exclude this partially true answer.",
+          "fix": "Ask for the most general distinction or replace the implementation-specific, partially true alternative."
+        },
+        {
+          "index": 3,
+          "status": "needs_revision",
+          "severity": "High",
+          "finding": "The stem says the API calls AI then saves the result in a transaction. It does not state that a transaction was opened before the network call and kept open. The marked answer assumes that missing ordering; the described design may already be the recommended one. Analyze is also stronger than the direct rule application shown.",
+          "fix": "Explicitly state opening the transaction before calling AI and holding it during the wait; use Apply unless the question requires additional relational analysis."
+        },
+        {
+          "index": 4,
+          "status": "needs_revision",
+          "severity": "High",
+          "finding": "Having 12 accepted questions out of 15 during processing does not imply terminal PARTIAL_FAILED. RUNNING can be correct until the remaining attempts have ended. The stem supplies counts but no terminal condition.",
+          "fix": "State that generation and the permitted supplemental attempts have ended and the remaining three slots failed validation."
+        },
+        {
+          "index": 5,
+          "status": "needs_revision",
+          "severity": "High",
+          "finding": "The marked option ambiguously uses an Idempotency-Key when resending a request to generate six more questions. Reusing the original key and payload returns the existing task; changing the payload with that key conflicts. The cited partial-result and idempotency statements do not establish that retrying the old request fills the missing six. Alternatives plainly violate rules rather than offer viable trade-offs, so Evaluate is not established.",
+          "fix": "Specify a new six-question request with a new key, preserve the previous draft, and do not imply automatic merging or continuation of the old task. Rework the task to require a genuine criterion-based choice before assigning Evaluate."
+        }
+      ]
+    },
+    "10": {
+      "exam_path": "per-10/exam.json",
+      "saved_question_count": 10,
+      "overall": "Technical 10/10, but source entailment, system scope, technical wording and Bloom issues remain.",
+      "clearly_acceptable_indices": [
+        1
+      ],
+      "acceptable_with_minor_note_indices": [
+        8
+      ],
+      "requires_review_or_revision_indices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "questions": [
+        {
+          "index": 1,
+          "status": "acceptable_basic",
+          "severity": "Low",
+          "finding": "The marked answer exactly supplies the three components in the source; Remember is appropriate."
+        },
+        {
+          "index": 2,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The answer correctly defines authorization, but the task is direct definition recognition rather than Understand.",
+          "fix": "Use Remember or ask for an explanation/application that demonstrates understanding."
+        },
+        {
+          "index": 3,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The marked primary-key definition is supported; the item is recall despite the Understand label. The broad function wording should identify the core defining role.",
+          "fix": "Ask for the core defining role and label Remember."
+        },
+        {
+          "index": 4,
+          "status": "needs_revision",
+          "severity": "High",
+          "finding": "Background-job state names are application conventions. Several alternative enum sets can be valid for background jobs generally; the stem does not name the system whose lifecycle is tested.",
+          "fix": "Scope the question to the taught exam-generation system or supply its relevant lifecycle policy."
+        },
+        {
+          "index": 5,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The answer about a common embedding space is supported and unique. The supplied similarity numbers are unused; the question ultimately asks why a stated rule is needed, not an analysis of those numbers.",
+          "fix": "Remove irrelevant numbers and label Understand, or create interacting facts whose analysis is necessary."
+        },
+        {
+          "index": 6,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The marked security explanation follows from the source. The cause is directly stated by placing a key in browser JavaScript; the task does not establish the requested Analyze operation.",
+          "fix": "Use Apply/Understand or require comparison of multiple interacting causes while keeping all facts explicit."
+        },
+        {
+          "index": 7,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The unauthorized export answer is supported, but the stem incorrectly describes checking ownership as comparing owner_id with exam_id, which are different identifiers.",
+          "fix": "Compare the exam resource owner_id with the authenticated current_user.id."
+        },
+        {
+          "index": 8,
+          "status": "acceptable_with_minor_note",
+          "severity": "Low",
+          "finding": "The case explicitly opens a transaction before a 15-second network wait and observes other requests blocked. The marked answer matches the source; a simple causal-analysis interpretation is defensible, although the distractors are easy and the exact locking operation is unstated.",
+          "fix": "For stronger analysis, specify the database operation or locked resource and use plausible competing causes."
+        },
+        {
+          "index": 9,
+          "status": "needs_revision",
+          "severity": "High",
+          "finding": "The marked partial-result policy matches the source, but the alternatives mostly violate explicit state/count rules. There is no genuine comparison of viable plans under a trade-off, so Evaluate is not established.",
+          "fix": "Use Apply or redesign the choices to compare at least two feasible plans under an explicit priority."
+        },
+        {
+          "index": 10,
+          "status": "needs_revision",
+          "severity": "High",
+          "finding": "Failure to generate a valid question after retrieval does not prove retrieval failure. Prompt, output schema, model behavior or validation can also be responsible. The quoted source applies when appropriate context was not found, but the stem never establishes that premise; none of the options allows an inconclusive diagnosis.",
+          "fix": "Require inspection of relevance and generation/validation diagnostics before assigning the failure stage; do not infer retrieval failure from invalid LLM output alone."
+        }
+      ]
+    },
+    "20": {
+      "exam_path": "per-20/exam.json",
+      "requested_question_count": 20,
+      "saved_question_count": 17,
+      "overall": "Technical partial result17/20 and terminal closure achieved. The17 saved items still require content/Bloom revision; no academic approval.",
+      "clearly_acceptable_indices": [
+        1,
+        12
+      ],
+      "acceptable_with_minor_note_indices": [
+        9,
+        17
+      ],
+      "requires_review_or_revision_indices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        13,
+        14,
+        15,
+        16
+      ],
+      "questions": [
+        {
+          "index": 1,
+          "status": "acceptable_basic",
+          "severity": "Low",
+          "finding": "The marked answer gives the three components in the source, with a unique complete set. Remember is appropriate."
+        },
+        {
+          "index": 2,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The backend role is correctly taken from the source, but the task is direct recall of responsibilities rather than Understand.",
+          "fix": "Label Remember or ask why the responsibility belongs to that component."
+        },
+        {
+          "index": 3,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The defining primary-key answer is supported, but increasing query speed can also be a true implementation effect. The broad role wording weakens uniqueness.",
+          "fix": "Ask explicitly for the core identifying role and replace partially true implementation effects."
+        },
+        {
+          "index": 4,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The general authentication/authorization distinction is supported. The password/IP-check alternative can describe a valid narrower implementation under the broad stem.",
+          "fix": "Ask for the general conceptual distinction or use an alternative that is unambiguously wrong in that context."
+        },
+        {
+          "index": 5,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The RAG answer is source-supported and distinct, but identifying its two components is Remember rather than Understand.",
+          "fix": "Use Remember or require an explanation of how retrieval supports generation."
+        },
+        {
+          "index": 6,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The system-boundary definition is supported, but the item is direct definition recognition rather than Understand.",
+          "fix": "Use Remember or a concrete responsibility-allocation task."
+        },
+        {
+          "index": 7,
+          "status": "needs_revision",
+          "severity": "High",
+          "finding": "The named lifecycle states are conventions of the taught system, not universal background-job states. Other option sets can be valid lifecycle conventions elsewhere.",
+          "fix": "Name the exam-generation system whose lifecycle is being tested."
+        },
+        {
+          "index": 8,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The partial-result answer follows the cited rules and the three failed slots are explicit. This is a straightforward application of state and preservation rules, with weak alternatives; Analyze is stronger than demonstrated.",
+          "fix": "Use Apply or require analysis of genuinely interacting failure conditions."
+        },
+        {
+          "index": 9,
+          "status": "acceptable_with_minor_note",
+          "severity": "Low",
+          "finding": "The model/dimension mismatch is explicit and only the marked answer gives the correct rule. The case supports a simple analysis, but different vector dimensions make direct cosine comparison undefined, not merely less meaningful.",
+          "fix": "State that the attempted comparison fails a dimension check; avoid implying a numerical cosine result exists."
+        },
+        {
+          "index": 10,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The marked client-bypass explanation is grounded. Asking why backend validation remains necessary is mainly explanation of a stated rule, not Analyze of interacting facts.",
+          "fix": "Use Understand/Apply or provide competing observed causes requiring analysis."
+        },
+        {
+          "index": 11,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The transaction/network resource explanation is supported and unique, but the question repeats the source condition and asks its stated consequence; Analyze is not established.",
+          "fix": "Use Understand/Apply or add relevant concurrency and transaction facts that must be analyzed."
+        },
+        {
+          "index": 12,
+          "status": "acceptable_basic",
+          "severity": "Low",
+          "finding": "The case explicitly excludes slow and failed jobs, and the marked answer identifies the resulting selection bias as stated in the source. A simple Analyze classification is defensible."
+        },
+        {
+          "index": 13,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The RAG next-step answer is grounded and avoids an existing-question bank, but the number of documents and topic name do not change the recalled workflow. Apply is weak.",
+          "fix": "Label Remember/Understand or require applying retrieval rules under concrete constraints."
+        },
+        {
+          "index": 14,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "The source supports documenting exclusions to avoid acceptance misunderstandings. The new-feature scenario is self-contained, but the answer mostly repeats a stated purpose rather than demonstrating Analyze.",
+          "fix": "Use Understand/Apply or require allocation of several conflicting scope responsibilities."
+        },
+        {
+          "index": 15,
+          "status": "needs_revision",
+          "severity": "High",
+          "finding": "The marked backend architecture is source-supported, but alternatives expose keys or avoid the prescribed backend boundary. This is direct security-rule application, not a comparison of viable architectures with a meaningful trade-off.",
+          "fix": "Redesign for Evaluate with explicit competing priorities and at least two feasible architectures, or use Apply."
+        },
+        {
+          "index": 16,
+          "status": "needs_revision",
+          "severity": "Med",
+          "finding": "Soft deletion and exclusion from new tasks are supported. The marked option additionally retains the old vector index for historical questions, while the cited source describes the index as rebuildable derived data. It does not establish that historical evidence depends on keeping the search index. Alternatives are largely destructive rather than viable trade-offs.",
+          "fix": "Distinguish retained relational chunks/citations from the derived search index, and ground any index-retention policy explicitly before assigning Evaluate."
+        },
+        {
+          "index": 17,
+          "status": "acceptable_with_minor_note",
+          "severity": "Low",
+          "finding": "Comparing reporting plans against explicit completeness/reproducibility criteria is a defensible basic Evaluate task. The marked plan includes sample size, p95, error rate and environment without an unsupported quality claim. Distractors are easy, and numerical p95/error values are not supplied by the case as measured facts.",
+          "fix": "Present the options as report templates or provide the actual p95/error observations; use plausible incomplete reports rather than openly dismissing required metadata."
+        }
+      ]
+    }
+  }
+}
