@@ -58,6 +58,7 @@ export interface GenerationJob {
   next_retry_at: string | null;
   created_at: string;
   completed_at: string | null;
+  document_ids?: string[];
 }
 
 export interface ExamSummary {
@@ -84,6 +85,13 @@ export interface ExamSource {
   evidence_start: number;
   evidence_end: number;
   retrieval_score: number | null;
+  document_id?: string;
+  document_title?: string;
+}
+
+export interface SelectedDocument {
+  id: string;
+  title: string;
 }
 
 export interface ExamQuestion {
@@ -99,6 +107,8 @@ export interface ExamQuestion {
 
 export interface ExamDetail extends ExamSummary {
   document_id: string;
+  document_ids?: string[];
+  selected_documents?: SelectedDocument[];
   job_id: string | null;
   ability_distribution: Record<string, number>;
   questions: ExamQuestion[];

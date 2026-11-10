@@ -14,6 +14,8 @@ from app.models.exam import Exam
 from app.models.question import Question
 from app.models.answer import Answer
 from app.models.question_source import QuestionSource
+from app.models.chunk import DocumentChunk
+from app.models.document_association import ExamDocument
 from app.schemas.exam import (
     ExamSummaryResponse,
     ExamDetailResponse,
@@ -26,6 +28,32 @@ from app.api.deps import get_current_active_user, verify_owner
 from app.services.exporter import exporter_service
 
 router = APIRouter()
+
+
+def _detail_query(exam_id):
+    return select(Exam).where(Exam.id == exam_id).options(
+        selectinload(Exam.document),
+        selectinload(Exam.document_links).selectinload(ExamDocument.document),
+        selectinload(Exam.questions).selectinload(Question.answers),
+        selectinload(Exam.questions).selectinload(Question.sources)
+        .selectinload(QuestionSource.chunk).selectinload(DocumentChunk.document),
+    )
+
+
+def _detail_response(exam):
+    # Read only eager-loaded relationships; serialization must not trigger
+    # async lazy loads. Historical soft-deleted documents retain their titles.
+    result = ExamDetailResponse.model_validate(exam).model_dump()
+    documents = {link.document_id: link.document for link in exam.document_links}
+    documents.setdefault(exam.document_id, exam.document)
+    ordered = sorted(documents, key=str)
+    result["document_ids"] = ordered
+    result["selected_documents"] = [{"id": value, "title": documents[value].title} for value in ordered]
+    for serialized_question, question in zip(result["questions"], exam.questions):
+        for serialized_source, source in zip(serialized_question["sources"], question.sources):
+            serialized_source["document_id"] = source.chunk.document_id
+            serialized_source["document_title"] = source.chunk.document.title
+    return result
 
 
 def _ensure_closed_book(exam: Exam) -> None:
@@ -83,16 +111,7 @@ async def get_exam_detail(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = (
-        select(Exam)
-        .where(Exam.id == exam_id)
-        .options(
-            selectinload(Exam.questions)
-            .selectinload(Question.answers),
-            selectinload(Exam.questions)
-            .selectinload(Question.sources),
-        )
-    )
+    stmt = _detail_query(exam_id)
     res = await db.execute(stmt)
     exam = res.scalar_one_or_none()
 
@@ -104,7 +123,7 @@ async def get_exam_detail(
         )
 
     verify_owner(exam.owner_id, current_user)
-    return exam
+    return _detail_response(exam)
 
 
 @router.put(
@@ -117,16 +136,7 @@ async def update_exam(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = (
-        select(Exam)
-        .where(Exam.id == exam_id)
-        .options(
-            selectinload(Exam.questions)
-            .selectinload(Question.answers),
-            selectinload(Exam.questions)
-            .selectinload(Question.sources),
-        )
-    )
+    stmt = _detail_query(exam_id)
     res = await db.execute(stmt)
     exam = res.scalar_one_or_none()
 
@@ -174,16 +184,9 @@ async def update_exam(
     await db.commit()
 
     # Re-fetch with eager loaded relationships to return serialized response cleanly
-    stmt_reload = (
-        select(Exam)
-        .where(Exam.id == exam_id)
-        .options(
-            selectinload(Exam.questions).selectinload(Question.answers),
-            selectinload(Exam.questions).selectinload(Question.sources),
-        )
-    )
+    stmt_reload = _detail_query(exam_id)
     res_reload = await db.execute(stmt_reload)
-    return res_reload.scalar_one()
+    return _detail_response(res_reload.scalar_one())
 
 
 @router.post(
@@ -196,16 +199,7 @@ async def review_exam(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = (
-        select(Exam)
-        .where(Exam.id == exam_id)
-        .options(
-            selectinload(Exam.questions)
-            .selectinload(Question.answers),
-            selectinload(Exam.questions)
-            .selectinload(Question.sources),
-        )
-    )
+    stmt = _detail_query(exam_id)
     res = await db.execute(stmt)
     exam = res.scalar_one_or_none()
 
@@ -255,16 +249,9 @@ async def review_exam(
     await db.commit()
 
     # Re-fetch with eager loaded relationships to return serialized response cleanly
-    stmt_reload = (
-        select(Exam)
-        .where(Exam.id == exam_id)
-        .options(
-            selectinload(Exam.questions).selectinload(Question.answers),
-            selectinload(Exam.questions).selectinload(Question.sources),
-        )
-    )
+    stmt_reload = _detail_query(exam_id)
     res_reload = await db.execute(stmt_reload)
-    return res_reload.scalar_one()
+    return _detail_response(res_reload.scalar_one())
 
 
 @router.post(
@@ -277,16 +264,7 @@ async def copy_exam(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = (
-        select(Exam)
-        .where(Exam.id == exam_id)
-        .options(
-            selectinload(Exam.questions)
-            .selectinload(Question.answers),
-            selectinload(Exam.questions)
-            .selectinload(Question.sources),
-        )
-    )
+    stmt = _detail_query(exam_id)
     res = await db.execute(stmt)
     original_exam = res.scalar_one_or_none()
 
@@ -311,6 +289,9 @@ async def copy_exam(
         review_status="DRAFT",  # Cloned exam always starts as DRAFT
     )
     db.add(cloned_exam)
+    await db.flush()
+    selected_ids = {link.document_id for link in original_exam.document_links} | {original_exam.document_id}
+    db.add_all([ExamDocument(exam_id=new_exam_id, document_id=value) for value in selected_ids])
 
     # Clone all questions, answers, and sources
     for q in original_exam.questions:
@@ -350,8 +331,8 @@ async def copy_exam(
             db.add(cloned_src)
 
     await db.commit()
-    await db.refresh(cloned_exam)
-    return cloned_exam
+    cloned = (await db.execute(_detail_query(new_exam_id))).scalar_one()
+    return _detail_response(cloned)
 
 
 @router.delete(

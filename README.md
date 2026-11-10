@@ -60,7 +60,7 @@ Thực hiện mục này **một lần** sau khi clone. Nếu đã có dữ li�
 
    Cấu hình `DATABASE_URL`, `TEST_DATABASE_URL` (hai database **khác nhau**), `JWT_SECRET` tối thiểu 32 ký tự và `GEMINI_API_KEY`. `GROQ_API_KEY` là tùy chọn. Không đưa khóa AI hoặc JWT vào biến `NEXT_PUBLIC_*`. Nếu mật khẩu PostgreSQL có ký tự đặc biệt, mã hóa nó trong URL. Xem [cấu hình chi tiết](Document/reference/configuration.md).
 
-   Tuyến Kiro qua 9Router có mã thử nghiệm, mặc định dự án vẫn chọn Gemini. `.env` của máy thử hiện chọn `GENERATION_PRIMARY_PROVIDER=ninerouter` theo yêu cầu người dùng, nên thứ tự generation là Kiro → Gemini → Groq; embedding vẫn dùng Gemini. [FAQ Kiro](https://kiro.dev/faq/) không cho phép dùng subscription qua harness bên thứ ba để định tuyến request ngoài giao diện Kiro. Không coi tuyến thử này là nguồn vận hành hoặc bảo đảm cho buổi demo.
+   Tuyến Kiro qua 9Router có mã thử nghiệm, mặc định dự án vẫn chọn Gemini. `.env` của máy thử hiện chọn `GENERATION_PRIMARY_PROVIDER=ninerouter` theo yêu cầu người dùng, nên thứ tự generation là Kiro → Gemini → Groq; embedding vẫn dùng Gemini. Máy thử dùng `GENERATION_REVIEW_PROVIDER=ninerouter` để giữ Claude kiểm chứng khi generation chuyển tuyến. Lỗi giám khảo dừng an toàn thay vì tự chọn model kiểm chứng khác. [FAQ Kiro](https://kiro.dev/faq/) không cho phép dùng subscription qua harness bên thứ ba để định tuyến request ngoài giao diện Kiro. Không coi tuyến thử này là nguồn vận hành hoặc bảo đảm cho buổi demo.
 
 4. Với **database ứng dụng mới, chưa có bảng**, chạy migration:
 
@@ -71,6 +71,8 @@ Thực hiện mục này **một lần** sau khi clone. Nếu đã có dữ li�
    ```
 
    Nếu database cũ đã có bảng nhưng Alembic báo `already exists`, dừng để đối chiếu schema. Không xóa bảng hoặc `stamp head` để bỏ qua lỗi.
+
+   Bản chọn nhiều học liệu cần revision `0002`. Với database đang ở `0001`, sao lưu trước rồi chạy `alembic upgrade head`. Migration chỉ thêm hai bảng liên kết và giữ dữ liệu cũ. Máy hiện tại đã được nâng và đối chiếu dữ liệu; không cần chạy lại để test tay.
 
 5. Chỉ khi chưa có admin, tạo tài khoản đầu tiên. Lệnh sẽ hỏi mật khẩu ở chế độ nhập ẩn:
 
@@ -89,9 +91,11 @@ Thực hiện mục này **một lần** sau khi clone. Nếu đã có dữ li�
 
 1. Admin đăng nhập và cấp tài khoản giảng viên; giảng viên đổi mật khẩu tạm thời rồi đăng nhập lại.
 2. Giảng viên tải học liệu TXT, DOCX hoặc PDF có lớp chữ (tối đa 20 MiB); chờ trạng thái `READY`.
-3. Mở **Tạo đề thi**, chọn học liệu, số câu và tỷ lệ Bloom tổng 100%. Chọn `BALANCED` cho môn có vận dụng/bài tập hoặc `THEORY` cho môn thiên về lý thuyết. Mặc định là trắc nghiệm bốn phương án; job mới không có câu điền khuyết.
-4. Theo dõi job. Mở đề để đối chiếu câu hỏi, đáp án, mức Bloom và chứng cứ nguồn với học liệu. Kiểm tra câu hỏi tự đủ dữ kiện khi thí sinh không được mở tài liệu.
+3. Mở **Tạo đề thi**, đánh dấu một hoặc nhiều học liệu `READY` (tối đa 20), chọn số câu và tỷ lệ Bloom tổng 100%. Chọn `BALANCED` cho môn có vận dụng/bài tập hoặc `THEORY` cho môn thiên về lý thuyết. Mặc định là trắc nghiệm bốn phương án; job mới không có câu điền khuyết.
+4. Theo dõi job. Mở đề để đối chiếu câu hỏi, đáp án, mức Bloom và từng chứng cứ có tên tài liệu nguồn. Kiểm tra câu hỏi tự đủ dữ kiện khi thí sinh không được mở tài liệu.
 5. Chỉ bấm **Duyệt đề** sau khi kiểm tra. Tải PDF/DOCX khi đề ở trạng thái `REVIEWED`; file đề cho thí sinh không chứa đáp án hoặc nguồn.
+
+Hệ thống chỉ dùng các nguồn bạn đã đánh dấu. Đoạn giảng giải dưới “Gợi ý nghiên cứu” được phép dùng; câu hỏi, phương án và đáp án mẫu có sẵn vẫn bị loại. Nhiều nguồn hơn không tự bảo đảm đủ câu hoặc đúng Bloom.
 
 Để thử các nhánh lỗi và phân quyền, dùng [checklist test tay](Document/how-to/manual-test.md). `SUCCEEDED` chỉ nói job qua kiểm tra kỹ thuật, không chứng minh mọi câu đúng về chuyên môn.
 
@@ -115,6 +119,9 @@ npm.cmd run start -- --hostname localhost --port 3000
 | `Failed to fetch` | Health backend và `NEXT_PUBLIC_API_URL` của frontend |
 | Học liệu mãi `PROCESSING` | Làm mới danh sách, xem terminal backend và quota embedding; PDF scan không có chữ không được OCR |
 | `429` hoặc `PROVIDER_QUOTA_EXHAUSTED` | Kiểm tra hạn mức của model; Groq không thay thế quota embedding Gemini |
+| `MULTI_DOCUMENT_BUDGET_TOO_SMALL` | Giảm số tài liệu đang chọn hoặc dùng phần học liệu gọn hơn; không tự kết luận thiếu kiến thức từ số chunk |
+| Job sinh thiếu câu dù model HTTP 200 | Kiểm tra lý do loại câu, căn cứ và ma trận; HTTP 200 không chứng minh đáp án/Bloom đạt |
+| `SOURCE_FACT_CONFLICT` | Kiểm tra chi tiết nguồn bị mâu thuẫn; hệ thống không tự sửa học liệu để chọn đáp án |
 | Không tải được đề | Đề phải ở `REVIEWED`; sửa câu sẽ đưa đề về `DRAFT` |
 | Admin đã tạo với email không có `@` | Chạy lệnh sửa email bên dưới, rồi đăng nhập bằng email mới |
 

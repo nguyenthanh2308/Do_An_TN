@@ -78,7 +78,7 @@ async def test_partial_primary_output_is_kept_and_only_missing_slot_falls_back(m
     assert [q.slot_index for q in result.questions]==[1,2]
     assert result.questions[0].stem==first.stem
     content=requests[0][1]["messages"][-1]["content"]
-    assert '"slot_index": 2' in content and '"slot_index": 1' not in content
+    assert [slot["slot_index"] for slot in json.loads(content)["slots"]] == [2]
     assert generator.last_stop_error is None
 
 

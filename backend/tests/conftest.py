@@ -41,6 +41,19 @@ async def reset_rate_limiter():
 
 
 @pytest.fixture(autouse=True)
+def isolate_transport_tests_from_semantic_review(monkeypatch):
+    # Semantic-gate tests opt in explicitly; legacy HTTP fixtures represent only
+    # generation responses and must never accidentally call a real reviewer.
+    monkeypatch.setattr(settings, "GENERATION_SEMANTIC_REVIEW_ENABLED", False)
+    monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "gemini")
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "unit-gemini-key")
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "")
+    monkeypatch.setattr(settings, "NINEROUTER_API_KEY", "")
+    monkeypatch.setattr(settings, "NINEROUTER_FALLBACK_ENABLED", False)
+
+
+@pytest.fixture(autouse=True)
 def reset_generation_provider_state():
     """Keep provider quota/cooldown simulations independent between tests."""
     BUDGETS.clear()

@@ -13,10 +13,13 @@ from app.core.rate_limiter import limiter
 from app.models.user import User
 from app.models.document import Document
 from app.models.job import GenerationJob
+from app.models.document_association import JobDocument
 from app.schemas.job import (
     CreateGenerationJobRequest,
     GenerationJobResponse,
     CreateJobSuccessResponse,
+    canonical_generation_config,
+    generation_document_ids,
 )
 from app.api.deps import get_current_active_user, verify_owner
 from app.services.job_runner import (
@@ -48,31 +51,35 @@ async def create_generation_job(
             message="Header Idempotency-Key bắt buộc phải có độ dài từ 8 đến 100 ký tự.",
         )
 
-    # 1. Check document exists and belongs to user
+    # Lock the same document rows used by deletion/reindexing until source
+    # associations and the queued job have committed together.
+    request_config = canonical_generation_config(payload.model_dump(mode="json"))
+    document_ids = generation_document_ids(request_config)
     stmt = select(Document).where(
-        Document.id == payload.document_id,
+        Document.id.in_(document_ids),
         Document.owner_id == current_user.id,
         Document.deleted_at.is_(None),
-    )
+    ).order_by(Document.id).with_for_update()
     res = await db.execute(stmt)
-    doc = res.scalar_one_or_none()
+    documents = res.scalars().all()
 
-    if not doc:
+    if len(documents) != len(document_ids):
         raise AppException(
             status_code=404,
             code="DOCUMENT_NOT_FOUND",
             message="Tài liệu không tồn tại hoặc bạn không có quyền truy cập.",
         )
 
-    if doc.status != "READY":
+    not_ready = next((document for document in documents if document.status != "READY"), None)
+    if not_ready:
         raise AppException(
             status_code=409,
             code="DOCUMENT_NOT_READY",
-            message=f"Tài liệu chưa sẵn sàng để sinh đề (trạng thái hiện tại: {doc.status}).",
-            details={"current_status": doc.status},
+            message=f"Tài liệu chưa sẵn sàng để sinh đề (trạng thái hiện tại: {not_ready.status}).",
+            details={"document_id": str(not_ready.id), "current_status": not_ready.status},
         )
 
-    req_hash = compute_request_hash(payload.model_dump(mode="json"))
+    req_hash = compute_request_hash(request_config)
 
     # 2. Idempotency Check
     job_stmt = select(GenerationJob).where(
@@ -83,7 +90,9 @@ async def create_generation_job(
     existing_job = job_res.scalar_one_or_none()
 
     if existing_job:
-        if existing_job.request_hash != req_hash:
+        historical_match = (existing_job.request_hash == req_hash or
+                            compute_request_hash(canonical_generation_config(existing_job.request_config)) == req_hash)
+        if not historical_match:
             raise AppException(
                 status_code=409,
                 code="IDEMPOTENCY_CONFLICT",
@@ -110,7 +119,7 @@ async def create_generation_job(
     new_job = GenerationJob(
         id=job_id,
         owner_id=current_user.id,
-        document_id=doc.id,
+        document_id=document_ids[0],
         idempotency_key=idempotency_key,
         status="QUEUED",
         progress_percent=0,
@@ -120,10 +129,12 @@ async def create_generation_job(
         provider_model=(settings.NINEROUTER_GENERATION_MODEL
                         if settings.GENERATION_PRIMARY_PROVIDER == "ninerouter" and settings.NINEROUTER_API_KEY
                         else settings.GEMINI_GENERATION_MODEL),
-        request_config=payload.model_dump(mode="json"),
+        request_config=request_config,
         request_hash=req_hash,
     )
     db.add(new_job)
+    await db.flush()
+    db.add_all([JobDocument(job_id=job_id, document_id=value) for value in document_ids])
     await db.commit()
 
     # 4. Schedule background runner
@@ -180,6 +191,7 @@ async def get_generation_job(
         next_retry_at=job.next_retry_at,
         created_at=job.created_at,
         completed_at=job.completed_at,
+        document_ids=generation_document_ids({**job.request_config, "document_id": str(job.document_id)}),
     )
 
 

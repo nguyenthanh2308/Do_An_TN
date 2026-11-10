@@ -214,6 +214,8 @@ def test_review_exclusion_survives_chunk_boundaries():
     first="CHƯƠNG 1. TIẾN TRÌNH\nTiến trình là chương trình đang chạy.\n1.7. Câu hỏi ôn tập\n"
     second="Câu hỏi có sẵn nằm ở chunk tiếp theo.\nCHƯƠNG 2. BỘ NHỚ\nBộ nhớ lưu dữ liệu."
     chunks=[chunk(first),chunk(second,index=1,start=len(first))]
+    # These are consecutive chunks of ONE upload, not two different documents.
+    chunks[1].document_id = chunks[0].document_id
     policy=analyze_sources(chunks)
     for item in chunks:
         item.generation_allowed_ranges=policy[item.id]["generation_allowed_ranges"]

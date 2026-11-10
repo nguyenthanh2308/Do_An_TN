@@ -1,4 +1,34 @@
-# Báo cáo benchmark PHASE 7 — cập nhật 04/11/2026
+# Báo cáo benchmark PHASE 7 — cập nhật 10/11/2026
+
+## 10/11/2026 — pilot sau P0–P3
+
+[Báo cáo tiến độ, giới hạn và điều kiện tiếp tục](GENERATION_SPEED_QUALITY_PROGRESS_20261110.md). Mã tối ưu P0–P3 đạt **420 passed, 1 skipped, 13 subtests** backend; đây là kết quả kiểm thử phần mềm, không phải phép đo chất lượng đề. Frontend và backend đã kết nối trong pilot; không có bản build frontend mới được ghi nhận trong đợt này.
+
+Một job browser thật với sáu học liệu QA, `BALANCED`, 5 MCQ, Bloom 20/60/20: **FAILED 0/5 sau 123,314 giây**. Bốn request Claude generation và một request Claude review qua 9Router trả HTTP 500; Gemini generation dự phòng trả một HTTP 200. Claude được giữ làm giám khảo nên câu chưa qua kiểm chứng không được lưu. Sáu response gồm năm HTTP 500 và một HTTP 200; provider 21,762 giây, pacing 56,142 giây, usage proxy 13.158 token. [Raw result](../evidence/multi-document-generation-20261110T014710Z-bc879a/repeat-01-balanced-mcq-5/result.json), [job/checkpoint](../evidence/multi-document-generation-20261110T014710Z-bc879a/repeat-01-balanced-mcq-5/job.json).
+
+Một smoke số học công khai tới cùng route Claude cũng nhận HTTP 500 sau 1,909 giây; không gửi học liệu. Dừng trước 10/15/20 câu. **Chưa có câu để đánh giá đáp án/Bloom; chưa tính p50/p90/p95 hay công bố cải thiện thời gian.** P4 đồng thời chưa triển khai. Các mục dưới đây là lịch sử của phiên bản trước và không thay cho kết quả mới.
+
+## 05/11/2026 — nhiều học liệu và giám khảo Claude
+
+[Kết quả, AC và các vòng chưa đạt](MULTI_DOCUMENT_GENERATION_REPORT_20261105.md). Bản triển khai cuối có chọn 1–20 học liệu, source policy v3 và `GENERATION_REVIEW_PROVIDER=ninerouter`. Ma trận thử giữ nguyên 20/60/20; không dùng ngân hàng câu hỏi hoặc đổi tỷ lệ để bù số lượng.
+
+| Mẫu / thời điểm | n | Kết quả tự động | Thời gian terminal | Request và usage proxy |
+| --- | ---: | --- | ---: | --- |
+| Sáu nguồn, 10 THEORY MCQ+TRUE_FALSE, trước chốt pin; toàn bộ request thực tế là Claude | 1 | PARTIAL_FAILED 5/10 | 249,701 s | 13 HTTP 200; 98.492 token |
+| Sáu nguồn, 20 BALANCED MCQ, sau chốt pin và policy v3 | 1 | PARTIAL_FAILED 16/20 | 548,657 s | 17 HTTP 200; 171.110 token |
+
+Lượt 20 cuối: 9 generation + 8 review, đều route `kr/claude-sonnet-4.5`. Provider 351,776 s, pacing 181,887 s. Số câu tự động theo năng lực 4/10/2, khác yêu cầu 4/12/4. Tỷ lệ slot thiếu 4/20 = 20%; tỷ lệ HTTP lỗi ghi nhận 0/17; job thiếu đề 1/1. Không quan sát 429/hết quota trong mẫu, không suy ra quota vô hạn. Nguồn của toàn bộ câu thuộc đúng sáu tài liệu đã chọn, quote và offset khớp; tất cả đề giữ DRAFT.
+
+Soát kỹ thuật đủ 16 câu của lượt cuối: **6/16 dùng được nguyên trạng**, tương đương 6/20 yêu cầu; phân bổ thực dùng được 4/2/0, chưa khớp 4/12/4. Có câu không có đáp án hợp lệ và câu gán sai Bloom. [Rubric và nhận định từng câu](../evidence/multi-document-generation-20261105T041752Z-e475d6/repeat-01-balanced-mcq-20/manual-review.json) do agent kỹ thuật thực hiện, chưa được giảng viên thẩm định.
+
+**Chưa đạt số lượng, mục tiêu 20 câu dưới 30 giây hoặc nghiệm thu chất lượng.** Không tính p50/p90/p95 từ n=1 mỗi cấu hình. Soát kỹ thuật giấu đáp án/Bloom ghi riêng từng câu, không thay phiếu giảng viên. Lượt 10 chưa lặp lại sau chốt pin; khi đo, cả 13 request đã dùng Claude. Proof v1→v3 xác nhận vùng nguồn của sáu tệp không đổi. Không gọi hai phiên bản là cùng một phép đo lặp.
+
+Một lượt 20 trước pin đạt 14/20 sau 393,157 s nhưng thực tế trộn Claude và Gemini, kèm hai HTTP 503 và một lỗi mạng không có HTTP response. Không dùng lượt đó chứng minh Claude nhanh hơn. Các vòng 5/10, 9/10 của người dùng, các vòng partial và control khác học liệu đều được giữ trong báo cáo liên kết.
+
+Môi trường đo: Windows 11 / Ryzen 5 5600H / RAM 23,39 GiB; Python 3.13.15, httpx 0.28.1, ChromaDB 1.5.9, Pydantic 2.14.1; Chromium 151.0.7922.34 / Playwright 1.64.1. Generation/review dùng REST httpx qua 9Router, không dùng Anthropic SDK; model ID là alias tuyến, chưa chứng nhận độc lập backend model. Embedding `gemini-embedding-001`, dimension 768. Giữ cache giữa các lượt. Ngân sách app 4 RPM / 30.000 TPM cho ninerouter; không phải quota tài khoản xác minh live. Ngày đo 05/11/2026; timestamp, cấu hình và hash ở [metadata](../evidence/multi-document-20261105/validation-metadata-deployed.json).
+
+[Raw 10 câu](../evidence/multi-document-generation-20261105T035515Z-c77669/repeat-01-theory-mixed-10/), [raw 20 sau pin](../evidence/multi-document-generation-20261105T041752Z-e475d6/), [397 tests, 1 skip và 13 subtests](../evidence/multi-document-20261105/regression-pinned-review.xml). Build frontend đạt. Các mục phía dưới là lịch sử, không phải trạng thái code/chất lượng hiện tại.
+
 
 ## Sau tối ưu worker/transport và chọn ứng viên — 04/11/2026
 

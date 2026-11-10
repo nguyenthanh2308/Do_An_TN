@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     GROQ_GENERATION_MODEL: str = Field(default="openai/gpt-oss-120b")
     GENERATION_FALLBACK_ENABLED: bool = Field(default=True)
     GENERATION_QUOTA_PACING_ENABLED: bool = Field(default=True)
+    GENERATION_SEMANTIC_REVIEW_ENABLED: bool = Field(default=True)
+    GENERATION_REVIEW_PROVIDER: str = Field(default="same", pattern="^(same|ninerouter)$")
     GEMINI_GENERATION_RPM_BUDGET: int = Field(default=12, ge=1)
     GEMINI_GENERATION_TPM_BUDGET: int = Field(default=180000, ge=1)
     GROQ_GENERATION_RPM_BUDGET: int = Field(default=20, ge=1)

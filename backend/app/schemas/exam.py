@@ -23,6 +23,8 @@ class SourceDetailResponse(BaseModel):
     evidence_end: int
     evidence_quote: str
     retrieval_score: Optional[float] = None
+    document_id: Optional[uuid.UUID] = None
+    document_title: Optional[str] = None
 
 
 class QuestionDetailResponse(BaseModel):
@@ -50,12 +52,19 @@ class ExamSummaryResponse(BaseModel):
     updated_at: datetime
 
 
+class SelectedDocumentResponse(BaseModel):
+    id: uuid.UUID
+    title: str
+
+
 class ExamDetailResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
     title: str
     document_id: uuid.UUID
+    document_ids: List[uuid.UUID] = Field(default_factory=list)
+    selected_documents: List[SelectedDocumentResponse] = Field(default_factory=list)
     job_id: Optional[uuid.UUID] = None
     total_questions: int
     ability_distribution: Dict[str, Any]

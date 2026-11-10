@@ -1,4 +1,35 @@
-# Báo cáo đối chiếu SRS — kiến trúc — triển khai (cập nhật 04/11/2026)
+# Báo cáo đối chiếu SRS — kiến trúc — triển khai (cập nhật 10/11/2026)
+
+## Trạng thái hiện tại — 10/11/2026
+
+[Kế hoạch tối ưu](../planning/GENERATION_SPEED_QUALITY_PLAN_20261109.md) đã được triển khai về mã ở P0–P3: telemetry an toàn, chọn tiền đề có điều kiện, payload/batch theo ngân sách và kiểm chứng Claude chia lô có dừng an toàn. **420 passed, 1 skipped, 13 subtests** backend. [Báo cáo đợt này](GENERATION_SPEED_QUALITY_PROGRESS_20261110.md) ghi rõ AC, giới hạn và pilot.
+
+| Lớp trạng thái | Bằng chứng | Kết luận |
+| --- | --- | --- |
+| Đã chốt đặc tả | SRS và addendum nhiều học liệu vẫn là ranh giới; giữ Claude kiểm chứng theo lựa chọn của chủ dự án | Không đổi mục tiêu 20 câu p95 <30 giây, ngưỡng đáp án/Bloom hoặc phạm vi nguồn; chưa suy ra GVHD duyệt thêm thay đổi này |
+| Đã code | P0–P3; P4 chạy đồng thời chưa làm | Code không tự chứng minh nhanh/đúng hơn |
+| Đã test | 420 backend test đạt, 1 skip; BE/FE thật submit job 5 câu và nhận terminal | Job QA `FAILED 0/5`; nguồn/owner/cổng DRAFT đúng ở phạm vi có thể kiểm khi không có câu |
+| Đã đạt benchmark/chất lượng | [Pilot 5 câu](../evidence/multi-document-generation-20261110T014710Z-bc879a/repeat-01-balanced-mcq-5/result.json) 123,314 giây; tuyến Claude qua 9Router 5 lần HTTP 500 | **Chưa đạt/chưa thể đo chất lượng:** dừng 10/15/20; không có p95 hoặc rubric giảng viên; không tuyên bố hoàn thiện |
+
+Smoke số học công khai tới cùng route Claude cũng HTTP 500. Cần kiểm tra 9Router/Kiro và chỉ chạy tiếp khi route hoạt động; không coi số credit là bằng chứng model đáp ứng. Không xóa tài liệu/dữ liệu cũ hoặc tự chuyển API trả phí. Các phần sau giữ nguyên làm lịch sử theo phiên bản.
+
+## Trạng thái hiện tại — 05/11/2026
+
+Đã thêm chọn nhiều học liệu và giữ Claude kiểm chứng. **Chưa đạt nghiệm thu sinh đề đủ số lượng/đúng Bloom hoặc benchmark.** Xem một [báo cáo tập trung](MULTI_DOCUMENT_GENERATION_REPORT_20261105.md) để đọc kết quả mới; không cần đọc mọi thư mục evidence.
+
+| Lớp trạng thái | Bằng chứng | Kết luận |
+| --- | --- | --- |
+| Đã chốt đặc tả | Chủ dự án xác nhận nhiều nguồn; cho phép đoạn giảng giải trong Gợi ý nghiên cứu, vẫn loại câu hỏi/đáp án mẫu; chọn giữ Claude kiểm chứng | [Addendum 05/11](../specifications/changes/MULTI_DOCUMENT_EXAMS_20261105.md). Chưa hợp nhất Word; không tự suy ra GVHD đã duyệt lại bổ sung này |
+| Đã code | API `document_ids`, hai bảng liên kết, RAG theo owner/tập nguồn, ngân sách theo tài liệu, tên nguồn tại citation, policy v3, review giấu key/Bloom, feedback đúng slot và pin Claude | Đã triển khai trên máy; generation dự phòng giữ như trước, lỗi giám khảo không tự đổi giám khảo |
+| Đã test | **397 passed, 1 skipped, 13 subtests**, build FE đạt; 11 ca browser API giả lập; browser thật upload sáu nguồn → tạo job → xem đề/nguồn; migration QA và digest dữ liệu cũ giữ nguyên | [JUnit](../evidence/multi-document-20261105/regression-pinned-review.xml), [migration](../evidence/multi-document-20261105/migration-main.json), [raw cuối](../evidence/multi-document-generation-20261105T041752Z-e475d6/) |
+| Đã đạt benchmark/chất lượng | 10 THEORY trước pin 5/10 sau 249,701 s; 20 MCQ sau pin 16/20 sau 548,657 s, mọi đề DRAFT | **Chưa đạt**; n=1 mỗi cấu hình, thiếu câu/ma trận và vẫn cần soát nội dung. Không công bố p50/p90/p95 hoặc coi verdict model là giảng viên duyệt |
+
+Đối chiếu AC, file và rủi ro nằm trong [báo cáo mới](MULTI_DOCUMENT_GENERATION_REPORT_20261105.md#đối-chiếu-chức-năng-với-bằng-chứng). Hồi quy gồm kiểm chứng giữ peer khi lỗi, owner/index hỏng, ngân sách thiếu, idempotency một/nhiều nguồn và clone/lịch sử. Skip migration rollback chỉ cho phép database QA được đánh dấu, không tính là đạt.
+
+Soát kỹ thuật lượt 20 cuối: **6/16 câu dùng nguyên trạng**; hai câu mơ hồ, một câu không có đáp án hợp lệ và còn nhãn Bloom sai. Phân bổ dùng được là 4/2/0; các đề tiếp tục DRAFT.
+
+Còn mở: đúng đáp án/Bloom đa môn và rubric giảng viên; số câu còn thiếu; thời gian; không có benchmark lặp đủ mẫu; heuristic nguồn chưa chứng minh phân biệt mọi bank không nhãn. Race hủy QUEUED với worker bắt đầu RUNNING chưa có regression đồng thời riêng. Các số đo phía dưới là mốc lịch sử, giữ nguyên để đối chiếu.
+
 
 ## Tối ưu và đo lại 5 → 10 → 15 → 20 câu — kết quả mới nhất 04/11/2026
 

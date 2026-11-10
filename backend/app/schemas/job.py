@@ -1,16 +1,41 @@
 import uuid
 from datetime import datetime
 from typing import Optional, Dict, Any, List
-from pydantic import BaseModel, Field, field_validator, ConfigDict
+from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
+
+
+def generation_document_ids(config: Dict[str, Any]) -> List[uuid.UUID]:
+    values = config.get("document_ids") or [config["document_id"]]
+    return sorted({uuid.UUID(str(value)) for value in values}, key=str)
+
+
+def canonical_generation_config(config: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalize source sets while keeping the legacy primary field in storage."""
+    ids = generation_document_ids(config)
+    result = {key: value for key, value in config.items() if key not in {"document_id", "document_ids"}}
+    result.setdefault("exam_profile", "BALANCED")
+    result.setdefault("language", "vi")
+    return {**result, "document_id": str(ids[0]), "document_ids": [str(value) for value in ids]}
 
 
 class CreateGenerationJobRequest(BaseModel):
-    document_id: uuid.UUID
+    document_id: Optional[uuid.UUID] = None
+    document_ids: Optional[List[uuid.UUID]] = Field(default=None, min_length=1, max_length=20)
     question_count: int = Field(..., ge=1, le=50)
     ability_distribution: Dict[str, int]
     question_types: List[str]
     exam_profile: str = Field(default="BALANCED")
     language: str = Field(default="vi")
+
+    @model_validator(mode="after")
+    def validate_documents(self):
+        if (self.document_id is None) == (self.document_ids is None):
+            raise ValueError("Chỉ cung cấp một trong document_id hoặc document_ids.")
+        if self.document_ids is not None:
+            if len(set(self.document_ids)) != len(self.document_ids):
+                raise ValueError("document_ids không được chứa tài liệu trùng lặp.")
+            self.document_ids = sorted(self.document_ids, key=str)
+        return self
 
     @field_validator("exam_profile")
     @classmethod
@@ -54,6 +79,7 @@ class GenerationJobResponse(BaseModel):
     next_retry_at: Optional[datetime] = None
     created_at: datetime
     completed_at: Optional[datetime] = None
+    document_ids: List[uuid.UUID] = Field(default_factory=list)
 
 
 class CreateJobSuccessResponse(BaseModel):

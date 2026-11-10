@@ -73,3 +73,5 @@ class Exam(Base):
     document = relationship("Document", back_populates="exams")
     job = relationship("GenerationJob", back_populates="exams")
     questions = relationship("Question", back_populates="exam", cascade="all, delete-orphan", order_by="Question.order_index")
+    document_links = relationship("ExamDocument", back_populates="exam",
+                                  cascade="all, delete-orphan", passive_deletes=True)

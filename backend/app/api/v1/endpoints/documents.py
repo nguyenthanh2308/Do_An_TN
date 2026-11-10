@@ -4,7 +4,7 @@ from typing import List, Optional
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Request, UploadFile, File, Form, Query, BackgroundTasks, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 
 from app.core.config import settings
 from app.core.database import get_db
@@ -13,6 +13,8 @@ from app.core.rate_limiter import limiter
 from app.models.user import User
 from app.models.document import Document
 from app.models.chunk import DocumentChunk
+from app.models.job import GenerationJob
+from app.models.document_association import JobDocument
 from app.schemas.document import DocumentUploadResponse, DocumentResponse, DocumentChunkResponse
 from app.schemas.common import PaginatedResponse
 from app.api.deps import get_current_active_user, verify_owner
@@ -21,6 +23,18 @@ from app.services.ingestion import run_ingestion_pipeline
 from app.services.chroma import chroma_service
 
 router = APIRouter()
+
+
+async def _ensure_not_active_source(document_id: uuid.UUID, owner_id: uuid.UUID, db: AsyncSession) -> None:
+    active = await db.execute(select(GenerationJob.id).where(
+        GenerationJob.owner_id == owner_id,
+        GenerationJob.status.in_(["QUEUED", "RUNNING"]),
+        or_(GenerationJob.document_id == document_id,
+            GenerationJob.id.in_(select(JobDocument.job_id).where(JobDocument.document_id == document_id))),
+    ).limit(1))
+    if active.scalar_one_or_none():
+        raise AppException(status_code=409, code="DOCUMENT_IN_USE",
+                           message="Tài liệu đang được dùng trong tác vụ sinh đề; hãy chờ hoặc hủy tác vụ trước.")
 
 
 @router.post(
@@ -241,7 +255,7 @@ async def retry_index_document(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = select(Document).where(Document.id == document_id, Document.deleted_at.is_(None))
+    stmt = select(Document).where(Document.id == document_id, Document.deleted_at.is_(None)).with_for_update()
     res = await db.execute(stmt)
     doc = res.scalar_one_or_none()
 
@@ -253,6 +267,8 @@ async def retry_index_document(
         )
 
     verify_owner(doc.owner_id, current_user)
+
+    await _ensure_not_active_source(doc.id, current_user.id, db)
 
     # Only allowed when status is ERROR or EXTRACTION_FAILED
     if doc.status in ["READY", "PROCESSING"]:
@@ -287,7 +303,7 @@ async def delete_document(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = select(Document).where(Document.id == document_id, Document.deleted_at.is_(None))
+    stmt = select(Document).where(Document.id == document_id, Document.deleted_at.is_(None)).with_for_update()
     res = await db.execute(stmt)
     doc = res.scalar_one_or_none()
 
@@ -299,6 +315,8 @@ async def delete_document(
         )
 
     verify_owner(doc.owner_id, current_user)
+
+    await _ensure_not_active_source(doc.id, current_user.id, db)
 
     # Soft delete in PostgreSQL (so existing question_sources remain valid)
     doc.deleted_at = datetime.now(timezone.utc)

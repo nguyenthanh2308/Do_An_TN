@@ -81,6 +81,13 @@ class TokenBudgetManager:
         budget = self.get_budget_allocation()
         limit = min(max_context_tokens, budget.available_context_tokens) if max_context_tokens is not None else budget.available_context_tokens
 
+        document_groups = {}
+        for candidate in candidates:
+            key = str(candidate.metadata.get("document_id", "legacy"))
+            document_groups.setdefault(key, []).append(candidate)
+        if len(document_groups) > 1:
+            return self._select_document_balanced(document_groups, limit)
+
         selected: List[RetrievedCandidate] = []
         accumulated_tokens = 0
 
@@ -100,6 +107,52 @@ class TokenBudgetManager:
             # blocking smaller, relevant candidates later in the ranked groups.
 
         return selected, accumulated_tokens
+
+
+    def _select_document_balanced(self, groups, limit):
+        """Reserve one whole source per document, then rotate documents and chapters."""
+        costs = {candidate.chunk_id: estimate_token_count(candidate.content)
+                 for group in groups.values() for candidate in group}
+        minimums = {key: min(costs[candidate.chunk_id] for candidate in group)
+                    for key, group in groups.items()}
+        if sum(minimums.values()) > limit:
+            raise TokenBudgetError(
+                "MULTI_DOCUMENT_BUDGET_TOO_SMALL",
+                "Ngân sách ngữ cảnh không đủ để giữ ít nhất một phân đoạn nguyên vẹn của mỗi học liệu đã chọn.",
+            )
+        selected, selected_ids, used = [], set(), 0
+        reserved = sum(minimums.values())
+        for key, group in groups.items():
+            reserved -= minimums[key]
+            ranked = sorted(group, key=lambda item: item.cosine_similarity, reverse=True)
+            candidate = next(item for item in ranked if used + costs[item.chunk_id] + reserved <= limit)
+            selected.append(candidate)
+            selected_ids.add(candidate.chunk_id)
+            used += costs[candidate.chunk_id]
+
+        # A document with many chapters receives one turn, just like a short document.
+        # Once a short document is exhausted its unused share is available to others.
+        ordered_groups = []
+        for group in groups.values():
+            chapters = {}
+            for candidate in sorted(group, key=lambda item: item.cosine_similarity, reverse=True):
+                chapters.setdefault(candidate.metadata.get("chapter_id", "unclassified"), []).append(candidate)
+            ordered_groups.append([
+                chapter[index]
+                for index in range(max((len(items) for items in chapters.values()), default=0))
+                for chapter in chapters.values() if index < len(chapter)
+            ])
+        for index in range(max((len(group) for group in ordered_groups), default=0)):
+            for group in ordered_groups:
+                if index >= len(group):
+                    continue
+                candidate = group[index]
+                if candidate.chunk_id in selected_ids or used + costs[candidate.chunk_id] > limit:
+                    continue
+                selected.append(candidate)
+                selected_ids.add(candidate.chunk_id)
+                used += costs[candidate.chunk_id]
+        return selected, used
 
 
 token_budget_manager = TokenBudgetManager()

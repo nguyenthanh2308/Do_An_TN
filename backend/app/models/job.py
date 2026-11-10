@@ -127,3 +127,5 @@ class GenerationJob(Base):
     owner = relationship("User", back_populates="generation_jobs")
     document = relationship("Document", back_populates="jobs")
     exams = relationship("Exam", back_populates="job")
+    document_links = relationship("JobDocument", back_populates="job",
+                                  cascade="all, delete-orphan", passive_deletes=True)

@@ -9,6 +9,21 @@ from difflib import SequenceMatcher
 from app.schemas.question import GeneratedQuestion
 
 
+# These lexical heuristics identify candidates for a separate semantic review.
+# They remain rejection reasons until that review positively verifies the item.
+# Structural, source-policy and Bloom failures must never be bypassed here.
+LEXICAL_COVERAGE_ISSUES: frozenset[str] = frozenset({
+    "LOW_EVIDENCE_STEM_COVERAGE",
+    "LOW_EVIDENCE_ANSWER_COVERAGE",
+    "UNRELATED_EVIDENCE_QUOTE",
+})
+
+
+def needs_semantic_review(issue: str | None) -> bool:
+    """Whether a coverage failure needs meaning-based adjudication before acceptance."""
+    return issue in LEXICAL_COVERAGE_ISSUES
+
+
 def _words(value: str) -> list[str]:
     return re.findall(r"\w+", value.casefold())
 
@@ -35,12 +50,14 @@ _STUDY_DIRECTION = re.compile(
     r"hãy\s|trình bày\s|nêu\s|phân tích\s|gợi ý nghiên cứu)", re.IGNORECASE,
 )
 _TOPIC_FRAGMENT = re.compile(
-    r"^(?:những|các|một số|khái quát|điều kiện|đặc điểm|nội dung|cuộc đấu tranh)\b",
+    r"^(?:những|các|một số|khái quát|điều kiện|đặc điểm|nội dung|cuộc đấu tranh|"
+    r"quy luật|nguyên lý|định nghĩa|khái niệm|mối quan hệ|phạm trù|ý nghĩa|lý luận chung)\b",
     re.IGNORECASE,
 )
 _META_ACADEMIC_TASK = re.compile(
     r"luận văn|giáo trình|sách giáo khoa|khóa học|bài giảng|chương trình giảng dạy|"
-    r"khung chương trình|chương trình môn|phương án giảng dạy|mục tiêu học tập|"
+    r"khung chương trình|chương trình môn|chương trình đào tạo|"
+    r"phương án giảng dạy|phương pháp giảng dạy|mục tiêu học tập|"
     r"ban biên tập|đề cương (?:chi tiết|cho chương)|dự án biên soạn", re.IGNORECASE,
 )
 _DOCUMENT_METADATA = re.compile(
@@ -73,6 +90,26 @@ def source_is_proposition(quote: str) -> bool:
 def source_can_anchor_question(quote: str) -> bool:
     """Avoid assigning bare headings, topic lists and study directions as primary evidence."""
     return len(quote.strip()) >= 50 and source_is_proposition(quote)
+
+
+
+def source_fact_conflict_issue(question: GeneratedQuestion) -> str | None:
+    """Reject an explicitly acknowledged source error, without correcting the source.
+
+    This catches admissions in the generated explanation, not factual errors in
+    general. Functional errors described by a programming lesson are unrelated.
+    """
+    explanation = question.explanation.casefold()
+    disputed_source = re.search(
+        r"(?:nguồn|tài liệu|học liệu).{0,100}(?:lỗi đánh máy|lỗi in|ghi nhầm|ghi sai|sai mốc|nhầm mốc)"
+        r"|(?:provided source|source document|teaching material).{0,100}(?:typo|misprint|factual error)",
+        explanation, re.DOTALL,
+    )
+    historical_override = (
+        "nhưng thực tế lịch sử" in explanation
+        and re.search(r"tuy nhiên\s+theo\s+(?:nguồn|tài liệu|học liệu)", explanation)
+    )
+    return "SOURCE_FACT_CONFLICT" if disputed_source or historical_override else None
 
 
 def meta_framing_issue(question: GeneratedQuestion) -> str | None:
@@ -154,9 +191,33 @@ def bloom_operation_issue(question: GeneratedQuestion) -> str | None:
     stem = question.stem.casefold()
     if question.bloom_level == "Evaluate":
         judgment = re.search(r"đánh\s+giá|nhận\s+xét|so\s+sánh|lựa\s+chọn|chọn|quyết\s+định|nên\s+dùng|phù\s+hợp|tối\s+ưu", stem)
+        critique = re.search(r"\b(?:phản\s+biện|phản\s+bác|phê\s+phán)\b", stem)
         basis = re.search(r"tiêu\s+chí|ràng\s+buộc|mục\s+tiêu|chi\s+phí|hiệu\s+năng|độ\s+trễ|độ\s+tin\s+cậy|ưu\s+tiên|khả\s+thi|tác\s+động|điều\s+kiện|so\s+với|giữa\s+hai|phương\s+án", stem)
-        if not judgment or not basis:
+        theory_basis = re.search(
+            r"\b(?:theo|dựa\s+trên|căn\s+cứ\s+(?:vào|theo)|xét\s+(?:về|theo)|về|bảo\s+đảm|đảm\s+bảo|yêu\s+cầu)\s+"
+            r"(?:nguyên\s+tắc|chuẩn\s+mực|tiêu\s+chuẩn|tính\s+nhất\s+quán|tính\s+thuyết\s+phục)\b", stem)
+        criterion_label = re.search(
+            r"\b(?:tiêu\s+chí|nguyên\s+tắc|chuẩn\s+mực|tiêu\s+chuẩn|tính\s+nhất\s+quán|tính\s+thuyết\s+phục)\s*:", stem)
+        critique_metric = re.search(
+            r"\b(?:theo|dựa\s+trên|căn\s+cứ\s+(?:vào|theo)|xét\s+(?:về|theo))\s+"
+            r"(?:tiêu\s+chí|ràng\s+buộc|mục\s+tiêu|chi\s+phí|hiệu\s+năng|độ\s+trễ|độ\s+tin\s+cậy|ưu\s+tiên|khả\s+thi)\b", stem)
+        if not (judgment or critique) or not (basis or theory_basis or criterion_label):
             return "EVALUATE_MISSING_DECISION_CRITERIA"
+        if critique and not (theory_basis or criterion_label or critique_metric):
+            # Naming a comparison/alternative is not an explicit critique criterion.
+            return "EVALUATE_MISSING_DECISION_CRITERIA"
+        if critique or theory_basis or criterion_label:
+            # A critique verb/criterion alone does not turn recall into Evaluate.
+            # Require a stated claim or actual MCQ alternatives, then let the
+            # independent semantic reviewer judge the operation and reasoning.
+            claims = re.finditer(
+                r"\b(?:lập\s+luận|luận\s+điểm|nhận\s+định|quan\s+điểm|kết\s+luận|ý\s+kiến|đề\s+xuất)"
+                r"\s*(?:[a-d1-4]\s*)?(?::|cho\s+rằng\b|rằng\b)\s*([^.!?;\n]+)", stem)
+            argument = any(_SOURCE_PREDICATE.search(match.group(1)) for match in claims)
+            alternatives = (question.question_type == "MCQ" and len(question.options) == 4
+                            and re.search(r"phương\s+án|giải\s+pháp|đề\s+xuất|kế\s+hoạch|cách\s+tiếp\s+cận", stem))
+            if not argument and not alternatives:
+                return "EVALUATE_MISSING_DECISION_CRITERIA"
     if question.bloom_level == "Create":
         artifact = re.search(r"thiết\s+kế|xây\s+dựng|đề\s+xuất|lập\s+kế\s+hoạch|tạo\s+ra", stem)
         constraints = re.search(r"ràng\s+buộc|yêu\s+cầu|mục\s+tiêu|điều\s+kiện|giới\s+hạn|với\s+.{3,60}?(?:tài\s+nguyên|thời\s+gian|chi\s+phí)", stem)

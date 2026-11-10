@@ -92,3 +92,5 @@ class Document(Base):
     chunks = relationship("DocumentChunk", back_populates="document", cascade="all, delete-orphan")
     exams = relationship("Exam", back_populates="document")
     jobs = relationship("GenerationJob", back_populates="document")
+    job_links = relationship("JobDocument", back_populates="document", passive_deletes="all")
+    exam_links = relationship("ExamDocument", back_populates="document", passive_deletes="all")

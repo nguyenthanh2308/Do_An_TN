@@ -144,6 +144,18 @@ td strong { color:#2a4038; font-size:12px; }
 .label-note { float:right; font-size:11px; color:#92a69a; font-weight:400; }
 .help-text { margin:14px 0 0; color:#82968a; font-size:11px; line-height:1.5; }
 .help-text.centered { text-align:center; }
+.source-picker { border:0; padding:0; margin:0; min-width:0; }
+.source-picker legend { padding:0; font-size:13px; font-weight:600; color:#2a4038; }
+.source-picker-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:8px 0; }
+.source-picker-head p { margin:0; color:#71877b; font-size:11px; }
+.document-choices { display:grid; gap:8px; max-height:260px; overflow-y:auto; padding:2px; }
+.document-choice { display:flex; align-items:center; gap:10px; padding:11px; border:1px solid #dce7df; border-radius:9px; cursor:pointer; }
+.document-choice.selected { border-color:#70b697; background:#eff9f2; }
+.document-choice input[type="checkbox"] { position:static; opacity:1; width:18px; height:18px; flex:none; margin:0; padding:0; accent-color:#148060; }
+.document-choice:focus-within { outline:2px solid #148060; outline-offset:1px; }
+.document-choice strong { display:block; font-size:12px; overflow-wrap:anywhere; }
+.document-choice small { display:block; margin-top:4px; color:#71877b; font-size:10px; }
+.exam-source-documents { overflow-wrap:anywhere; }
 .type-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; }
 .type-choice { display:flex; gap:9px; align-items:center; padding:12px; border:1px solid #dce7df; border-radius:10px; cursor:pointer; }
 .type-choice.selected { border-color:#70b697; background:#eff9f2; }

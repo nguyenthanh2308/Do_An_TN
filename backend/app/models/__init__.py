@@ -7,6 +7,7 @@ from app.models.exam import Exam
 from app.models.question import Question
 from app.models.question_source import QuestionSource
 from app.models.answer import Answer
+from app.models.document_association import JobDocument, ExamDocument
 
 __all__ = [
     "Base",
@@ -18,4 +19,6 @@ __all__ = [
     "Question",
     "QuestionSource",
     "Answer",
+    "JobDocument",
+    "ExamDocument",
 ]

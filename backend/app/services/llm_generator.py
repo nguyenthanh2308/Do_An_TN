@@ -14,7 +14,8 @@ from app.core.config import settings
 from app.services.provider_control import PROVIDER_SEMAPHORE
 from app.services.question_quality import (bloom_operation_issue, evidence_answer_issue,
                                            evidence_coverage_issue, mcq_option_issue, meta_framing_issue,
-                                           source_can_anchor_question, source_metadata_issue)
+                                           source_can_anchor_question, source_metadata_issue, needs_semantic_review,
+                                           source_fact_conflict_issue)
 from app.models.chunk import DocumentChunk
 from app.schemas.question import (
     BatchGenerationOutput,
@@ -25,6 +26,36 @@ from app.schemas.question import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Only definitive semantic failures may cross generation-call boundaries. The
+# instruction is always server-owned; model text and caller-supplied prose are
+# never copied into supplemental feedback.
+SEMANTIC_REPAIR_INSTRUCTIONS = {
+    "SEMANTIC_WRONG_ANSWER": "Independently solve the question and make the marked answer agree with the cited facts and all case conditions.",
+    "SEMANTIC_BLOOM_MISMATCH": "Require the requested cognitive operation, not recall with a situation or a higher Bloom label. Keep the original slot's allowed Bloom levels.",
+    "SEMANTIC_AMBIGUOUS_OPTIONS": "Exactly one option must be fully correct under every stated condition; make each other option demonstrably incorrect.",
+    "SEMANTIC_UNSUPPORTED_ANSWER": "Use only subject rules supported by the evidence packet and print any necessary case facts. Omit the slot if its answer cannot be grounded.",
+    "SEMANTIC_DUPLICATE_KNOWLEDGE": "Test a different knowledge relationship or cognitive operation; renaming actors does not make a new question.",
+    "SEMANTIC_MISSING_CASE_CONTEXT": "Print all case facts needed to decide the answer in the stem; do not require an unseen table, figure or document.",
+    "SEMANTIC_UNRELATED_CITATION": "Remove citations that do not contribute to deciding the answer; retain the exact relevant evidence references.",
+    "SEMANTIC_REVIEW_INVALID_VERDICT": "Return one complete, unambiguous question with a directly supported answer and the slot's requested thinking operation for independent review.",
+    "SEMANTIC_UNSUPPORTED_TYPE": "Use exactly the question type requested by the slot and its corresponding answer structure.",
+}
+
+
+def sanitize_repair_feedback(feedback, slots) -> List[Dict[str, Any]]:
+    """Bound feedback to known rejection codes and the currently pending slots."""
+    pending = {slot["slot_index"] for slot in slots}
+    reasons = set()
+    for item in feedback if isinstance(feedback, list) else []:
+        if not isinstance(item, dict):
+            continue
+        index, code = item.get("slot_index"), item.get("code")
+        if (type(index) is int and index in pending and isinstance(code, str)
+                and code in SEMANTIC_REPAIR_INSTRUCTIONS):
+            reasons.add((index, code))
+    return [{"slot_index": index, "code": code, "instruction": SEMANTIC_REPAIR_INSTRUCTIONS[code]}
+            for index, code in sorted(reasons)]
 
 # Provider-side shape guidance. Pydantic below remains the final authority for
 # Bloom mapping, answer counts, source offsets, and other business rules.
@@ -97,6 +128,9 @@ class LLMGenerator:
         self.last_provider_events = []
         self.last_question_provenance = []
         self.last_fallback_reason = None
+        self._defer_semantic_repair = False
+        self._repair_feedback = []
+        self._catalog_cache = None
         # Semaphore for concurrency control: 1 job running & 1 provider request
         self.provider_semaphore = PROVIDER_SEMAPHORE
 
@@ -241,7 +275,11 @@ class LLMGenerator:
         context_chunks: List[DocumentChunk],
         language: str = "vi",
         existing_stems: Optional[List[str]] = None,
+        defer_semantic_repair: bool = False,
+        repair_feedback: Optional[List[Dict[str, Any]]] = None,
     ) -> BatchGenerationOutput:
+        self._defer_semantic_repair = defer_semantic_repair
+        self._repair_feedback = sanitize_repair_feedback(repair_feedback, slots)
         self.last_repair_count = 0
         self.last_provider_call_count = 0
         self.last_diagnostics = []
@@ -265,23 +303,36 @@ class LLMGenerator:
 
     def _build_evidence_catalog(self, chunks: List[DocumentChunk]) -> Dict[str, Dict[str, Any]]:
         from app.services.rag.source_policy import analyze_sources
+        # Cache is local to a generator/job and includes content and source-policy
+        # ranges: never reuse a teacher's evidence in another document or revision.
+        signature = tuple((chunk.id, getattr(chunk, "document_id", None), chunk.chunk_index,
+                           chunk.char_start, chunk.content,
+                           None if getattr(chunk, "generation_allowed_ranges", None) is None
+                           else tuple(chunk.generation_allowed_ranges)) for chunk in chunks)
+        if self._catalog_cache is not None and self._catalog_cache[0] == signature:
+            return self._catalog_cache[1]
         policy = analyze_sources(chunks)
         catalog = {}
         for chunk_number, chunk in enumerate(chunks, 1):
             sentence_number = 0
-            ranges = getattr(chunk, "generation_allowed_ranges", policy[chunk.id]["generation_allowed_ranges"])
+            ranges = getattr(chunk, "generation_allowed_ranges", None)
+            if ranges is None:
+                ranges = policy[chunk.id]["generation_allowed_ranges"]
             for left, right in ranges:
-                # PDF line wrapping is whitespace inside a sentence, not a new fact.
-                for match in re.finditer(r".+?(?:[.!?](?=\s|$)|$)", chunk.content[left:right], re.DOTALL):
-                    quote = match.group().strip()
-                    if not quote:
-                        continue
-                    sentence_number += 1
-                    start = left + match.start() + len(match.group()) - len(match.group().lstrip())
-                    catalog[f"C{chunk_number}S{sentence_number}"] = {
-                        "chunk_id": chunk.id, "evidence_quote": quote,
-                        "evidence_start": start, "evidence_end": start + len(quote),
-                    }
+                # Blank lines delimit headings/bullet facts. Keep PDF line wrapping
+                # inside prose while preventing an outline from swallowing a fact.
+                for block in re.finditer(r"\S.*?(?=\n\s*\n|\Z)", chunk.content[left:right], re.DOTALL):
+                    for match in re.finditer(r".+?(?:[.!?](?=\s|$)|$)", block.group(), re.DOTALL):
+                        quote = match.group().strip()
+                        if not quote:
+                            continue
+                        sentence_number += 1
+                        start = left + block.start() + match.start() + len(match.group()) - len(match.group().lstrip())
+                        catalog[f"C{chunk_number}S{sentence_number}"] = {
+                            "chunk_id": chunk.id, "document_id": getattr(chunk, "document_id", None),
+                            "evidence_quote": quote, "evidence_start": start, "evidence_end": start + len(quote),
+                        }
+        self._catalog_cache = (signature, catalog)
         return catalog
 
     def plan_source_focus(self, slots: List[Dict[str, Any]], chunks: List[DocumentChunk],
@@ -301,8 +352,12 @@ class LLMGenerator:
         if not by_chunk:
             return slots
         chunk_ids = list(by_chunk)
+        by_document = {}
+        for chunk_id in chunk_ids:
+            document_id = getattr(chunk_map[chunk_id], "document_id", None)
+            by_document.setdefault(document_id, []).append(chunk_id)
         selected, claimed, reasoning_paragraphs = {}, set(), set()
-        chunk_load = {}
+        chunk_load, document_load = {}, {}
 
         def reasoning_score(key):
             text = catalog[key]["evidence_quote"].casefold()
@@ -311,9 +366,31 @@ class LLMGenerator:
                 (r"\b(?:vì|do|khiến|dẫn đến|because|causes)\b", 3),
                 (r"\b(?:phải|không được|ngăn|giới hạn|ràng buộc|must|requires)\b", 2),
                 (r"\b(?:thay vì|so với|ưu tiên|đánh đổi|rather than)\b", 2),
+                (r"\b(?:tác động|quyết định|phụ thuộc|điều kiện|tiêu chí|mâu thuẫn)\b", 2),
             ) if re.search(pattern, text))
 
         packet_cache = {}
+        pair_cache = {}
+        linked_paragraph = re.compile(
+            r"^\s*(?:ngược lại|vì vậy|do đó|từ đó|therefore|consequently|conversely)\b",
+            re.IGNORECASE,
+        )
+
+        def content_pairs(key):
+            # A narrow lexical bridge between paragraphs in the SAME chunk.
+            # It proposes context, never establishes that two claims entail an answer.
+            if key in pair_cache:
+                return pair_cache[key]
+            stop = {
+                "trong", "những", "được", "theo", "thông", "qua", "một", "của", "các",
+                "với", "này", "đó", "và", "the", "that", "from", "when", "which",
+            }
+            words = [word for word in re.findall(r"[^\W\d_]{2,}",
+                                                   catalog[key]["evidence_quote"].casefold())
+                     if word not in stop]
+            pair_cache[key] = (set(zip(words, words[1:])),
+                               set(zip(words[5:], words[6:])))
+            return pair_cache[key]
 
         def packet_for(key):
             if key in packet_cache:
@@ -328,7 +405,34 @@ class LLMGenerator:
                          and left <= catalog[candidate]["evidence_start"]
                          and catalog[candidate]["evidence_end"] <= right]
             neighbors.sort(key=lambda item: abs(catalog[item]["evidence_start"] - primary["evidence_start"]))
-            packet = sorted([key, *neighbors[:3]], key=lambda item: catalog[item]["evidence_start"])
+            packet = [key, *neighbors[:3]]
+            # A PDF often separates a rule and its consequence with a blank line.
+            # Same-paragraph-only packets hid the second premise from reasoning slots.
+            # Only bring nearby declarative claims sharing substantive terms; the
+            # source policy has already removed questions and model answers.
+            primary_pairs, primary_tail_pairs = content_pairs(key)
+            related = []
+            for candidate in by_chunk[primary["chunk_id"]]:
+                if candidate in packet:
+                    continue
+                candidate_start = catalog[candidate]["evidence_start"]
+                distance = abs(candidate_start - primary["evidence_start"])
+                if distance > 1200:
+                    continue
+                # Shared course names alone cannot establish a relation.
+                if not (linked_paragraph.match(catalog[key]["evidence_quote"])
+                        or linked_paragraph.match(catalog[candidate]["evidence_quote"])):
+                    continue
+                # Two shared adjacent pairs are harder to satisfy with one
+                # generic term (e.g. "dữ liệu") than three single words.
+                candidate_pairs, candidate_tail_pairs = content_pairs(candidate)
+                shared = primary_pairs & candidate_pairs
+                # A common opening course name alone is not a shared premise.
+                if len(shared) >= 2 and shared & primary_tail_pairs & candidate_tail_pairs:
+                    related.append((len(shared), reasoning_score(candidate), -distance, candidate))
+            related.sort(reverse=True)
+            packet.extend(item[-1] for item in related[:max(0, 4 - len(packet))])
+            packet.sort(key=lambda item: catalog[item]["evidence_start"])
             packet_cache[key] = (packet, (primary["chunk_id"], left, right))
             return packet_cache[key]
 
@@ -336,44 +440,87 @@ class LLMGenerator:
         # assignment must not force a definition-only source on a reasoning task.
         priority = {"gioi": 0, "kha": 1, "trung_binh": 2}
         for index, slot in sorted(enumerate(slots), key=lambda pair: priority[pair[1]["ability_level"]]):
-            choices = by_chunk[chunk_ids[index % len(chunk_ids)]]
+            if len(by_document) > 1:
+                # A long document must not consume every primary question anchor.
+                document_id = min(by_document, key=lambda key: document_load.get(key, 0))
+                choices = [key for chunk_id in by_document[document_id] for key in by_chunk[chunk_id]]
+            else:
+                choices = by_chunk[chunk_ids[index % len(chunk_ids)]]
             available = [key for key in choices if key not in claimed] or choices
             reasoning = slot["ability_level"] != "trung_binh"
             if slot["ability_level"] == "gioi":
-                available = [key for choices_in_chunk in by_chunk.values() for key in choices_in_chunk
-                             if key not in claimed]
+                scope = [key for group in by_chunk.values() for key in group]
+                available = [key for key in scope if key not in claimed]
                 fresh = [key for key in available if packet_for(key)[1] not in reasoning_paragraphs]
-                available = fresh or available or [key for group in by_chunk.values() for key in group]
+                available = fresh or available or scope
                 key = max(available, key=lambda item: (
                     reasoning_score(item) + 2 * len(packet_for(item)[0])
-                    - 3 * chunk_load.get(catalog[item]["chunk_id"], 0),
+                    - 3 * chunk_load.get(catalog[item]["chunk_id"], 0)
+                    - 3 * document_load.get(getattr(chunk_map[catalog[item]["chunk_id"]], "document_id", None), 0),
                     -catalog[item]["evidence_start"]))
             else:
                 key = min(available, key=lambda item: (-reasoning_score(item) if reasoning else reasoning_score(item),
                                                       choices.index(item)))
             claimed.add(key)
+            chosen_document = getattr(chunk_map[catalog[key]["chunk_id"]], "document_id", None)
+            document_load[chosen_document] = document_load.get(chosen_document, 0) + 1
             packet = [key]
             if reasoning:
                 packet, paragraph = packet_for(key)
                 reasoning_paragraphs.add(paragraph)
                 chunk_load[catalog[key]["chunk_id"]] = chunk_load.get(catalog[key]["chunk_id"], 0) + 1
-            selected[index] = {**slot, "preferred_evidence_ids": [key], "supporting_evidence_ids": packet}
+            tasks = {
+                "trung_binh": "Identify or explain the cited concept/relationship; do not invent a scenario to disguise simple recall.",
+                "kha": ("Apply an explicit sourced rule to a new concrete case, or analyze how "
+                        "two source facts interact ONLY when their relationship is explicitly supported. "
+                        "Print all case premises; do not merely identify a quoted rule. "
+                        "If neither operation is supported, omit the slot."),
+                "gioi": (
+                    "Critically evaluate a new argument or interpretation under an explicit sourced criterion. "
+                    "For MCQ offer four rival assessments or reasons, exactly one fully justified; for TRUE_FALSE "
+                    "judge a new inference under that criterion. Require a substantive judgement about validity, "
+                    "assumptions or limits, not a quoted benefit lookup. Do not force operational plans, numerical "
+                    "costs or resource scenarios. All subject rules must remain sourced; print the new argument "
+                    "and case assumptions in the stem."
+                    if slot.get("exam_profile", "BALANCED") == "THEORY" else
+                    "When the source supports procedural comparisons, "
+                    "Evaluate at least two rule-compliant feasible alternatives using a stated case-specific priority "
+                    "and explicit pros and cons. Hypothetical case conditions, priorities, costs and trade-offs are "
+                    "allowed only if fully printed in the stem as case assumptions, never quoted evidence. "
+                    "All subject rules and claimed general effects must follow from the supplied packet. "
+                    "Require comparison beyond choosing the only rule-compliant option. For conceptual or humanities "
+                    "sources without supported operational planning, instead critically evaluate a new argument or "
+                    "interpretation using rival assessments under a sourced criterion; omit an unsupported slot."
+                ),
+            }
+            selected[index] = {**slot, "preferred_evidence_ids": [key], "supporting_evidence_ids": packet,
+                               "learning_task": tasks[slot["ability_level"]]}
+
         return [selected[index] for index in range(len(slots))]
 
     def _validate_partial_output(self, parsed: Any, slots: List[Dict[str, Any]],
                                  catalog: Optional[Dict[str, Dict[str, Any]]] = None,
-                                 allow_alternatives: bool = False) -> List[GeneratedQuestion]:
+                                 allow_alternatives: bool = False, defer_lexical: bool = False,
+                                 collect_alternatives: bool = False) -> List[GeneratedQuestion]:
         """Keep independently valid items and bind each to a requested slot."""
         if not isinstance(parsed, dict) or not isinstance(parsed.get("questions"), list):
             self.last_diagnostics.append({"code": "INVALID_JSON_SHAPE"})
             return []
         remaining = {slot["slot_index"]: slot for slot in slots}
         requested_indices = set(remaining)
+        requested_slots = dict(remaining)
+        candidate_counts = {}
         valid = []
         for raw_question in parsed["questions"][:50]:
             raw_index = raw_question.get("slot_index") if isinstance(raw_question, dict) else None
             if (allow_alternatives and type(raw_index) is int
-                    and raw_index in requested_indices and raw_index not in remaining):
+                    and raw_index in requested_indices and raw_index not in remaining
+                    and not collect_alternatives):
+                continue
+            if raw_index is not None and type(raw_index) is not int:
+                self.last_diagnostics.append({"code": "INVALID_SLOT_INDEX"})
+                continue
+            if collect_alternatives and candidate_counts.get(raw_index, 0) >= 2:
                 continue
             if isinstance(raw_question, dict) and isinstance(raw_question.get("sources"), list):
                 resolved_sources = []
@@ -414,7 +561,7 @@ class LLMGenerator:
                              and slot["ability_level"] == question.ability_level
                              and question.bloom_level in slot["allowed_bloom_levels"]), None)
             else:
-                slot = remaining.get(question.slot_index)
+                slot = (requested_slots if collect_alternatives else remaining).get(question.slot_index)
             if (not slot or slot["question_type"] != question.question_type
                     or slot["ability_level"] != question.ability_level
                     or question.bloom_level not in slot["allowed_bloom_levels"]):
@@ -426,6 +573,10 @@ class LLMGenerator:
                                      for source in question.sources for item in preferred):
                 self.last_diagnostics.append({"code": "PREFERRED_EVIDENCE_MISSING",
                                               "slot_index": slot["slot_index"]})
+                continue
+            fact_conflict = source_fact_conflict_issue(question)
+            if fact_conflict:
+                self.last_diagnostics.append({"code": fact_conflict, "slot_index": slot["slot_index"]})
                 continue
             quality_issue = bloom_operation_issue(question)
             if quality_issue == "SOURCE_RECALL_AS_HIGH_BLOOM" and "Remember" in slot["allowed_bloom_levels"]:
@@ -452,10 +603,16 @@ class LLMGenerator:
                 continue
             coverage_issue = evidence_coverage_issue(question)
             if coverage_issue:
-                self.last_diagnostics.append({"code": coverage_issue, "slot_index": slot["slot_index"]})
-                continue
+                if defer_lexical and needs_semantic_review(coverage_issue):
+                    self.last_diagnostics.append({"code": "LEXICAL_REVIEW_REQUIRED",
+                                                  "lexical_issue": coverage_issue,
+                                                  "slot_index": slot["slot_index"]})
+                else:
+                    self.last_diagnostics.append({"code": coverage_issue, "slot_index": slot["slot_index"]})
+                    continue
             question.slot_index = slot["slot_index"]
-            del remaining[question.slot_index]
+            remaining.pop(question.slot_index, None)
+            candidate_counts[question.slot_index] = candidate_counts.get(question.slot_index, 0) + 1
             valid.append(question)
         return valid
 
@@ -474,12 +631,38 @@ class LLMGenerator:
             "Không ép tạo phép tính hoặc bài tập số khi nguồn không có quy tắc và dữ kiện tương ứng. "
             if exam_profile == "THEORY" else
             "Môn có vận dụng: bắt đầu bằng câu khái niệm/hiểu, sau đó tình huống áp dụng, phân tích và bài tập nếu nguồn có quy tắc phù hợp. "
-            "Nếu cần số liệu cho bài tập, đưa đủ dữ kiện vào stem; không tự bịa quy tắc hay dữ kiện. "
+            "Nếu cần số liệu cho bài tập, đưa đủ dữ kiện vào stem; không tự bịa quy tắc chuyên môn "
+            "hoặc trình bày dữ kiện giả định như kiến thức có trong nguồn. "
+        )
+        critical_evaluation_guidance = (
+            "Với Evaluate thiên về khái niệm, đưa một lập luận hoặc cách diễn giải mới trong stem và tiêu chí "
+            "đánh giá có căn cứ từ nguồn. MCQ có bốn nhận định hoặc lý lẽ cạnh tranh về lập luận đó, chỉ một nhận định "
+            "được chứng minh đầy đủ; các nhận định khác sai ở suy luận, giả định hoặc giới hạn áp dụng cụ thể. "
+            "Cần phản biện tính hợp lý của lập luận mới theo tiêu chí, không chỉ tìm lại một lợi ích hoặc khẩu hiệu trong nguồn. "
+            "Không ép tạo kế hoạch vận hành, chi phí số học hay tình huống phân bổ nguồn lực. TRUE_FALSE Evaluate "
+            "đưa một suy luận mới và tiêu chí trong stem để người học phán xét kết luận có được chứng minh hay không. "
+            "Mọi quy tắc chuyên môn phải có nguồn; lập luận mới và dữ kiện giả định phải in đầy đủ trong stem. "
+        )
+        evaluation_guidance = (
+            critical_evaluation_guidance if exam_profile == "THEORY" else
+            "Khi nguồn hỗ trợ so sánh quy trình hoặc phương án vận hành, ở mức Evaluate MCQ, stem chỉ nêu tình huống, "
+            "tiêu chí và ràng buộc; bốn lựa chọn là bốn giải pháp khác nhau có đánh đổi thực sự và chỉ một giải pháp phù hợp nhất. "
+            "Không nêu sẵn kết luận thắng trong stem. Có thể đặt ưu tiên, chi phí, kết quả đo hoặc đánh đổi riêng cho "
+            "tình huống giả định, nhưng phải in đầy đủ trong stem và ghi rõ đó là giả thiết của tình huống; không gán "
+            "các dữ kiện này cho nguồn trích dẫn hoặc khẳng định là quy luật chung. Mọi quy tắc chuyên môn và tác dụng "
+            "tổng quát phải có căn cứ trong học liệu. Evaluate so sánh phương án phải có ít nhất hai phương án khả thi "
+            "cùng tuân thủ các quy tắc trong nguồn và ràng buộc bắt buộc, nhưng có ưu nhược điểm khác nhau đã nêu rõ; "
+            "người học cần so sánh theo ưu tiên công khai để chọn phương án tốt nhất. Không gán Evaluate cho việc chọn "
+            "phương án duy nhất tuân thủ quy tắc hoặc chỉ nhắc lại một khẩu hiệu. Với TRUE_FALSE so sánh phương án, "
+            "in các phương án khả thi, ưu nhược điểm, tiêu chí và nhận định cần xét ngay trong stem. "
+            "Nếu nguồn thiên về khái niệm hoặc nhân văn và không đủ căn cứ cho kế hoạch vận hành, dùng phản biện lập luận. "
+            + critical_evaluation_guidance
         )
 
         # System prompt per Architecture v1.3 Section 5
         system_prompt = (
             "Bạn hỗ trợ giảng viên đại học/cao đẳng soạn câu hỏi từ các context_chunks được cung cấp. "
+            "Không cố ý chấm một sự kiện đúng thành sai chỉ vì nguồn có lỗi đánh máy hoặc mâu thuẫn; bỏ chi tiết không đáng tin đó, không tự sửa quote. "
             "Chỉ tạo câu hỏi và đáp án có căn cứ trong học liệu này. Nếu thiếu căn cứ cho một yêu cầu, "
             "bỏ qua slot đó và để backend ghi nhận phần thiếu; không bịa kiến thức để đủ số câu. "
             "Tạo một câu cho MỖI slot trong danh sách, trả slot_index đúng số đã giao; không gộp nhiều slot thành một câu. "
@@ -492,33 +675,33 @@ class LLMGenerator:
             "khi học liệu không giảng về các hoạt động đó. Nếu nguồn chỉ liệt kê chủ đề mà không giải thích "
             "quan hệ, quy tắc hoặc tiêu chí, không tự bịa nội dung để tạo câu Bloom cao. "
             "Không hỏi mục đích biên soạn, tên hoặc đặc điểm của chính tệp học liệu. "
-            "Ở mức Evaluate MCQ, stem chỉ nêu tình huống, tiêu chí và ràng buộc; bốn lựa chọn là bốn giải pháp khác nhau "
-            "có đánh đổi thực sự và chỉ một giải pháp phù hợp nhất. Không nêu sẵn kết luận thắng trong stem. "
+            + evaluation_guidance +
             "Tuân thủ nhãn năng lực và Bloom được yêu cầu. MCQ có đúng bốn phương án và một đáp án đúng; "
             "Nhãn Bloom phải phản ánh THAO TÁC TƯ DUY trong stem, không chỉ chọn tên trong enum. "
             "Ở mức Apply/Analyze/Evaluate, không chỉ đặt câu nguồn vào tình huống giả rồi cho phương án đúng chép lại câu nguồn. "
             "Apply cần dữ kiện cụ thể mới để dùng quy tắc; Analyze cần ít nhất hai yếu tố có quan hệ phải suy luận; "
-            "Evaluate cần so sánh phương án theo tiêu chí và ràng buộc nêu trong câu. Nếu nguồn không đủ, bỏ slot. "
+            "Evaluate cần phán xét lập luận mới hoặc so sánh phương án theo tiêu chí nêu trong câu. Nếu nguồn không đủ, bỏ slot. "
             "Các phương án nhiễu MCQ phải cùng chủ đề và có vẻ hợp lý, không dùng chi tiết lạc đề để dễ loại trừ. "
             "Mỗi phương án MCQ phải là một lựa chọn khác nhau; không lặp cùng nhãn đề xuất A/B ở hai phương án. "
             "Chỉ trích dẫn câu nguồn cần trực tiếp để chứng minh đáp án; bỏ trích dẫn nền không liên quan. "
             "Remember: nhớ/nhận biết; Understand: diễn giải và giải thích. "
             "Apply: đưa một tình huống cụ thể mới và yêu cầu áp dụng quy tắc từ nguồn. "
             "Analyze: cung cấp tình huống có các thành phần, lỗi hoặc quan hệ cần phân tích. "
-            "Evaluate: đưa phương án/đề xuất và tiêu chí, yêu cầu phán xét hay chọn giải pháp theo căn cứ. "
+            "Evaluate: đưa lập luận mới hoặc phương án và tiêu chí, yêu cầu phán xét theo căn cứ. "
             "Create: yêu cầu tự thiết kế một kế hoạch/quy trình/giải pháp mới với ràng buộc cụ thể. "
             "Không gán Apply/Analyze/Evaluate/Create cho câu chỉ chép định nghĩa, nhớ tên thuật ngữ "
             "hoặc điền một từ trong câu nguyên văn. Với MCQ/TRUE_FALSE ở mức giỏi, "
-            "ưu tiên Evaluate qua tình huống đánh giá giải pháp; chỉ dùng Create khi người học thực sự phải thiết kế. "
+            "chỉ dùng Evaluate qua phản biện lập luận mới hoặc đánh giá giải pháp; Create chỉ dành cho tự luận tự thiết kế. "
             "Một phát biểu Đúng/Sai chép hoặc diễn đạt lại một câu nguồn vẫn chỉ là Remember, không phải Understand/Analyze. "
             "Không tạo câu điền khuyết, kể cả dưới dạng MCQ có chỗ trống; hỏi trực tiếp khái niệm hoặc quan hệ. "
             "Với Analyze, nêu các thành phần của tình huống và yêu cầu chỉ ra quan hệ/nguyên nhân/hệ quả. "
-            "Với Evaluate, đặt các giải pháp ở phần lựa chọn và nêu rõ tiêu chí đánh giá trong stem; "
+            "Với Evaluate MCQ, đặt các nhận định cạnh tranh hoặc giải pháp ở phần lựa chọn và nêu rõ tiêu chí đánh giá trong stem; "
             "buộc người học nhận xét/lựa chọn có lý do. Nếu loại câu được giao không thể thể hiện đúng bậc Bloom, bỏ slot. "
             "Trước khi trả JSON, tự đối chiếu từng stem với thao tác tư duy thật; không gán nhãn cao chỉ vì có từ 'đánh giá'. "
             "Không đưa nguyên nhân hoặc đáp án vào phần dẫn bằng cách nói lại đúng ý của phương án đúng. "
             "TRUE_FALSE ở Apply trở lên phải cho tình huống mới có dữ kiện riêng, không viết lại mệnh đề nguồn. "
-            "Các tình huống giả định phải nêu đủ dữ kiện và đáp án phải suy ra được từ học liệu. "
+            "Các tình huống giả định phải nêu đủ dữ kiện và đáp án phải suy ra được từ quy tắc trong học liệu "
+            "kết hợp với các dữ kiện tình huống đã in trên đề. "
             "Đây là đề thi không được sử dụng tài liệu: thí sinh chỉ nhìn thấy stem và options trên giấy. "
             "Stem và options phải tự đủ dữ kiện riêng của tình huống để trả lời; nếu cần đoạn văn hay số liệu, "
             "hãy in phần cần thiết ngay trong stem/options. Vẫn được kiểm tra kiến thức đã học mà không chép sẵn đáp án. "
@@ -553,6 +736,9 @@ class LLMGenerator:
                 f"Các phần dẫn đã sinh (chỉ để tránh trùng, KHÔNG phải học liệu căn cứ):\n"
                 f"{json.dumps(avoid, ensure_ascii=False)}\n"
             )
+            feedback = sanitize_repair_feedback(self._repair_feedback, pending_slots)
+            if feedback:
+                user_prompt += f"repair_feedback:\n{json.dumps(feedback, ensure_ascii=False)}\n"
             return {
                 "contents": [{"role": "user", "parts": [{"text": f"{system_prompt}\n\n{user_prompt}"}]}],
                 "generationConfig": {"responseMimeType": "application/json",
@@ -561,8 +747,11 @@ class LLMGenerator:
 
         accepted: Dict[int, GeneratedQuestion] = {}
         self._primary_accepted = accepted
+        deferred = set()
         pending_slots = slots
+        prompt_build_started = time.monotonic()
         payload = build_payload(pending_slots, [])
+        prompt_build_ms = (time.monotonic() - prompt_build_started) * 1000
 
         # Retry backoff: max 3 retries (2s, 8s, 32s + jitter)
         retry_delays = [2.0, 8.0, 32.0]
@@ -572,20 +761,27 @@ class LLMGenerator:
 
         while transient_attempt <= len(retry_delays):
             try:
-                from app.services.generation_fallback import reserve, record_response
+                from app.services.generation_fallback import reserve, record_response, record_request_failure
                 estimated_tokens = int(len(json.dumps(payload, ensure_ascii=False)) / 3.5 * 1.25) + 4096
                 reserve_started = time.monotonic()
                 await reserve("gemini", estimated_tokens)
                 quota_wait_ms = (time.monotonic() - reserve_started) * 1000
+                request_started = None
                 async with httpx.AsyncClient(timeout=45.0) as client:
                     self.last_provider_call_count += 1
-                    request_started = time.monotonic()
-                    resp = await client.post(url, json=payload, headers={"x-goog-api-key": self.api_key})
+                    async with self.provider_semaphore:
+                        request_started = time.monotonic()
+                        resp = await client.post(url, json=payload, headers={"x-goog-api-key": self.api_key})
                     record_response(self, "gemini", self.model_name, resp, pending_slots,
                                     request_latency_ms=(time.monotonic() - request_started) * 1000,
                                     quota_wait_ms=quota_wait_ms)
+                    generation_event = self.last_provider_events[-1]
+                    generation_event["prompt_build_ms"] = round(prompt_build_ms, 2)
+                    prompt_build_ms = 0.0
 
                     if resp.status_code == 200:
+                        validation_started = time.monotonic()
+                        review_call_ms = 0.0
                         data = resp.json()
                         candidates = data.get("candidates", [])
                         if not candidates:
@@ -594,23 +790,68 @@ class LLMGenerator:
                             raw_json_str = "".join(part.get("text", "") for part in candidates[0]["content"]["parts"]
                                                    if not part.get("thought"))
                             parsed = json.loads(raw_json_str)
-                            for question in self._validate_partial_output(parsed, pending_slots, catalog):
+                            if isinstance(parsed, dict) and isinstance(parsed.get("questions"), list):
+                                generation_event["parsed_candidate_count"] = len(parsed["questions"])
+                            semantic_enabled = settings.GENERATION_SEMANTIC_REVIEW_ENABLED and not self.use_mock
+                            review_candidates = self._validate_partial_output(
+                                parsed, pending_slots, catalog, defer_lexical=semantic_enabled)
+                            generation_event["pre_review_candidate_count"] = len(review_candidates)
+                            generation_event["pre_review_slot_indices"] = [
+                                question.slot_index for question in review_candidates]
+                            if semantic_enabled and review_candidates:
+                                from app.services.semantic_verifier import verify_candidates
+                                reviewed_slots = {question.slot_index for question in review_candidates}
+                                review_started = time.monotonic()
+                                try:
+                                    review_candidates, diagnostics = await verify_candidates(
+                                        self, review_candidates, pending_slots, "gemini",
+                                        existing_stems=existing_stems + [q.stem for q in accepted.values()])
+                                finally:
+                                    review_call_ms += (time.monotonic() - review_started) * 1000
+                                self.last_diagnostics.extend(diagnostics)
+                                if self._defer_semantic_repair:
+                                    rejected_slots = reviewed_slots - {question.slot_index for question in review_candidates}
+                                    self.last_diagnostics.extend(
+                                        {"code": "SEMANTIC_REPAIR_DEFERRED", "slot_index": index}
+                                        for index in sorted(rejected_slots - deferred))
+                                    deferred.update(rejected_slots)
+                            for question in review_candidates:
                                 accepted[question.slot_index] = question
+                            generation_event["post_review_candidate_count"] = len(review_candidates)
+                            generation_event["post_review_slot_indices"] = [
+                                question.slot_index for question in review_candidates]
                         except (ValueError, KeyError, IndexError, TypeError):
                             self.last_diagnostics.append({"code": "INVALID_GENERATION_JSON"})
+                        generation_event["validation_ms"] = round(max(0.0,
+                            (time.monotonic() - validation_started) * 1000 - review_call_ms), 2)
 
-                        pending_slots = [slot for slot in slots if slot["slot_index"] not in accepted]
+                        pending_slots = [slot for slot in slots if slot["slot_index"] not in accepted
+                                         and slot["slot_index"] not in deferred]
+                        # Split review can preserve a verified subset and set
+                        # a stop error for the unreviewed remainder. Do not
+                        # spend another generation request after judge failure.
+                        if self.last_stop_error is not None:
+                            if accepted:
+                                return BatchGenerationOutput(questions=[accepted[slot["slot_index"]] for slot in slots
+                                                                if slot["slot_index"] in accepted])
+                            raise self.last_stop_error
                         if not pending_slots:
-                            return BatchGenerationOutput(questions=[accepted[slot["slot_index"]] for slot in slots])
+                            if accepted:
+                                return BatchGenerationOutput(questions=[accepted[slot["slot_index"]] for slot in slots
+                                                                        if slot["slot_index"] in accepted])
+                            raise GenerationError("NO_VALID_QUESTIONS", "Các câu chưa vượt qua kiểm tra nội dung và nguồn.")
                         if not repair_attempted:
                             repair_attempted = True
                             self.last_repair_count = 1
+                            prompt_build_started = time.monotonic()
                             payload = build_payload(pending_slots, list(accepted.values()))
+                            prompt_build_ms = (time.monotonic() - prompt_build_started) * 1000
                             continue
                         if accepted:
                             return BatchGenerationOutput(questions=[accepted[slot["slot_index"]] for slot in slots
                                                                     if slot["slot_index"] in accepted])
-                        raise GenerationError("INVALID_GENERATION_JSON", "Không có câu hợp lệ sau một lượt sửa JSON/schema.") from None
+                        raise GenerationError("NO_VALID_QUESTIONS" if deferred else "INVALID_GENERATION_JSON",
+                                              "Không có câu hợp lệ sau một lượt sửa JSON/schema.") from None
 
                     elif resp.status_code == 429:
                         # RESOURCE_EXHAUSTED alone does not distinguish RPM from RPD.
@@ -663,6 +904,11 @@ class LLMGenerator:
 
             except (httpx.RequestError, asyncio.TimeoutError) as net_err:
                 last_exception = net_err
+                if request_started is not None:
+                    record_request_failure(self, "gemini", self.model_name, pending_slots,
+                        "NETWORK_ERROR", (time.monotonic() - request_started) * 1000,
+                        quota_wait_ms, prompt_build_ms)
+                    prompt_build_ms = 0.0
                 if transient_attempt < len(retry_delays):
                     wait_time = retry_delays[transient_attempt] + random.uniform(0, 1)
                     transient_attempt += 1

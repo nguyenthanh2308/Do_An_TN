@@ -2,6 +2,10 @@
 
 Đối tượng: người triển khai frontend, backend và kiểm thử. Các endpoint dưới đây lấy từ [kiến trúc v1.3 mục 6](../specifications/SYSTEM_ARCHITECTURE.md) và [SRS v1.4 mục 6](../specifications/SRS.md). Trang này tóm tắt hợp đồng thiết kế, không thay cho OpenAPI của bản đang chạy. Tra schema thực tế tại `http://localhost:8000/openapi.json` hoặc Swagger `/docs`; ghi nhận chênh lệch thay vì coi tài liệu này là bằng chứng kiểm thử API.
 
+Chọn nhiều học liệu được mô tả trong [bổ sung ngày 05/11](../specifications/changes/MULTI_DOCUMENT_EXAMS_20261105.md). Request một học liệu vẫn được hỗ trợ.
+
+Theo cho phép rõ ràng của người dùng ngày 05/11/2026, đoạn kiến thức trần thuật trong “Gợi ý nghiên cứu” được xét làm nguồn. Ngoại lệ này không nhận câu hỏi, phương án MCQ, khóa đáp án hoặc câu trả lời/bài giải mẫu; không phải phê duyệt học thuật của giảng viên. Xem [quy tắc nguồn](question-contract.md#adapter-provider-hiện-hành--cập-nhật-23102026).
+
 ## Quy ước
 
 | Mục | Giá trị |
@@ -62,6 +66,27 @@ Admin chuyển mật khẩu tạm thời cho giảng viên ngoài hệ thống. 
 
 `question_count` nhận 1–50. Tổng ba phần trăm phải bằng 100. `question_types` không rỗng, không trùng và chỉ gồm `MCQ`, `TRUE_FALSE`, `ESSAY` ở job mới. `FILL_BLANK` trả 422. `exam_profile` là `BALANCED` hoặc `THEORY`, mặc định `BALANCED`; giá trị khác trả 422. `language` là `vi` hoặc `en`. Tài liệu phải `READY` và thuộc quyền người gửi. Xem [bổ sung đặc tả](../specifications/changes/EXAM_PROFILES_AND_FILL_RETIREMENT_20261026.md).
 
+Request cung cấp đúng một trong hai trường: `document_id` hoặc `document_ids`. Mảng `document_ids` có 1–20 UUID không trùng; thiếu cả hai, gửi cả hai, mảng rỗng/trùng/quá 20 trả `422`. Ví dụ chọn hai học liệu:
+
+```json
+{
+  "document_ids": ["00000000-0000-0000-0000-000000000001", "00000000-0000-0000-0000-000000000002"],
+  "question_count": 20,
+  "ability_distribution": {"trung_binh": 20, "kha": 60, "gioi": 20},
+  "question_types": ["MCQ"],
+  "exam_profile": "BALANCED",
+  "language": "vi"
+}
+```
+
+Tất cả học liệu phải còn hoạt động, thuộc người gửi và `READY`. Có nguồn không tồn tại/không thuộc quyền trả `404 DOCUMENT_NOT_FOUND`; có nguồn chưa sẵn sàng trả `409 DOCUMENT_NOT_READY`. Backend không tự bỏ nguồn lỗi khỏi tập đã chọn.
+
+Tập nguồn được sắp theo UUID trước khi tính hash idempotency. Đảo thứ tự `document_ids` không tạo request khác. `document_id=x` và `document_ids=[x]` có cùng cấu hình chuẩn hóa. Replay còn đối chiếu cấu hình cũ sau chuẩn hóa mà không ghi lại request/hash lịch sử. Quyền và trạng thái nguồn vẫn được kiểm tra. Cùng owner/key/cấu hình trả job cũ; đổi tập nguồn hoặc cấu hình khác với cùng key trả `409 IDEMPOTENCY_CONFLICT`.
+
+GET job có `document_ids`. GET đề giữ `document_id` chính để tương thích, thêm `document_ids` và `selected_documents: [{id, title}]`. Mỗi citation có `document_id`, `document_title` lấy từ chunk/tài liệu trong PostgreSQL. Bản sao đề giữ toàn bộ tập nguồn đã chọn. Nguồn được chọn có thể chưa được câu nào trích dẫn; đối chiếu tập đã chọn với các citation để xem bao phủ thực tế.
+
+Xóa mềm hoặc retry-index một nguồn của job `QUEUED`/`RUNNING` trả `409 DOCUMENT_IN_USE`. Sau khi job kết thúc, xóa mềm không làm mất quote hoặc tên nguồn trong đề lịch sử.
+
 ## Trạng thái và mã lỗi
 
 | Nhóm | Giá trị |
@@ -69,9 +94,9 @@ Admin chuyển mật khẩu tạm thời cho giảng viên ngoài hệ thống. 
 | Tài liệu | `PROCESSING`, `READY`, `EXTRACTION_FAILED`, `ERROR` |
 | Job | `QUEUED`, `RUNNING`, `SUCCEEDED`, `PARTIAL_FAILED`, `FAILED`, `CANCELLED` |
 | Đề | `DRAFT`, `REVIEWED` |
-| Mã lỗi, không phải trạng thái | `PROCESS_INTERRUPTED`, `CONTEXT_NOT_FOUND`, `INDEX_INCONSISTENT`, `PROVIDER_QUOTA_EXHAUSTED`, `GENERATION_INTERNAL_ERROR`, `EXAM_NOT_REVIEWED`, `IDEMPOTENCY_CONFLICT` |
+| Mã lỗi, không phải trạng thái | `PROCESS_INTERRUPTED`, `CONTEXT_NOT_FOUND`, `INDEX_INCONSISTENT`, `MULTI_DOCUMENT_BUDGET_TOO_SMALL`, `DOCUMENT_IN_USE`, `PROVIDER_QUOTA_EXHAUSTED`, `GENERATION_INTERNAL_ERROR`, `EXAM_NOT_REVIEWED`, `IDEMPOTENCY_CONFLICT` |
 
-Phản hồi chi tiết `GET /generation-jobs/{id}` dự kiến có `progress_percent`, `requested_count`, `valid_count`, `failed_count`, `error_code`, `error_message`, `next_retry_at`, `exam_id`. Các trường cuối có thể `null`. `PUT` và `review` dùng `expected_updated_at` để tránh ghi đè phiên bản mới hơn. Xem [hướng dẫn job](../how-to/run-generation-job.md) khi triển khai.
+Phản hồi chi tiết `GET /generation-jobs/{id}` có `progress_percent`, `requested_count`, `valid_count`, `failed_count`, `error_code`, `error_message`, `next_retry_at`, `exam_id`. Các trường cuối có thể `null`. `PUT` và `review` dùng `expected_updated_at` để tránh ghi đè phiên bản mới hơn. Xem [hướng dẫn job](../how-to/run-generation-job.md) khi triển khai.
 
 `GENERATION_INTERNAL_ERROR` cho biết worker gặp lỗi bất ngờ. Khi database còn ghi được, backend giữ số câu đã lưu và chốt `PARTIAL_FAILED`/`FAILED` hoặc `CANCELLED` nếu đã yêu cầu hủy; thông báo không chứa traceback hoặc dữ liệu provider. Lỗi chốt job không được coi là model đã sinh thành công đủ số câu.
 
