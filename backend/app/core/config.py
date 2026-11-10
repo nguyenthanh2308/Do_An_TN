@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     GENERATION_FALLBACK_ENABLED: bool = Field(default=True)
     GENERATION_QUOTA_PACING_ENABLED: bool = Field(default=True)
     GENERATION_SEMANTIC_REVIEW_ENABLED: bool = Field(default=True)
+    GENERATION_CLAIM_REVIEW_ENABLED: bool = Field(default=False)
     GENERATION_REVIEW_PROVIDER: str = Field(default="same", pattern="^(same|ninerouter)$")
     GEMINI_GENERATION_RPM_BUDGET: int = Field(default=12, ge=1)
     GEMINI_GENERATION_TPM_BUDGET: int = Field(default=180000, ge=1)

@@ -69,6 +69,7 @@ def raw_questions(generator, slots, chunk):
     questions = generator._generate_mock_questions(slots, [chunk]).model_dump(mode="json")["questions"]
     for slot, question in zip(slots, questions):
         question["slot_index"] = slot["slot_index"]
+        question["sources"] = [{"evidence_id": key} for key in generator._build_evidence_catalog([chunk])]
     return questions
 
 

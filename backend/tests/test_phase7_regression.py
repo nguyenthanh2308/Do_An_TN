@@ -105,6 +105,8 @@ class FakeProviderClient:
 
 def valid_response(generator: LLMGenerator, chunk: DocumentChunk, slots: list) -> FakeResponse:
     result = generator._generate_mock_questions(slots, [chunk]).model_dump(mode="json")
+    for question in result["questions"]:
+        question["sources"] = [{"evidence_id": "C1S1"}]
     return FakeResponse(200, {"candidates": [{"content": {"parts": [{"text": json.dumps(result)}]}}]})
 
 

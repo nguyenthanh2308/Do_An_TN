@@ -293,21 +293,24 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
 
         repair_count = provider_calls = batches = 0
         provider_events, question_provenance = [], []
-        repair_feedback_by_slot = {}
         stop_error = None
         cancelled = False
 
-        # One initial pass and at most one supplemental pass for still-unfilled slots.
+        # Finish near-complete papers with one bounded, targeted pass.
         batch_size = (settings.NINEROUTER_BATCH_SIZE
                       if settings.GENERATION_PRIMARY_PROVIDER == "ninerouter" and settings.NINEROUTER_API_KEY else 5)
-        for generation_round in range(2):
+        for generation_round in range(3):
             pending = [slot for slot in slots if slot["slot_index"] not in accepted_slots]
             if not pending or stop_error or cancelled:
                 break
+            final_rescue = generation_round == 2
+            if final_rescue and (not accepted_slots or len(pending) > 2):
+                break
             if generation_round:
                 pending = generator.plan_source_focus(pending, chunks, used_quotes)
-            for offset in range(0, len(pending), batch_size):
-                batch_slots = pending[offset:offset+batch_size]
+            current_batch_size = 1 if final_rescue else batch_size
+            for offset in range(0, len(pending), current_batch_size):
+                batch_slots = pending[offset:offset+current_batch_size]
                 async with get_session_factory()() as db:
                     current = await db.get(GenerationJob, job_id)
                     if current.cancel_requested_at is not None:
@@ -325,7 +328,9 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                         slots=batch_slots, context_chunks=chunks, language=config.get("language", "vi"),
                         existing_stems=existing_stems, defer_semantic_repair=True,
                         repair_feedback=sanitize_repair_feedback(
-                            [item for reasons in repair_feedback_by_slot.values() for item in reasons], batch_slots))
+                            [{"slot_index": slot["slot_index"], "code": code}
+                             for slot in batch_slots
+                             for code in rejection_by_slot.get(slot["slot_index"], {})], batch_slots))
                     batch_questions = output.questions
                     stop_error = getattr(generator, "last_stop_error", None)
                 except Exception as exc:
@@ -346,10 +351,6 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                 for diagnostic in getattr(generator, "last_diagnostics", []):
                     rejection_counts[diagnostic["code"]] += 1
                     note_slot_rejection(diagnostic["code"], diagnostic.get("slot_index"))
-                for feedback in sanitize_repair_feedback(getattr(generator, "last_diagnostics", []), batch_slots):
-                    reasons = repair_feedback_by_slot.setdefault(feedback["slot_index"], [])
-                    if feedback not in reasons:
-                        reasons.append(feedback)
                 batches += 1
                 processed_slots.update(slot["slot_index"] for slot in batch_slots)
 
@@ -404,8 +405,6 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                             existing_stems.append(question.stem)
                             used_quotes.extend(source.evidence_quote for source in question.sources)
                 accepted_questions.extend(saved)
-                for question in saved:
-                    repair_feedback_by_slot.pop(question.slot_index, None)
                 stage_timings_ms["evidence_and_duplicate"] += (time.monotonic() - validation_started) * 1000
                 persistence_started = time.monotonic()
                 checkpoint_ok = await _save_checkpoint(

@@ -35,7 +35,12 @@ SEMANTIC_REPAIR_INSTRUCTIONS = {
     "SEMANTIC_BLOOM_MISMATCH": "Require the requested cognitive operation, not recall with a situation or a higher Bloom label. Keep the original slot's allowed Bloom levels.",
     "SEMANTIC_AMBIGUOUS_OPTIONS": "Exactly one option must be fully correct under every stated condition; make each other option demonstrably incorrect.",
     "SEMANTIC_UNSUPPORTED_ANSWER": "Use only subject rules supported by the evidence packet and print any necessary case facts. Omit the slot if its answer cannot be grounded.",
+    "SEMANTIC_CLAIM_INSUFFICIENT": "Rewrite the explanation using only claims demonstrable from the cited evidence and explicit case facts.",
+    "SEMANTIC_CLAIM_CONTRADICTED": "Remove the contradiction and regenerate the question and explanation from the cited evidence.",
+    "SEMANTIC_CLAIM_INVALID_VERDICT": "Use a concise explanation with specific claims directly traceable to the cited evidence.",
     "SEMANTIC_DUPLICATE_KNOWLEDGE": "Test a different knowledge relationship or cognitive operation; renaming actors does not make a new question.",
+    "DUPLICATE_QUESTION": "Choose a different supported concept or relationship from the already accepted questions.",
+    "DUPLICATE_SOURCE_FRAMING": "Change the knowledge tested and the question framing. A paraphrase is insufficient.",
     "SEMANTIC_MISSING_CASE_CONTEXT": "Print all case facts needed to decide the answer in the stem; do not require an unseen table, figure or document.",
     "SEMANTIC_UNRELATED_CITATION": "Remove citations that do not contribute to deciding the answer; retain the exact relevant evidence references.",
     "SEMANTIC_REVIEW_INVALID_VERDICT": "Return one complete, unambiguous question with a directly supported answer and the slot's requested thinking operation for independent review.",
@@ -533,6 +538,18 @@ class LLMGenerator:
                             unknown_reference = True
                             break
                         resolved_sources.append(known_source)
+                    elif catalog is not None:
+                        # Legacy raw citations may only repeat a quote supplied to this call.
+                        if not isinstance(source, dict) or not any(
+                            str(source.get("chunk_id")) == str(entry["chunk_id"])
+                            and source.get("evidence_start") == entry["evidence_start"]
+                            and source.get("evidence_end") == entry["evidence_end"]
+                            and source.get("evidence_quote") == entry["evidence_quote"]
+                            for entry in catalog.values()
+                        ):
+                            unknown_reference = True
+                            break
+                        resolved_sources.append(source)
                     else:
                         resolved_sources.append(source)
                 if unknown_reference:

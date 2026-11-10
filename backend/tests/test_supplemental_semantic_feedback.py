@@ -62,8 +62,9 @@ def saved_question(index, *, wrong=False):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("provider", ["ninerouter", "groq", "gemini"])
 @pytest.mark.parametrize("rejected_slot", [1, 2])
+@pytest.mark.parametrize("extra_pass", [False, True])
 async def test_supplemental_prompt_keeps_only_pending_semantic_reason_without_double_counting(
-    monkeypatch, clean_tables, create_test_teacher, db_session, provider, rejected_slot,
+    monkeypatch, clean_tables, create_test_teacher, db_session, provider, rejected_slot, extra_pass,
 ):
     document = Document(id=uuid.uuid4(), owner_id=create_test_teacher.id, title="Supplemental feedback QA",
         file_type="txt", file_path="synthetic", file_size_bytes=400,
@@ -100,6 +101,8 @@ async def test_supplemental_prompt_keeps_only_pending_semantic_reason_without_do
             feedback = generation_feedback(payload)
             repaired = any(item.get("slot_index") == rejected_slot and item.get("code") == "SEMANTIC_WRONG_ANSWER"
                            for item in feedback)
+            if extra_pass and len(generation_requests) == 2:
+                repaired = False
             return {"questions": [saved_question(index, wrong=index == rejected_slot and not repaired)
                                   for index in generation_slot_ids(payload)]}
         return {"verdicts": [verdict(item["candidate_id"]) for item in review_data(payload)["candidates"]]}
@@ -108,25 +111,31 @@ async def test_supplemental_prompt_keeps_only_pending_semantic_reason_without_do
     configure_provider(monkeypatch, generator, provider)
     calls = transport(monkeypatch, respond)
     await runner.execute_generation_job(job.id, create_test_teacher.id, generator, NoDuplicates())
-    assert [generation_slot_ids(payload) for payload in generation_requests] == [list(range(1, rejected_slot + 1)), [rejected_slot]]
+    passes = 3 if extra_pass and rejected_slot == 2 else 2
+    assert [generation_slot_ids(payload) for payload in generation_requests] == [
+        list(range(1, rejected_slot + 1)), *([[rejected_slot]] * (passes - 1))]
     assert generation_feedback(generation_requests[0]) == []
     hints = generation_feedback(generation_requests[1])
     assert [(hint["slot_index"], hint.get("code")) for hint in hints] == [(rejected_slot, "SEMANTIC_WRONG_ANSWER")]
     assert "Independently solve" in hints[0]["instruction"]
     await db_session.refresh(job)
-    assert (job.status, job.valid_count, job.failed_count) == ("SUCCEEDED", rejected_slot, 0)
-    assert job.checkpoint_json["rejection_counts"]["SEMANTIC_WRONG_ANSWER"] == 1
-    assert job.checkpoint_json["rejection_by_slot"][str(rejected_slot)]["SEMANTIC_WRONG_ANSWER"] == 1
+    if extra_pass and rejected_slot == 1:
+        assert (job.status, job.valid_count, job.failed_count) == ("FAILED", 0, 1)
+    else:
+        assert (job.status, job.valid_count, job.failed_count) == ("SUCCEEDED", rejected_slot, 0)
+    failures = 2 if extra_pass else 1
+    assert job.checkpoint_json["rejection_counts"]["SEMANTIC_WRONG_ANSWER"] == failures
+    assert job.checkpoint_json["rejection_by_slot"][str(rejected_slot)]["SEMANTIC_WRONG_ANSWER"] == failures
     timings = job.checkpoint_json["stage_timings_ms"]
     assert timings["queue_wait"] >= 0 and timings["end_to_end"] >= timings["queue_wait"]
     assert timings["provider_generation_request"] >= 0
     assert timings["provider_review_request"] >= 0
     assert [event["purpose"] for event in job.checkpoint_json["provider_events"]] == [
-        "generation", "semantic_review", "generation", "semantic_review"]
+        "generation", "semantic_review"] * passes
     assert all("prompt_build_ms" in event for event in job.checkpoint_json["provider_events"])
-    assert job.repair_count == 0 and job.attempt_count == 4
-    assert [call["purpose"] for call in calls] == ["generation", "review", "generation", "review"]
-    assert len((await db_session.execute(select(Question))).scalars().all()) == rejected_slot
+    assert job.repair_count == 0 and job.attempt_count == 2 * passes
+    assert [call["purpose"] for call in calls] == ["generation", "review"] * passes
+    assert len((await db_session.execute(select(Question))).scalars().all()) == job.valid_count
 
 
 @pytest.mark.asyncio

@@ -11,6 +11,7 @@ from app.core.config import settings
 from app.schemas.question import GeneratedQuestion
 from app.services import semantic_verifier as review
 from app.services.llm_generator import GenerationError
+from app.services.llm_generator import LLMGenerator
 
 
 def question(slot=1, kind="MCQ", answer="TRUE", bloom="Remember", ability="trung_binh"):
@@ -36,6 +37,19 @@ def slot_for(q):
                 "trung_binh": ["Remember", "Understand"], "kha": ["Apply", "Analyze"],
                 "gioi": ["Evaluate", "Create"],
             }[q.ability_level]}
+
+
+def test_raw_citation_cannot_add_an_unsent_quote_from_the_same_chunk():
+    candidate = question()
+    raw = candidate.model_dump()
+    original = raw["sources"][0]
+    catalog = {"C1S1": original.copy()}
+    raw["sources"] = [{**original, "evidence_quote": "Unsent text"}]
+    generator = LLMGenerator.__new__(LLMGenerator)
+    generator.last_diagnostics = []
+
+    assert generator._validate_partial_output({"questions": [raw]}, [slot_for(candidate)], catalog) == []
+    assert generator.last_diagnostics == [{"code": "UNKNOWN_EVIDENCE_ID"}]
 
 
 def verdict(candidate_id=1, kind="MCQ", **changes):
@@ -345,6 +359,43 @@ def install_transport(monkeypatch, body, status=200, *, error=None, delay=0):
 
     monkeypatch.setattr(review.httpx, "AsyncClient", Client)
     return calls
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status,reference,expected", [
+    ("SUPPORTED", "E1", None),
+    ("SUPPORTED", "E99", "SEMANTIC_CLAIM_INVALID_VERDICT"),
+    ("CONTRADICTED", "E1", "SEMANTIC_CLAIM_CONTRADICTED"),
+    ("NOT_ENOUGH_INFO", "", "SEMANTIC_CLAIM_INSUFFICIENT"),
+])
+async def test_claim_gate_runs_after_blind_answer_review(monkeypatch, status, reference, expected):
+    q, gen = question(), generator()
+    monkeypatch.setattr(settings, "GENERATION_CLAIM_REVIEW_ENABLED", True)
+    monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
+    monkeypatch.setattr(gen, "api_key", "unit-gemini-key", raising=False)
+    body = {"candidates": [{"content": {"parts": [{"text": json.dumps({"verdicts": [verdict()]})}]}}]}
+    calls = install_transport(monkeypatch, body)
+    original_post = review.httpx.AsyncClient.post
+
+    async def post(client, url, *, json, headers):
+        prompt = json["contents"][0]["parts"][0]["text"]
+        if q.explanation in prompt:
+            body["candidates"][0]["content"]["parts"][0]["text"] = serialize_claims
+        return await original_post(client, url, json=json, headers=headers)
+
+    serialize_claims = json.dumps({"verdicts": [{"candidate_id": 1, "claims": [{
+        "claim": "Vai trò của khóa chính", "status": status, "evidence_id": reference,
+        "quote": q.sources[0].evidence_quote if reference else "",
+    }]}]})
+    monkeypatch.setattr(review.httpx.AsyncClient, "post", post)
+    accepted, diagnostics = await review.verify_candidates(gen, [q], [slot_for(q)], "gemini")
+    requests = [call["payload"] for call in calls if "payload" in call]
+    assert len(requests) == 2
+    assert q.explanation not in requests[0]["contents"][0]["parts"][0]["text"]
+    assert q.explanation in requests[1]["contents"][0]["parts"][0]["text"]
+    assert [event["review_stage"] for event in gen.last_provider_events] == ["blind_answer", "claims"]
+    assert accepted == ([] if expected else [q])
+    assert [diagnostic["code"] for diagnostic in diagnostics] == ([expected] if expected else [])
 
 
 @pytest.mark.asyncio

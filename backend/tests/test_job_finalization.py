@@ -119,7 +119,8 @@ async def test_partial_job_closes_and_compacts_order_without_uuid_sort_collision
     assert (job.valid_count, job.failed_count, job.progress_percent) == (2, 2, 100)
     assert job.error_code == ("GENERATION_INTERNAL_ERROR" if force_finalize_error else "PARTIAL_RESULTS")
     assert job.completed_at is not None
-    assert generator.calls == 2
+    # Initial batch, supplemental batch, and one final attempt per missing slot.
+    assert generator.calls == 4
     questions = (await db_session.execute(
         select(Question).where(Question.exam_id == exam_id).order_by(Question.order_index)
     )).scalars().all()
