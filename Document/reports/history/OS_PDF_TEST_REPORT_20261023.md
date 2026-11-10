@@ -92,11 +92,11 @@ Các quan sát là ví dụ lỗi, không phải tỷ lệ lỗi toàn bộ 60 c
 
 ## Bằng chứng và cách xem lại
 
-Tất cả nằm trong [evidence/os-pdf-20261023](../evidence/os-pdf-20261023/): metadata preflight; baseline/optimized ingestion; telemetry đã bỏ payload/key; kết quả 3 job; quan sát thủ công; JUnit; ảnh Edge; ảnh PDF trước/sau font; bản đề mẫu PDF/DOCX. Không đưa bản trích xuất toàn bộ giáo trình, browser profile, token đăng nhập hoặc cache vector vào evidence của dự án.
+Tất cả nằm trong [evidence/os-pdf-20261023](../../evidence/os-pdf-20261023): metadata preflight; baseline/optimized ingestion; telemetry đã bỏ payload/key; kết quả 3 job; quan sát thủ công; JUnit; ảnh Edge; ảnh PDF trước/sau font; bản đề mẫu PDF/DOCX. Không đưa bản trích xuất toàn bộ giáo trình, browser profile, token đăng nhập hoặc cache vector vào evidence của dự án.
 
-- [Kết quả sinh đề](../evidence/os-pdf-20261023/generation-results.json).
-- [PDF mẫu sau sửa font](../evidence/os-pdf-20261023/sample-1-exam-unicode.pdf), [DOCX mẫu](../evidence/os-pdf-20261023/sample-1-exam.docx): chỉ dùng để kiểm tra kỹ thuật, chưa được giảng viên phê duyệt nội dung.
-- [JUnit mặc định](../evidence/os-pdf-20261023/pytest-63.xml), [kiểm thử đảo module](../evidence/os-pdf-20261023/pytest-63-reverse-modules.xml).
-- [Quan sát thủ công](../evidence/os-pdf-20261023/manual-observations.json), [UI](../evidence/os-pdf-20261023/browser.json).
+- [Kết quả sinh đề](../../evidence/os-pdf-20261023/generation-results.json).
+- [PDF mẫu sau sửa font](../../evidence/os-pdf-20261023/sample-1-exam-unicode.pdf), [DOCX mẫu](../../evidence/os-pdf-20261023/sample-1-exam.docx): chỉ dùng để kiểm tra kỹ thuật, chưa được giảng viên phê duyệt nội dung.
+- [JUnit mặc định](../../evidence/os-pdf-20261023/pytest-63.xml), [kiểm thử đảo module](../../evidence/os-pdf-20261023/pytest-63-reverse-modules.xml).
+- [Quan sát thủ công](../../evidence/os-pdf-20261023/manual-observations.json), [UI](../../evidence/os-pdf-20261023/browser.json).
 
 Không dùng Git. Không xóa dữ liệu/tài liệu cũ. Bản gốc PDF được kiểm tra checksum trước và sau. Cache là dữ liệu dẫn xuất; chưa bổ sung chính sách TTL/xóa cache khi xóa học liệu trong đợt này.

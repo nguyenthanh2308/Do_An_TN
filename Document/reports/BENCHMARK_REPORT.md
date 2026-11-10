@@ -2,7 +2,7 @@
 
 ## 10/11/2026 — pilot sau P0–P3
 
-[Báo cáo tiến độ, giới hạn và điều kiện tiếp tục](GENERATION_SPEED_QUALITY_PROGRESS_20261110.md). Mã tối ưu P0–P3 đạt **420 passed, 1 skipped, 13 subtests** backend; đây là kết quả kiểm thử phần mềm, không phải phép đo chất lượng đề. Frontend và backend đã kết nối trong pilot; không có bản build frontend mới được ghi nhận trong đợt này.
+[Báo cáo tiến độ, giới hạn và điều kiện tiếp tục](history/GENERATION_SPEED_QUALITY_PROGRESS_20261110.md). Mã tối ưu P0–P3 đạt **420 passed, 1 skipped, 13 subtests** backend; đây là kết quả kiểm thử phần mềm, không phải phép đo chất lượng đề. Frontend và backend đã kết nối trong pilot; không có bản build frontend mới được ghi nhận trong đợt này.
 
 Một job browser thật với sáu học liệu QA, `BALANCED`, 5 MCQ, Bloom 20/60/20: **FAILED 0/5 sau 123,314 giây**. Bốn request Claude generation và một request Claude review qua 9Router trả HTTP 500; Gemini generation dự phòng trả một HTTP 200. Claude được giữ làm giám khảo nên câu chưa qua kiểm chứng không được lưu. Sáu response gồm năm HTTP 500 và một HTTP 200; provider 21,762 giây, pacing 56,142 giây, usage proxy 13.158 token. [Raw result](../evidence/multi-document-generation-20261110T014710Z-bc879a/repeat-01-balanced-mcq-5/result.json), [job/checkpoint](../evidence/multi-document-generation-20261110T014710Z-bc879a/repeat-01-balanced-mcq-5/job.json).
 
@@ -10,7 +10,7 @@ Một smoke số học công khai tới cùng route Claude cũng nhận HTTP 500
 
 ## 05/11/2026 — nhiều học liệu và giám khảo Claude
 
-[Kết quả, AC và các vòng chưa đạt](MULTI_DOCUMENT_GENERATION_REPORT_20261105.md). Bản triển khai cuối có chọn 1–20 học liệu, source policy v3 và `GENERATION_REVIEW_PROVIDER=ninerouter`. Ma trận thử giữ nguyên 20/60/20; không dùng ngân hàng câu hỏi hoặc đổi tỷ lệ để bù số lượng.
+[Kết quả, AC và các vòng chưa đạt](history/MULTI_DOCUMENT_GENERATION_REPORT_20261105.md). Bản triển khai cuối có chọn 1–20 học liệu, source policy v3 và `GENERATION_REVIEW_PROVIDER=ninerouter`. Ma trận thử giữ nguyên 20/60/20; không dùng ngân hàng câu hỏi hoặc đổi tỷ lệ để bù số lượng.
 
 | Mẫu / thời điểm | n | Kết quả tự động | Thời gian terminal | Request và usage proxy |
 | --- | ---: | --- | ---: | --- |
@@ -41,7 +41,7 @@ Browser thật chạy tuần tự cùng học liệu QA TXT 12.279 byte, 6 chunk
 | 15 | 1 | 15/15 SUCCEEDED | 209,882 s | 8 / 68.223 |
 | 20 | 1 | 20/20 SUCCEEDED | 322,981 s | 12 / 107.593 |
 
-27/27 generation HTTP 200, không quan sát lỗi quota; terminal lỗi 0/4 trong **vòng cuối này**. Giữ các vòng trước, kể cả vòng 20 RUNNING đến timeout/hủy trước sửa lỗi unique thứ tự. Không dùng bốn cỡ đề khác nhau để tính p50/p90/p95; chưa đạt mục tiêu 30 giây hoặc benchmark thống kê. Soát cả 50 câu vẫn phát hiện đáp án/tình huống/Bloom cần sửa, mọi đề giữ DRAFT. [Báo cáo và mọi vòng đo](GENERATION_LADDER_OPTIMIZATION_20261104.md), [so sánh thô](../evidence/generation-ladder-20261104T091734Z-4fe06f/comparison.json), [postcheck DB](../evidence/generation-ladder-20261104T091734Z-4fe06f/postcheck.json). Các phần sau là mốc lịch sử, không phải code mới nhất.
+27/27 generation HTTP 200, không quan sát lỗi quota; terminal lỗi 0/4 trong **vòng cuối này**. Giữ các vòng trước, kể cả vòng 20 RUNNING đến timeout/hủy trước sửa lỗi unique thứ tự. Không dùng bốn cỡ đề khác nhau để tính p50/p90/p95; chưa đạt mục tiêu 30 giây hoặc benchmark thống kê. Soát cả 50 câu vẫn phát hiện đáp án/tình huống/Bloom cần sửa, mọi đề giữ DRAFT. [Báo cáo và mọi vòng đo](history/GENERATION_LADDER_OPTIMIZATION_20261104.md), [so sánh thô](../evidence/generation-ladder-20261104T091734Z-4fe06f/comparison.json), [postcheck DB](../evidence/generation-ladder-20261104T091734Z-4fe06f/postcheck.json). Các phần sau là mốc lịch sử, không phải code mới nhất.
 
 ## Quan sát UI thật 20 MCQ qua Kiro — 04/11/2026
 
@@ -51,11 +51,11 @@ Một job browser thật, 20 MCQ, BALANCED 40/40/20 trên học liệu QA TXT 6 
 
 Upload → READY 5,61 s có dùng cache còn lưu. Python 3.13.15/httpx 0.28.1, ChromaDB 1.5.9, Gemini embedding `gemini-embedding-001`; Chromium 151.0.7922.34/Playwright 1.64.1; Windows 11, Ryzen 5 5600H, RAM 23,39 GiB. Generation qua 9Router cục bộ, ngân sách ứng dụng 4 RPM/30.000 TPM; không phải hạn mức tài khoản xác minh trực tiếp từ nhà cung cấp.
 
-**n=1, không tính p50/p90/p95 và chưa đạt benchmark.** Soát 13 câu còn lỗi về tính duy nhất đáp án, Bloom và dữ kiện tình huống. Hai file xuất QA chỉ có 13 câu; đề đã trả DRAFT. [Báo cáo UI](UI_20_QUESTIONS_REPORT_20261104.md), [số đo](../evidence/ui20-20261104T074824Z/metrics.json), [checkpoint và tiến độ](../evidence/ui20-20261104T074824Z/result.json), [soát nội dung](../evidence/ui20-20261104T074824Z/manual-review.md). Giữ các phép đo lịch sử phía dưới theo cấu hình riêng, không gộp vào mẫu mới.
+**n=1, không tính p50/p90/p95 và chưa đạt benchmark.** Soát 13 câu còn lỗi về tính duy nhất đáp án, Bloom và dữ kiện tình huống. Hai file xuất QA chỉ có 13 câu; đề đã trả DRAFT. [Báo cáo UI](history/UI_20_QUESTIONS_REPORT_20261104.md), [số đo](../evidence/ui20-20261104T074824Z/metrics.json), [checkpoint và tiến độ](../evidence/ui20-20261104T074824Z/result.json), [soát nội dung](../evidence/ui20-20261104T074824Z/manual-review.md). Giữ các phép đo lịch sử phía dưới theo cấu hình riêng, không gộp vào mẫu mới.
 
 ## Bổ sung Groq fallback và kiểm tra demo — 23/10
 
-[Báo cáo đầy đủ](GROQ_FALLBACK_REPORT_20261023.md), [kết quả thô/checkpoint](../evidence/groq-fallback-20261023/trials.json), [ảnh quota mới](../evidence/groq-fallback-20261023/gemini-quota-20261023.png).
+[Báo cáo đầy đủ](history/GROQ_FALLBACK_REPORT_20261023.md), [kết quả thô/checkpoint](../evidence/groq-fallback-20261023/trials.json), [ảnh quota mới](../evidence/groq-fallback-20261023/gemini-quota-20261023.png).
 
 | Cấu hình/lượt | n và kết quả | Thời gian HTTP | Lỗi/giới hạn |
 | --- | --- | ---: | --- |
@@ -72,7 +72,7 @@ Chưa đạt nghiệm thu benchmark toàn hệ thống. Bài thử mới nhất 
 
 ## Bài thử bổ sung OS.pdf 185 trang — 23/10
 
-[Báo cáo đầy đủ](OS_PDF_TEST_REPORT_20261023.md), [kết quả thô](../evidence/os-pdf-20261023/generation-results.json), [telemetry generation](../evidence/os-pdf-20261023/generation-provider.jsonl).
+[Báo cáo đầy đủ](history/OS_PDF_TEST_REPORT_20261023.md), [kết quả thô](../evidence/os-pdf-20261023/generation-results.json), [telemetry generation](../evidence/os-pdf-20261023/generation-provider.jsonl).
 
 | Phép đo | Cỡ mẫu/kết quả | p50 | p90 | p95 | Lỗi và kết luận |
 | --- | --- | ---: | ---: | ---: | --- |

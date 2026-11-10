@@ -60,7 +60,7 @@ Thực hiện mục này **một lần** sau khi clone. Nếu đã có dữ li�
 
    Cấu hình `DATABASE_URL`, `TEST_DATABASE_URL` (hai database **khác nhau**), `JWT_SECRET` tối thiểu 32 ký tự và `GEMINI_API_KEY`. `GROQ_API_KEY` là tùy chọn. Không đưa khóa AI hoặc JWT vào biến `NEXT_PUBLIC_*`. Nếu mật khẩu PostgreSQL có ký tự đặc biệt, mã hóa nó trong URL. Xem [cấu hình chi tiết](Document/reference/configuration.md).
 
-   Tuyến Kiro qua 9Router có mã thử nghiệm, mặc định dự án vẫn chọn Gemini. `.env` của máy thử hiện chọn `GENERATION_PRIMARY_PROVIDER=ninerouter` theo yêu cầu người dùng, nên thứ tự generation là Kiro → Gemini → Groq; embedding vẫn dùng Gemini. Máy thử dùng `GENERATION_REVIEW_PROVIDER=ninerouter` để giữ Claude kiểm chứng khi generation chuyển tuyến. Lỗi giám khảo dừng an toàn thay vì tự chọn model kiểm chứng khác. [FAQ Kiro](https://kiro.dev/faq/) không cho phép dùng subscription qua harness bên thứ ba để định tuyến request ngoài giao diện Kiro. Không coi tuyến thử này là nguồn vận hành hoặc bảo đảm cho buổi demo.
+   Cấu hình trên máy thử hiện dùng Gemini cho sinh câu và embedding. Đọc hướng dẫn để xem cách cấu hình kiểm chứng lời giải. [Cấu hình backend](Document/reference/configuration.md)
 
 4. Với **database ứng dụng mới, chưa có bảng**, chạy migration:
 

@@ -15,7 +15,7 @@ Chạy tuần tự qua Chromium thật với frontend Next.js và backend FastAP
 
 Thời gian tính cả retrieval, kiểm tra trùng, chờ pacing, model/repair/sinh bù và độ trễ polling 3 giây. Số batch sửa không phải số câu sai riêng biệt. Bốn cấu hình khác nhau, mỗi cấu hình **n=1** ở vòng cuối; không gộp chúng để tính p50/p90/p95 hoặc tuyên bố tỷ lệ thành công dài hạn.
 
-[Kết quả browser/checkpoint](../evidence/generation-ladder-20261104T091734Z-4fe06f/result.json), [đối chiếu database](../evidence/generation-ladder-20261104T091734Z-4fe06f/postcheck.json), [tổng hợp](../evidence/generation-ladder-20261104T091734Z-4fe06f/summary.json), [dấu mã đã chạy](../evidence/generation-ladder-20261104T091734Z-4fe06f/loaded-code-sha256.json).
+[Kết quả browser/checkpoint](../../evidence/generation-ladder-20261104T091734Z-4fe06f/result.json), [đối chiếu database](../../evidence/generation-ladder-20261104T091734Z-4fe06f/postcheck.json), [tổng hợp](../../evidence/generation-ladder-20261104T091734Z-4fe06f/summary.json), [dấu mã đã chạy](../../evidence/generation-ladder-20261104T091734Z-4fe06f/loaded-code-sha256.json).
 
 ## Đã sửa những gì?
 
@@ -25,7 +25,7 @@ Khi chỉ một số slot được lưu, backend phải đóng khoảng trống 
 
 Đã tái hiện bằng integration test: một job thật trên database test chỉ giữ slot 2 và 3, ép UUID đảo thứ tự flush. Bản cũ phát sinh `IntegrityError`. Bản sửa chuyển các vị trí qua vùng số dương tạm, flush, rồi đánh lại 1..N trong cùng giao dịch với terminal status. Một guard ngoài worker còn ghi trạng thái lỗi bằng session mới, đếm lại các câu đã commit và trả `GENERATION_INTERNAL_ERROR` khi có lỗi bất ngờ. Nếu database không thể ghi thì vẫn cần cơ chế phục hồi startup; không thể bảo đảm ghi terminal khi database hoàn toàn mất kết nối.
 
-Test có cả ca cố tình gây RuntimeError lúc chốt: hai câu vẫn được giữ, đề DRAFT, job PARTIAL_FAILED, bộ đếm đúng. [Test hồi quy](../../backend/tests/test_job_finalization.py), [triển khai](../../backend/app/services/job_runner.py).
+Test có cả ca cố tình gây RuntimeError lúc chốt: hai câu vẫn được giữ, đề DRAFT, job PARTIAL_FAILED, bộ đếm đúng. [Test hồi quy](../../../backend/tests/test_job_finalization.py), [triển khai](../../../backend/app/services/job_runner.py).
 
 ### 2. Giảm phần model phải sinh và sửa
 
@@ -34,7 +34,7 @@ Test có cả ca cố tình gây RuntimeError lúc chốt: hai câu vẫn đư�
 - Lượt sửa khi còn tối đa hai slot có thể trả hai câu ứng viên/slot, tối đa bốn ứng viên. Chỉ giữ một câu qua kiểm tra cho mỗi slot. Không thêm số vòng gọi, không lấy câu từ đề cũ hoặc ngân hàng câu hỏi.
 - Câu nguồn chỉ gửi một lần trong catalog; slot dùng evidence ID. Schema được chọn theo dạng câu. Diagnostic schema có slot và lý do cụ thể, không raw input/auth header, để model sửa đúng chỗ.
 
-[Adapter](../../backend/app/services/generation_fallback.py), [test transport](../../backend/tests/test_generation_wire.py), [test ứng viên](../../backend/tests/test_generation_alternatives.py), [hợp đồng chuẩn hóa](../reference/question-contract.md).
+[Adapter](../../../backend/app/services/generation_fallback.py), [test transport](../../../backend/tests/test_generation_wire.py), [test ứng viên](../../../backend/tests/test_generation_alternatives.py), [hợp đồng chuẩn hóa](../../reference/question-contract.md).
 
 ### 3. Căn cứ và prompt theo mức tư duy
 
@@ -42,13 +42,13 @@ Planner ưu tiên gói quy tắc–điều kiện–hệ quả cho Khá/Giỏi, 
 
 Đã bỏ yêu cầu mâu thuẫn đặt hai đề xuất A/B trong stem nhưng cấm lặp A/B ở bốn lựa chọn. Evaluate đặt tình huống/tiêu chí trong stem, các giải pháp ở options. Bộ lọc độ khớp từ vựng cho phép tình huống mới khi có nhiều từ neo và đáp án bám nguồn mạnh; ca lệch nguồn vẫn bị từ chối. Các phép lọc này vẫn là heuristic, chưa chứng minh đúng ngữ nghĩa.
 
-[Planner/validator](../../backend/app/services/llm_generator.py), [kiểm tra chất lượng](../../backend/app/services/question_quality.py), [test tối ưu](../../backend/tests/test_generation_optimization.py).
+[Planner/validator](../../../backend/app/services/llm_generator.py), [kiểm tra chất lượng](../../../backend/app/services/question_quality.py), [test tối ưu](../../../backend/tests/test_generation_optimization.py).
 
 ## Bằng chứng kiểm thử kỹ thuật
 
 | Yêu cầu / phép thử | Bằng chứng | Kết quả | Giới hạn |
 | --- | --- | --- | --- |
-| Hồi quy backend | **143 passed, 1 skipped, 13 subtests passed**, 39,79 s | Đạt bộ ca hiện có | [regression.json](../evidence/generation-ladder-20261104T091734Z-4fe06f/regression.json); generation Kiro/Groq dùng khóa giả trong pytest |
+| Hồi quy backend | **143 passed, 1 skipped, 13 subtests passed**, 39,79 s | Đạt bộ ca hiện có | [regression.json](../../evidence/generation-ladder-20261104T091734Z-4fe06f/regression.json); generation Kiro/Groq dùng khóa giả trong pytest |
 | Login, upload, READY | UI upload học liệu QA TXT 12.279 byte; 6 chunk; READY sau 6,117 s | Đạt mẫu này | Có giữ embedding cache, không phải cold start/PDF 200 trang |
 | Cấu hình và submit | Cả bốn request đúng số câu, 40/40/20, MCQ, BALANCED, document đã chọn và có Idempotency-Key | Đạt | Không đổi tỷ lệ để dễ đạt số lượng |
 | Poll/refresh/terminal | Mỗi lượt refresh vẫn khôi phục đúng job; 4/4 có completed_at, SUCCEEDED; không page/API/console error | Đạt | NFR thời gian vẫn chưa đạt |
@@ -70,13 +70,13 @@ Một bài rollback migration được bỏ qua theo gate an toàn yêu cầu da
 | JSON gọn + sửa finalization | 5/5; 31,491 s | 10/10; 111,193 s | 14/15; 197,290 s | 17/20; 344,689 s, PARTIAL_FAILED kết thúc đúng |
 | Thêm lựa chọn ứng viên có giới hạn — vòng cuối | 5/5; 34,624 s | 10/10; 135,773 s | 15/15; 209,882 s | 20/20; 322,981 s |
 
-[So sánh thô](../evidence/generation-ladder-20261104T091734Z-4fe06f/comparison.json). Vòng đầu dừng ở RUNNING đã gửi cancel; chỉ khởi động lại sau khi xác minh không có job khác. Startup chuyển job QA đó sang CANCELLED và giữ 17 câu: [trước phục hồi](../evidence/generation-ladder-20261104T083225Z-8c462e/recovery-before.json), [sau phục hồi](../evidence/generation-ladder-20261104T083225Z-8c462e/recovery-after.json). Đây không phải mẫu generation thành công hoặc số đo hoàn thành bình thường.
+[So sánh thô](../../evidence/generation-ladder-20261104T091734Z-4fe06f/comparison.json). Vòng đầu dừng ở RUNNING đã gửi cancel; chỉ khởi động lại sau khi xác minh không có job khác. Startup chuyển job QA đó sang CANCELLED và giữ 17 câu: [trước phục hồi](../../evidence/generation-ladder-20261104T083225Z-8c462e/recovery-before.json), [sau phục hồi](../../evidence/generation-ladder-20261104T083225Z-8c462e/recovery-after.json). Đây không phải mẫu generation thành công hoặc số đo hoàn thành bình thường.
 
 Mẫu UI 20 câu trước đợt tối ưu là 13/20 trong 486,32 s. Vòng cuối giữ nhiều câu hơn và kết thúc sớm hơn trong cùng fixture/profile, nhưng không phải mọi cấu hình đều nhanh hơn ở mọi lần chạy: lượt 10 của vòng giữa nhanh hơn vòng cuối. Model có tính ngẫu nhiên, cache được giữ, mỗi cỡ mẫu một job/phiên bản; không suy ra mức cải thiện phổ quát.
 
 ## Chất lượng nội dung vẫn chưa đạt
 
-Đã đọc toàn bộ 50 câu của vòng cuối cùng đáp án và quote, lưu nhận xét riêng: [5 câu](../evidence/generation-ladder-20261104T091734Z-4fe06f/per-5/manual-review.json), [10 câu](../evidence/generation-ladder-20261104T091734Z-4fe06f/per-10/manual-review.json), [15 câu](../evidence/generation-ladder-20261104T091734Z-4fe06f/per-15/manual-review.json), [20 câu: 1–10](../evidence/generation-ladder-20261104T091734Z-4fe06f/per-20/manual-review-first-half.json), [20 câu: 11–20](../evidence/generation-ladder-20261104T091734Z-4fe06f/per-20/manual-review-second-half.json). Đây là soát kỹ thuật nội dung, chưa phải rubric/gold labels đã được giảng viên hướng dẫn duyệt.
+Đã đọc toàn bộ 50 câu của vòng cuối cùng đáp án và quote, lưu nhận xét riêng: [5 câu](../../evidence/generation-ladder-20261104T091734Z-4fe06f/per-5/manual-review.json), [10 câu](../../evidence/generation-ladder-20261104T091734Z-4fe06f/per-10/manual-review.json), [15 câu](../../evidence/generation-ladder-20261104T091734Z-4fe06f/per-15/manual-review.json), [20 câu: 1–10](../../evidence/generation-ladder-20261104T091734Z-4fe06f/per-20/manual-review-first-half.json), [20 câu: 11–20](../../evidence/generation-ladder-20261104T091734Z-4fe06f/per-20/manual-review-second-half.json). Đây là soát kỹ thuật nội dung, chưa phải rubric/gold labels đã được giảng viên hướng dẫn duyệt.
 
 Các lỗi cụ thể của đề 20 mới:
 

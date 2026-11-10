@@ -1,6 +1,6 @@
 # Tra cứu cấu hình và giới hạn
 
-Generation có thêm [Groq dự phòng](../specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md). Gemini là primary mặc định, embedding giữ nguyên. Ngày 28/10/2026, tuyến Kiro qua 9Router đã qua bảy unit test giả lập. Smoke test ban đầu có một MCQ hợp lệ sau một request HTTP 200; smoke test khi đặt Kiro lên đầu có một MCQ hợp lệ sau hai request HTTP 200, không gọi Gemini/Groq. `.env` máy thử hiện chọn Kiro làm primary theo yêu cầu người dùng. [FAQ Kiro](https://kiro.dev/faq/) không cho phép dùng subscription qua harness bên thứ ba để định tuyến request ngoài giao diện Kiro; không tính tuyến thử này vào năng lực demo. Đã đo đề 10/20 câu trên sáu học liệu ngày 05/11, nhưng chưa đạt số lượng/chất lượng; xem [kết quả nhiều nguồn](../reports/MULTI_DOCUMENT_GENERATION_REPORT_20261105.md). Chưa xác minh số dư quota live hoặc công suất đề ổn định. Xem [hướng dẫn demo](../how-to/prepare-ai-demo.md) trước khi lập ngân sách theo quota.
+Máy thử hiện dùng Gemini cho sinh câu, kiểm chứng và embedding. Khóa API nằm trong cấu hình backend. Xem [hướng dẫn demo](../how-to/prepare-ai-demo.md) để kiểm tra quota trước khi chạy.
 
 ## Generation fallback và pacing
 
@@ -11,7 +11,7 @@ Generation có thêm [Groq dự phòng](../specifications/changes/CHANGE_REQUEST
 | `NINEROUTER_API_KEY` | Trống | Khóa thử nghiệm 9Router; chỉ backend `.env`, không dùng để dự trù năng lực demo |
 | `NINEROUTER_GENERATION_MODEL` | `kr/claude-sonnet-4.5` | Tuyến Kiro cố định, không dùng combo có thể tự chuyển sang provider trả phí |
 | `NINEROUTER_FALLBACK_ENABLED` | `false` | Không dùng Kiro làm fallback khi Gemini là primary; không ảnh hưởng lựa chọn primary nêu dưới |
-| `GENERATION_PRIMARY_PROVIDER` | `gemini` | Chọn `ninerouter` trên máy thử để gọi Kiro trước, rồi Gemini → Groq khi lỗi vận hành; `.env` máy hiện tại đã chọn tuyến này theo yêu cầu người dùng |
+| `GENERATION_PRIMARY_PROVIDER` | `gemini` | Provider chính. Máy thử dùng Gemini. |
 | `GENERATION_FALLBACK_ENABLED` | `true` | Sau lỗi vận hành của primary, thử các provider dự phòng đã có key theo thứ tự cấu hình |
 | `GENERATION_QUOTA_PACING_ENABLED` | `true` | Giới hạn theo tiến trình; không điều phối đa worker/client khác |
 | `GENERATION_SEMANTIC_REVIEW_ENABLED` | `true` | Kiểm tra nội dung các ứng viên đã qua hậu kiểm cục bộ bằng một request riêng; dùng provider vừa sinh câu |
@@ -36,7 +36,7 @@ Nếu một slot bị loại, lượt sửa nhận phản hồi ngắn theo mã 
 
 ## Kiểm tra nội dung bằng model
 
-Khi `GENERATION_SEMANTIC_REVIEW_ENABLED=true`, mỗi nhóm ứng viên hợp lệ có tối đa một request kiểm tra riêng. MCQ và TRUE_FALSE được kiểm tra trong hội thoại mới, ẩn đáp án đề xuất và nhãn Bloom. Câu tự luận gửi kèm đáp án mẫu và rubric. `GENERATION_REVIEW_PROVIDER=same` là mặc định tương thích: review dùng provider/model sinh câu. Giá trị `ninerouter` cố định giám khảo theo `NINEROUTER_GENERATION_MODEL`, kể cả khi generation chuyển sang dự phòng. Máy hiện tại chọn `ninerouter` theo yêu cầu giữ Claude kiểm chứng. Chọn provider riêng không biến verdict thành chứng nhận học thuật.
+Khi `GENERATION_SEMANTIC_REVIEW_ENABLED=true`, ứng viên đi qua lượt kiểm chứng đáp án độc lập. Bật `GENERATION_CLAIM_REVIEW_ENABLED=true` để kiểm chứng thêm lời giải sau lượt này. MCQ và TRUE_FALSE được kiểm tra trong hội thoại mới, ẩn đáp án đề xuất và nhãn Bloom. Câu tự luận gửi kèm đáp án mẫu và rubric. `GENERATION_REVIEW_PROVIDER=same` là mặc định tương thích: review dùng provider/model sinh câu. Giá trị `ninerouter` cố định giám khảo theo `NINEROUTER_GENERATION_MODEL`, kể cả khi generation chuyển sang dự phòng. Máy thử dùng `same`. Chọn provider riêng không biến verdict thành chứng nhận học thuật.
 
 Request review dùng chung pacing, semaphore và ngân sách token/output/thời gian của provider. Review được tính vào `attempt_count` và usage; không có vòng retry riêng. Repair vẫn tối đa một lượt mỗi batch. `checkpoint_json.provider_events` đánh dấu `purpose=semantic_review`; checkpoint còn ghi `semantic_review_enabled` và `stage_timings_ms`.
 
@@ -54,7 +54,7 @@ Các kiểm tra schema, slot, nguồn nguyên văn, vùng nguồn cho phép và 
 
 Verdict của model và bộ lọc heuristic đều có thể sai. Đề vẫn ở `DRAFT` và cần giảng viên duyệt; bật review chưa chứng minh chất lượng học thuật hoặc đạt benchmark.
 
-Ảnh ngày 23/10 xác nhận Gemini generation 15 RPM/250K input TPM/500 RPD, embedding 100 RPM/30K TPM/1K RPD; Groq 30 RPM/8K TPM/1K RPD/200K TPD. Không dùng ảnh ngày trước hoặc biến cấu hình app như cam kết quota tương lai. [Bằng chứng và giới hạn](../reports/GROQ_FALLBACK_REPORT_20261023.md).
+Ảnh ngày 23/10 xác nhận Gemini generation 15 RPM/250K input TPM/500 RPD, embedding 100 RPM/30K TPM/1K RPD; Groq 30 RPM/8K TPM/1K RPD/200K TPD. Không dùng ảnh ngày trước hoặc biến cấu hình app như cam kết quota tương lai. [Bằng chứng và giới hạn](../reports/history/GROQ_FALLBACK_REPORT_20261023.md).
 
 Đối tượng: người chuẩn bị môi trường demo và báo cáo thử nghiệm. Ràng buộc thiết kế lấy từ [SRS v1.4](../specifications/SRS.md) và [kiến trúc v1.3](../specifications/SYSTEM_ARCHITECTURE.md). Các model và quota bên dưới là quan sát trên project Free Tier ngày 22/10/2026, không phải hạn mức chung hoặc cam kết lâu dài.
 
@@ -116,6 +116,6 @@ Planner ưu tiên phân bố kiến thức giữa các nguồn. Số chunk hoặ
 | Retrieval một đề | p95 < 2 giây; báo riêng thời gian embedding query |
 | CRUD không gọi LLM/index/export | p95 < 500 ms |
 
-Backend hiện cấu hình `gemini-3.5-flash-lite` cho generation và `gemini-embedding-001` cho embedding 768 chiều; REST adapter dùng `httpx` 0.28.1. Bài [OS.pdf 185 trang](../reports/OS_PDF_TEST_REPORT_20261023.md) đã READY sau 442,51 s và có ba job 20/20 SUCCEEDED, nhưng còn lỗi ngữ nghĩa/Bloom; p95 quan sát 42,82 s vượt 30 s. Không coi trạng thái job là nghiệm thu chất lượng. Xem [benchmark](../reports/BENCHMARK_REPORT.md) và [hướng dẫn quota](../how-to/run-generation-job.md).
+Backend hiện cấu hình `gemini-3.5-flash-lite` cho generation và `gemini-embedding-001` cho embedding 768 chiều; REST adapter dùng `httpx` 0.28.1. Bài [OS.pdf 185 trang](../reports/history/OS_PDF_TEST_REPORT_20261023.md) đã READY sau 442,51 s và có ba job 20/20 SUCCEEDED, nhưng còn lỗi ngữ nghĩa/Bloom; p95 quan sát 42,82 s vượt 30 s. Không coi trạng thái job là nghiệm thu chất lượng. Xem [benchmark](../reports/BENCHMARK_REPORT.md) và [hướng dẫn quota](../how-to/run-generation-job.md).
 
 Lỗi dịch vụ giám khảo dùng các mã `SEMANTIC_REVIEW_UNAVAILABLE`, `SEMANTIC_REVIEW_RATE_LIMIT`, `SEMANTIC_REVIEW_QUOTA_EXHAUSTED`, `SEMANTIC_REVIEW_PROVIDER_ERROR`, `SEMANTIC_REVIEW_BUDGET_TOO_LARGE`. Worker dừng an toàn và giữ các câu đã kiểm chứng; không đổi giám khảo hoặc gán cooldown lỗi này cho provider sinh câu. Ngân sách review quá nhỏ không được giải quyết bằng cắt quote. Chưa triển khai chia nhóm review theo token.

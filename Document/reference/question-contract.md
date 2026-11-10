@@ -30,7 +30,7 @@ Theo [bổ sung đề thi không sử dụng tài liệu](../specifications/chan
 
 Pydantic chặn các cụm tham chiếu ngoài đề rõ ràng trong stem/phương án. API duyệt và xuất kiểm lại câu đã lưu, trả `409 QUESTION_REQUIRES_MATERIAL` kèm `question_index` khi phát hiện. Bộ lọc từ khóa không chứng minh câu tự đủ dữ kiện về mặt ngữ nghĩa; giảng viên vẫn phải đọc bản đề như thí sinh trước khi duyệt.
 
-Sau Pydantic, adapter generation còn kiểm tra cấu trúc Bloom và độ bao phủ chứng cứ. Các chẩn đoán job mới gồm `SOURCE_RECALL_AS_HIGH_BLOOM`, `EVALUATE_MISSING_DECISION_CRITERIA`, `CREATE_MISSING_DESIGN_TASK`, `LOW_EVIDENCE_STEM_COVERAGE` và `LOW_EVIDENCE_ANSWER_COVERAGE`; hai mã `FILL_BLANK_ANSWER_NOT_IN_EVIDENCE`, `FILL_BLANK_AMBIGUOUS_SYMBOL` chỉ còn phục vụ mã/dữ liệu lịch sử. Nếu câu Remember/Understand chép gần nguồn, backend có thể hạ nhãn về Remember khi slot cho phép; trường hợp khác bị loại để repair. Đây là bộ lọc bảo thủ, không phải phép chứng minh ngữ nghĩa. Xem [bài thử OS.pdf](../reports/CLOSED_BOOK_QUALITY_REPORT_20261026.md) và [probe hai profile](../reports/EXAM_PROFILE_QUALITY_REPORT_20261026.md) để hiểu lỗi còn mở.
+Sau Pydantic, adapter generation còn kiểm tra cấu trúc Bloom và độ bao phủ chứng cứ. Các chẩn đoán job mới gồm `SOURCE_RECALL_AS_HIGH_BLOOM`, `EVALUATE_MISSING_DECISION_CRITERIA`, `CREATE_MISSING_DESIGN_TASK`, `LOW_EVIDENCE_STEM_COVERAGE` và `LOW_EVIDENCE_ANSWER_COVERAGE`; hai mã `FILL_BLANK_ANSWER_NOT_IN_EVIDENCE`, `FILL_BLANK_AMBIGUOUS_SYMBOL` chỉ còn phục vụ mã/dữ liệu lịch sử. Nếu câu Remember/Understand chép gần nguồn, backend có thể hạ nhãn về Remember khi slot cho phép; trường hợp khác bị loại để repair. Đây là bộ lọc bảo thủ, không phải phép chứng minh ngữ nghĩa. Xem [bài thử OS.pdf](../reports/history/CLOSED_BOOK_QUALITY_REPORT_20261026.md) và [probe hai profile](../reports/history/EXAM_PROFILE_QUALITY_REPORT_20261026.md) để hiểu lỗi còn mở.
 
 ## Adapter provider hiện hành — cập nhật 23/10/2026
 
@@ -50,7 +50,7 @@ Planner ưu tiên các đoạn có quy tắc, điều kiện và hệ quả cho 
 
 Backend xác minh từng câu, giữ phần đã đạt và chỉ gửi lại slot chưa đạt trong tối đa một lượt repair mỗi batch. `slot_index`, loại câu, năng lực và Bloom phải khớp kế hoạch. Sau lượt đầu của job, chỉ có tối đa một lượt sinh bổ sung cho slot còn thiếu. Bộ đếm terminal phản ánh các slot đã được chấp nhận, không cộng lặp các lần thử.
 
-Danh mục mã chứng cứ bảo đảm đoạn cắt nguyên văn tồn tại. Nó không bảo đảm model chọn đúng đoạn hỗ trợ đáp án hoặc gán đúng mức tư duy. [Báo cáo kiểm thử 23/10](../reports/GENERATION_RELIABILITY_REPORT_20261023.md) có ví dụ nguồn/Bloom chưa đạt khi soát xét.
+Danh mục mã chứng cứ bảo đảm đoạn cắt nguyên văn tồn tại. Nó không bảo đảm model chọn đúng đoạn hỗ trợ đáp án hoặc gán đúng mức tư duy. [Báo cáo kiểm thử 23/10](../reports/history/GENERATION_RELIABILITY_REPORT_20261023.md) có ví dụ nguồn/Bloom chưa đạt khi soát xét.
 
 ## Verdict kiểm tra nội dung
 

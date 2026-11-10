@@ -1,6 +1,6 @@
 # Tiến độ tối ưu sinh đề — 10/11/2026
 
-Kế hoạch [P0–P5](../planning/GENERATION_SPEED_QUALITY_PLAN_20261109.md) đang triển khai. Bản mã đã thay đổi ở P0–P3, nhưng **chưa chứng minh tăng tốc hoặc tăng độ đúng** trên học liệu thật. Pilot đầu tiên bị lỗi tuyến Claude qua 9Router, nên dừng trước các cỡ đề tiếp theo. Giữ nguyên mục tiêu và cách đo trong [SRS](../specifications/SRS.md).
+Kế hoạch [P0–P5](../../planning/GENERATION_SPEED_QUALITY_PLAN_20261109.md) đang triển khai. Bản mã đã thay đổi ở P0–P3, nhưng **chưa chứng minh tăng tốc hoặc tăng độ đúng** trên học liệu thật. Pilot đầu tiên bị lỗi tuyến Claude qua 9Router, nên dừng trước các cỡ đề tiếp theo. Giữ nguyên mục tiêu và cách đo trong [SRS](../../specifications/SRS.md).
 
 | Phần | Đã code | Đã test | Kết luận hiện tại |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Kế hoạch [P0–P5](../planning/GENERATION_SPEED_QUALITY_PLAN_20261109.md) đ
 
 ## Pilot 5 câu qua giao diện
 
-Ngày 10/11/2026, dùng sáu bản sao QA của cùng bộ học liệu (tổng 19 chunk), profile `BALANCED`, 5 MCQ, ma trận 20/60/20. Job kết thúc **FAILED, 0/5 câu sau 123,314 giây**, mã `SEMANTIC_REVIEW_PROVIDER_ERROR`. [Kết quả browser](../evidence/multi-document-generation-20261110T014710Z-bc879a/repeat-01-balanced-mcq-5/result.json), [checkpoint](../evidence/multi-document-generation-20261110T014710Z-bc879a/repeat-01-balanced-mcq-5/job.json).
+Ngày 10/11/2026, dùng sáu bản sao QA của cùng bộ học liệu (tổng 19 chunk), profile `BALANCED`, 5 MCQ, ma trận 20/60/20. Job kết thúc **FAILED, 0/5 câu sau 123,314 giây**, mã `SEMANTIC_REVIEW_PROVIDER_ERROR`. [Kết quả browser](../../evidence/multi-document-generation-20261110T014710Z-bc879a/repeat-01-balanced-mcq-5/result.json), [checkpoint](../../evidence/multi-document-generation-20261110T014710Z-bc879a/repeat-01-balanced-mcq-5/job.json).
 
 - Bốn request generation qua 9Router `kr/claude-sonnet-4.5` trả HTTP 500. Gemini `gemini-3.5-flash-lite` dự phòng trả một HTTP 200; request Claude kiểm chứng câu đó trả HTTP 500. Hệ thống không lưu câu chưa được kiểm chứng. Tổng sáu HTTP response: năm 500, một 200; không quan sát 429 hoặc phản hồi bị cắt.
 - Tổng thời gian request provider 21,762 giây; chờ pacing 56,142 giây; usage proxy ghi 13.158 token. Checkpoint ghi queue 0,085 giây và POST→terminal 121,974 giây; harness browser đo 123,314 giây. Hai đồng hồ có điểm bắt đầu/kết thúc khác nhau, không cộng các giai đoạn thành tổng giả.

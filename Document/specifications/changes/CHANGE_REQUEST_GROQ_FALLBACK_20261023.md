@@ -38,4 +38,4 @@ Có một provider request tại một thời điểm trong một tiến trình.
 
 - [Cấu hình](../../reference/configuration.md).
 - [Chuẩn bị demo](../../how-to/prepare-ai-demo.md).
-- [Kết quả kiểm thử và đánh giá](../../reports/GROQ_FALLBACK_REPORT_20261023.md).
+- [Kết quả kiểm thử và đánh giá](../../reports/history/GROQ_FALLBACK_REPORT_20261023.md).

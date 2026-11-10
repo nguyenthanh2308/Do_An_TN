@@ -1,6 +1,6 @@
 # Triển khai chia đoạn và lập chỉ mục một tài liệu
 
-Dùng hướng dẫn này khi kiểm tra luồng upload/retry học liệu. Mục tiêu là đưa tài liệu đọc được đến `READY`, với mỗi chunk truy ngược được vị trí trong văn bản gốc. Bản triển khai đã chạy được trên [OS.pdf 185 trang](../reports/OS_PDF_TEST_REPORT_20261023.md); các yêu cầu chưa đạt được ghi riêng, không coi một lần READY là nghiệm thu benchmark.
+Dùng hướng dẫn này khi kiểm tra luồng upload/retry học liệu. Mục tiêu là đưa tài liệu đọc được đến `READY`, với mỗi chunk truy ngược được vị trí trong văn bản gốc. Bản triển khai đã chạy được trên [OS.pdf 185 trang](../reports/history/OS_PDF_TEST_REPORT_20261023.md); các yêu cầu chưa đạt được ghi riêng, không coi một lần READY là nghiệm thu benchmark.
 
 ## Điều kiện trước khi làm
 

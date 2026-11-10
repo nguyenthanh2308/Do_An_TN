@@ -33,4 +33,4 @@ Không tự động viết lại các câu đã lưu: làm vậy có thể làm 
 - Kiểm tra cấu trúc Bloom và độ bao phủ chứng cứ: `backend/app/services/question_quality.py`.
 - Chặn duyệt và xuất: `backend/app/api/v1/endpoints/exams.py`.
 - Kiểm thử tập trung: `backend/tests/test_closed_book.py`.
-- [Báo cáo thử đề thật](../../reports/CLOSED_BOOK_QUALITY_REPORT_20261026.md) ghi cả các lượt không đạt, không coi 6 câu nháp cuối là đề đã duyệt.
+- [Báo cáo thử đề thật](../../reports/history/CLOSED_BOOK_QUALITY_REPORT_20261026.md) ghi cả các lượt không đạt, không coi 6 câu nháp cuối là đề đã duyệt.

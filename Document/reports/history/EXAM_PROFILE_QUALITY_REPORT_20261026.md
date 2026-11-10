@@ -18,9 +18,9 @@ Tệp `567198665-100-CAU-TRẮC-NGHIỆM-LỊCH-SỬ-ĐẢNG.pdf` được đọ
 ## Bằng chứng kiểm thử
 
 - `npm run build`: Next.js 16.4.2 biên dịch và kiểm tra TypeScript thành công ngày 26/10/2026.
-- Bộ pytest chạy trong database QA mới, tách khỏi dữ liệu hiện có: lượt đầu 95 đạt/1 lỗi **do kỳ vọng test mới viết sai quy tắc làm tròn 40/40/20 ở 6 câu**; sửa kỳ vọng thành 3/2/1. Lượt hồi quy cuối sau sửa prompt và thứ tự câu: **96/96 test, 13 subtests đạt, 0 lỗi**. [JUnit cuối](../evidence/exam-profile-pytest-20261026.xml); database QA `do_an_tn_cb_20261026_971d11f3`, không phải database người dùng.
+- Bộ pytest chạy trong database QA mới, tách khỏi dữ liệu hiện có: lượt đầu 95 đạt/1 lỗi **do kỳ vọng test mới viết sai quy tắc làm tròn 40/40/20 ở 6 câu**; sửa kỳ vọng thành 3/2/1. Lượt hồi quy cuối sau sửa prompt và thứ tự câu: **96/96 test, 13 subtests đạt, 0 lỗi**. [JUnit cuối](../../evidence/exam-profile-pytest-20261026.xml); database QA `do_an_tn_cb_20261026_971d11f3`, không phải database người dùng.
 - Probe Gemini thật dùng `gemini-3.5-flash-lite`, bài giảng Hệ điều hành tự tạo (không chứa câu hỏi), 3 slot MCQ/profile, phân bổ 34/33/33. Lượt đầu BALANCED 3/3 câu được backend nhận trong 2 provider calls, THEORY 3/3 trong 1 call. Sau siết prompt, cả hai profile 3/3 trong 1 call mỗi profile. Đây là 2 mẫu nhỏ, không phải benchmark độ tin cậy hay quota.
-- [Kết quả câu hỏi và trích dẫn sau sửa prompt](../evidence/exam-profile-live-20261026.json) cho phép giảng viên kiểm tra từng stem, phương án, đáp án và chứng cứ. Không chứa khóa API.
+- [Kết quả câu hỏi và trích dẫn sau sửa prompt](../../evidence/exam-profile-live-20261026.json) cho phép giảng viên kiểm tra từng stem, phương án, đáp án và chứng cứ. Không chứa khóa API.
 - Cả sáu câu sau sửa prompt có bốn lựa chọn, đúng một đáp án, không có chỗ trống, trích dẫn trong bài giảng, và không nhắc học liệu ngoài đề.
 
 ## Đánh giá thủ công sau sửa prompt
