@@ -209,6 +209,7 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
             queue_wait_ms = max(0.0, (run_started_at - job.created_at).total_seconds() * 1000)
             await db.commit()
             config = job.request_config
+            generator.exam_profile = config.get("exam_profile", "BALANCED")
             document_id = job.document_id
             document_ids = generation_document_ids({**config, "document_id": str(document_id)})
             total = int(config["question_count"])
@@ -227,14 +228,17 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                 slots = allocate_questions_by_matrix(total, ability_distribution, config["question_types"])
                 for slot in slots:
                     slot["exam_profile"] = config.get("exam_profile", "BALANCED")
+                candidate_k = (max(settings.RETRIEVAL_CANDIDATE_K, settings.APIVN_RETRIEVAL_CANDIDATE_K)
+                               if settings.GENERATION_PRIMARY_PROVIDER == "apivn"
+                               else settings.RETRIEVAL_CANDIDATE_K)
                 if len(document_ids) == 1:
                     candidates = await broad_retriever.retrieve_broad_context(
                         document_id=document_ids[0], owner_id=owner_id, db=db,
-                        candidate_k=settings.RETRIEVAL_CANDIDATE_K)
+                        candidate_k=candidate_k)
                 else:
                     candidates = await broad_retriever.retrieve_broad_context_many(
                         document_ids=document_ids, owner_id=owner_id, db=db,
-                        candidate_k=settings.RETRIEVAL_CANDIDATE_K)
+                        candidate_k=candidate_k)
                 selected, _ = token_budget_manager.select_context_chunks(candidates)
                 if not selected:
                     raise ContextNotFoundError("Không có phân đoạn phù hợp với ngân sách token.")
@@ -252,6 +256,7 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                     if "generation_allowed_ranges" in candidate.metadata:
                         chunk.generation_allowed_ranges = candidate.metadata["generation_allowed_ranges"]
             except Exception as exc:
+                logger.error(f"Context preparation failed: {exc}", exc_info=True)
                 job.status = "FAILED"
                 job.error_code = getattr(exc, "code", "RETRIEVAL_FAILED")
                 job.error_message = "Không thể chuẩn bị ngữ cảnh sinh đề. Vui lòng kiểm tra học liệu/chỉ mục và thử lại."
@@ -281,7 +286,7 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
         stage_timings_ms["planning"] = (time.monotonic() - planning_started) * 1000
         source_plan = [{key: slot[key] for key in (
             "slot_index", "question_type", "ability_level", "allowed_bloom_levels",
-            "preferred_evidence_ids", "supporting_evidence_ids", "learning_task") if key in slot}
+            "preferred_evidence_ids", "supporting_evidence_ids", "learning_task", "exam_profile") if key in slot}
             for slot in slots]
         rejection_counts = Counter()
         rejection_by_slot = {}
@@ -296,7 +301,7 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
         stop_error = None
         cancelled = False
 
-        # Finish near-complete papers with one bounded, targeted pass.
+        # Give partial papers one final pass in smaller batches.
         batch_size = (settings.NINEROUTER_BATCH_SIZE
                       if settings.GENERATION_PRIMARY_PROVIDER == "ninerouter" and settings.NINEROUTER_API_KEY else 5)
         for generation_round in range(3):
@@ -304,11 +309,11 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
             if not pending or stop_error or cancelled:
                 break
             final_rescue = generation_round == 2
-            if final_rescue and (not accepted_slots or len(pending) > 2):
+            if final_rescue and not accepted_slots:
                 break
             if generation_round:
                 pending = generator.plan_source_focus(pending, chunks, used_quotes)
-            current_batch_size = 1 if final_rescue else batch_size
+            current_batch_size = (1 if len(pending) <= 2 else min(2, batch_size)) if final_rescue else batch_size
             for offset in range(0, len(pending), current_batch_size):
                 batch_slots = pending[offset:offset+current_batch_size]
                 async with get_session_factory()() as db:
@@ -443,6 +448,11 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                     job.status = "PARTIAL_FAILED" if job.valid_count else "FAILED"
                     job.error_code = getattr(stop_error, "code", None) or ("PARTIAL_RESULTS" if job.valid_count else "NO_VALID_QUESTIONS")
                     job.error_message = f"Đã lưu {job.valid_count}/{total} câu hợp lệ; các câu còn thiếu chưa vượt qua kiểm chứng."
+                    if job.error_code == "SEMANTIC_REVIEW_PROVIDER_ERROR":
+                        job.error_message = (
+                            f"Đã lưu {job.valid_count}/{total} câu hợp lệ. "
+                            "Dịch vụ kiểm chứng trả lỗi và tác vụ đã dừng."
+                        )
                     if any(code in rejection_counts for code in (
                             "SEMANTIC_BLOOM_MISMATCH", "SEMANTIC_UNSUPPORTED_ANSWER", "SEMANTIC_WRONG_ANSWER")):
                         job.error_message += " Một số câu chưa được chứng minh đúng đáp án hoặc đúng mức Bloom từ học liệu đã chọn; hãy kiểm tra phần giảng giải và cấu hình."

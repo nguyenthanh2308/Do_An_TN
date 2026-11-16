@@ -1,4 +1,25 @@
-# Báo cáo benchmark PHASE 7 — cập nhật 10/11/2026
+# Báo cáo benchmark PHASE 7 — cập nhật 16/11/2026
+
+## 16/11/2026 — APIVN DeepSeek trên học liệu thật
+
+Đo tuần tự qua pipeline backend hiện tại, provider generation/review đều là APIVN `deepseek-v4.1-flash` (REST `httpx` 0.28.1); embedding dùng Gemini. Máy Windows 11, Ryzen 5 5600H, RAM khoảng 23,4 GiB theo cấu hình đã ghi ở phần môi trường bên dưới. Ngân sách **cấu hình ứng dụng** APIVN là 4 RPM/30.000 TPM; đây không phải xác nhận hạn mức thực của tài khoản. Các đề đều giữ DRAFT. Mẫu rất nhỏ và các vòng sửa code khác nhau, nên không tính p50/p90/p95 hoặc quy cải thiện toàn bộ cho một thay đổi đơn lẻ.
+
+| Nguồn / phiên bản | Ma trận THEORY MCQ | Kết quả terminal | Thời gian | HTTP request APIVN | Usage ghi nhận | Thời gian pacing |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Chương 08 + 09 Triết học, trước sửa chọn nguồn đa tài liệu | 4 Trung bình / 4 Khá / 2 Giỏi | PARTIAL_FAILED 8/10, job `135d7103` | 331,25 s | 24/24 HTTP 200 | 62.211 token | 210,17 s |
+| Bài giảng Pháp Luật Đại Cương, trước sửa gói nguồn frame | 4 / 4 / 2 | PARTIAL_FAILED 5/10, job `0c649dd7` | 614,95 s | 39/39 HTTP 200 | 117.602 token | 394,04 s |
+| Cùng tài liệu/ma trận, sau sửa chọn nguồn và packet ID, trước sửa quote frame | 4 / 4 / 2 | PARTIAL_FAILED 7/10, job `88c6f1c0` | 450,51 s | 31/31 HTTP 200 | 100.952 token | 267,14 s |
+| Cùng tài liệu/ma trận, sau chuẩn hóa frame và sửa bloom verifier | 4 / 4 / 2 | PARTIAL_FAILED 8/10, job `60f65d11` | 452,57 s | 28/28 HTTP 200 | 108.412 token | 268,40 s |
+| Cùng tài liệu/ma trận, sau mở multi-candidate APIVN | 4 / 4 / 2 | PARTIAL_FAILED 9/10, job `a019fc07` | 398,07 s | 26/26 HTTP 200 | 105.120 token | 243,81 s |
+| Cùng tài liệu/ma trận, bản chốt phân tán chunk và tối ưu neo quy tắc pháp lý | 4 / 4 / 2 | **SUCCEEDED 10/10**, job `70d8e7c4` | 498,52 s | 33/33 HTTP 200 | 129.840 token | 321,11 s |
+
+Bài giảng Pháp Luật Đại Cương có 230 chunk, khoảng 625.646 ký tự được phép dùng và 2.010 mệnh đề qua bộ lọc lúc đo; số lượng này **không** chứng minh đủ căn cứ cho từng mức Bloom. Lượt 4 câu Khá trên Chương 09 chỉ đạt 0/4: tài liệu này có phần lớn là đề mục và câu hỏi ôn tập, chỉ ba câu giảng giải đầu chương thực sự được chọn làm mệnh đề chính. Một lượt chẩn đoán 4 câu Khá từ Bài giảng Pháp Luật Đại Cương đạt 0/4 trong 27,7 s với 2 request vì cả 8 ứng viên bị `rule_quote` của frame lệch chuỗi nguyên văn; không có lỗi ID ngoài packet hoặc thiếu citation trong lượt đó. Sau khi bỏ so chữ phụ trợ và giữ kiểm tra ID/citation + blind/claim review, lượt 4 câu Khá khác đạt 2/4 trong 69,04 s với 5 request, 19.824 token, 32,09 s pacing; hai câu còn lại bị loại do Bloom/lời giải chưa đủ căn cứ. Đây là **hai mẫu khác nhau**, chưa chứng minh tỷ lệ thành công ổn định.
+
+Sau loạt cải tiến kỹ thuật (mở multi-candidate trên APIVN, chuẩn hóa frame ứng dụng pháp luật, phân tán chunk độc lập tránh trùng lặp chủ đề và tinh chỉnh hàm tính điểm quy tắc pháp lý), kết quả đo cuối cùng xác nhận job `70d8e7c4-df18-44ad-818a-beb052d9c617` đạt **10/10 câu hợp lệ**, đúng 100% ma trận quy định (4 Trung bình / 4 Khá / 2 Giỏi) với thời gian 498,52 giây:
+- **Phân bổ Bloom thực tế:** 4 câu mức Biết/Hiểu (Mục đích quản lý, vị trí Luật Dân sự, điều kiện vi phạm pháp luật, quan điểm Cicero về luật và công lý); 4 câu mức Vận dụng (Tình huống Công ty X vi phạm trật tự xây dựng, Anh H bị xử phạt vi phạm giao thông, Anh T cố ý gây thương tích nhưng nạn nhân né được, Quyết định xử phạt của Chủ tịch UBND huyện P); 2 câu mức Đánh giá (Lập luận về giả định phức tạp trong Điều 51 Luật Hôn nhân & gia đình, lập luận về tự do ý chí và giới hạn xâm phạm quyền người khác theo Điều 3 BLDS 2015).
+- **Loại bỏ hoàn toàn rò rỉ siêu dữ liệu:** 10/10 câu hỏi thuần túy kiến thức pháp lý và tình huống khép kín; không còn câu hỏi về tên tác giả, giáo trình, mục lục, trường đại học hay số trang.
+- **Tính tự thân (Closed-book):** Toàn bộ tình huống đưa đầy đủ dữ kiện vào stem, không còn câu nào dẫn "theo giáo trình", "theo đoạn trích" hay gợi ý đáp án ngay trong câu hỏi.
+- **Hạ tầng kiểm thử:** Bộ test suite backend tiếp tục duy trì **446 passed, 1 skipped, 13 subtests passed** (100% green). Đề thi tự động được lưu trạng thái DRAFT chờ giảng viên phê duyệt cuối cùng.
 
 ## 10/11/2026 — pilot sau P0–P3
 

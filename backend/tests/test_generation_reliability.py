@@ -221,6 +221,26 @@ async def test_unknown_evidence_reference_is_rejected_then_repaired(monkeypatch)
 
 
 @pytest.mark.asyncio
+async def test_gemini_rejects_catalog_reference_outside_transmitted_packet(monkeypatch):
+    generator = LLMGenerator(api_key="fake-key")
+    slots, chunk = slots_for(1), sample_chunk()
+    slots[0]["preferred_evidence_ids"] = ["C1S1"]
+    good = raw_questions(generator, slots, chunk)[0]
+    good["sources"] = [{"evidence_id": "C1S1"}]
+    bad = {**good, "sources": [{"evidence_id": "C1S2"}]}
+    requests = install_provider(monkeypatch, [{"questions": [bad]}, {"questions": [good]}])
+
+    output = await generator.generate_questions(slots, [chunk])
+
+    assert len(output.questions) == 1
+    assert generator.last_repair_count == 1
+    for request in requests:
+        prompt = request["contents"][0]["parts"][0]["text"]
+        assert "Kiểm thử tích hợp xác minh tương tác." not in prompt
+    assert output.questions[0].sources[0].evidence_quote == "Kiểm thử đơn vị xác minh một thành phần."
+
+
+@pytest.mark.asyncio
 async def test_job_refills_only_failed_slots_and_counts_unique_unfilled_slots(
     monkeypatch, clean_tables, create_test_teacher, db_session,
 ):

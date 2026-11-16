@@ -21,8 +21,9 @@ runner = importlib.import_module("app.services.job_runner")
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("force_finalize_error", [False, True])
+@pytest.mark.parametrize("requested_count", [4, 5])
 async def test_partial_job_closes_and_compacts_order_without_uuid_sort_collision(
-    monkeypatch, clean_tables, create_test_teacher, db_session, force_finalize_error,
+    monkeypatch, clean_tables, create_test_teacher, db_session, force_finalize_error, requested_count,
 ):
     document = Document(
         id=uuid.uuid4(), owner_id=create_test_teacher.id, title="Finalization QA",
@@ -39,12 +40,12 @@ async def test_partial_job_closes_and_compacts_order_without_uuid_sort_collision
         content_sha256=str(uuid.uuid4()), vector_id=str(uuid.uuid4()),
         embedding_model="test-embedding", embedding_dimension=768,
     ) for index, content in enumerate(contents)]
-    config = {"document_id": str(document.id), "question_count": 4,
+    config = {"document_id": str(document.id), "question_count": requested_count,
               "ability_distribution": {"trung_binh": 100, "kha": 0, "gioi": 0},
               "question_types": ["MCQ"]}
     job = GenerationJob(
         id=uuid.uuid4(), owner_id=create_test_teacher.id, document_id=document.id,
-        idempotency_key=str(uuid.uuid4()), requested_count=4, provider_model="mock",
+        idempotency_key=str(uuid.uuid4()), requested_count=requested_count, provider_model="mock",
         request_config=config, request_hash=runner.compute_request_hash(config),
     )
     db_session.add(document)
@@ -63,9 +64,11 @@ async def test_partial_job_closes_and_compacts_order_without_uuid_sort_collision
         def __init__(self):
             super().__init__(use_mock=True)
             self.calls = 0
+            self.batches = []
 
         async def generate_questions(self, slots, context_chunks, language="vi", **_):
             self.calls += 1
+            self.batches.append([slot["slot_index"] for slot in slots])
             if self.calls > 1:
                 return BatchGenerationOutput(questions=[])
             questions = []
@@ -116,11 +119,11 @@ async def test_partial_job_closes_and_compacts_order_without_uuid_sort_collision
         pytest.fail("IntegrityError: final renumbering collided with uq_questions_exam_order", pytrace=False)
     await db_session.refresh(job)
     assert job.status == "PARTIAL_FAILED"
-    assert (job.valid_count, job.failed_count, job.progress_percent) == (2, 2, 100)
+    assert (job.valid_count, job.failed_count, job.progress_percent) == (2, requested_count - 2, 100)
     assert job.error_code == ("GENERATION_INTERNAL_ERROR" if force_finalize_error else "PARTIAL_RESULTS")
     assert job.completed_at is not None
-    # Initial batch, supplemental batch, and one final attempt per missing slot.
     assert generator.calls == 4
+    assert generator.batches[-2:] == ([[1], [4]] if requested_count == 4 else [[1, 4], [5]])
     questions = (await db_session.execute(
         select(Question).where(Question.exam_id == exam_id).order_by(Question.order_index)
     )).scalars().all()

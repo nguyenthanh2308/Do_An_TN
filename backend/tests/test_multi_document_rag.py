@@ -102,7 +102,7 @@ def test_global_budget_does_not_silently_drop_a_selected_document_when_minimum_c
     assert error.value.code == "MULTI_DOCUMENT_BUDGET_TOO_SMALL"
 
 
-def test_planner_spreads_primary_facts_by_document_not_raw_chunk_count():
+def test_planner_uses_both_documents_then_prefers_fresh_fact_paragraphs():
     a, b = uuid.uuid4(), uuid.uuid4()
     chunks = [_chunk(a, f"Nếu giao dịch {index} thất bại, rollback phải ngăn dữ liệu bị lưu một phần.", index, index * 100)
               for index in range(8)]
@@ -113,7 +113,9 @@ def test_planner_spreads_primary_facts_by_document_not_raw_chunk_count():
     catalog = generator._build_evidence_catalog(chunks)
     planned = generator.plan_source_focus(slots, chunks)
     chosen = [catalog[slot["preferred_evidence_ids"][0]]["document_id"] for slot in planned]
-    assert chosen.count(a) == chosen.count(b) == 2
+    # Repeating the single fact in b merely to make the document counts equal
+    # would produce near-duplicate questions. Both documents still contribute.
+    assert chosen.count(a) == 3 and chosen.count(b) == 1
     for slot in planned:
         primary = catalog[slot["preferred_evidence_ids"][0]]
         assert all(catalog[key]["chunk_id"] == primary["chunk_id"] for key in slot["supporting_evidence_ids"])

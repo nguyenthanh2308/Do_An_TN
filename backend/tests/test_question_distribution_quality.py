@@ -161,6 +161,29 @@ def test_topic_outline_cannot_support_high_bloom_answer():
     assert evidence_coverage_issue(question) == "SOURCE_ONLY_TOPIC_OUTLINE"
 
 
+def test_outline_and_truncated_line_cannot_support_recall_or_understand_either():
+    outline = _question(
+        "Vì sao dân số và môi trường quan trọng đối với sự phát triển xã hội?",
+        "Vai trò dân số và môi trường đối với sự phát triển xã hội.", bloom="Understand",
+    )
+    assert evidence_coverage_issue(outline) == "SOURCE_ONLY_TOPIC_OUTLINE"
+    truncated = _question(
+        "Để nhận thức quy luật xã hội cần phương pháp nào?",
+        "- Để nhận thức qui luật xã hội cần có phương pháp khái quát hoá và", bloom="Remember",
+    )
+    assert evidence_coverage_issue(truncated) == "SOURCE_ONLY_TOPIC_OUTLINE"
+
+
+def test_named_textbook_topic_is_not_application_even_with_a_decorative_scenario():
+    question = _question(
+        "Trong một cuộc tranh luận, có người cho rằng con người không thể nhận thức thế giới. "
+        "Lập luận này trực tiếp liên quan đến nội dung nào sau đây?",
+        "Lý luận nhận thức trả lời câu hỏi con người có khả năng nhận thức thế giới khách quan hay không.",
+        bloom="Apply",
+    )
+    assert bloom_operation_issue(question) == "SOURCE_RECALL_AS_HIGH_BLOOM"
+
+
 def test_study_direction_cannot_be_added_as_extra_high_bloom_evidence():
     question = _question(
         "Một đơn vị chọn giữa hai biện pháp bảo vệ dữ liệu. Theo tiêu chí an toàn, phương án nào phù hợp?",

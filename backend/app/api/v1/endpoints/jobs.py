@@ -126,7 +126,8 @@ async def create_generation_job(
         requested_count=payload.question_count,
         valid_count=0,
         failed_count=0,
-        provider_model=(settings.NINEROUTER_GENERATION_MODEL
+        provider_model=(settings.APIVN_GENERATION_MODEL if settings.GENERATION_PRIMARY_PROVIDER == "apivn"
+                        else settings.NINEROUTER_GENERATION_MODEL
                         if settings.GENERATION_PRIMARY_PROVIDER == "ninerouter" and settings.NINEROUTER_API_KEY
                         else settings.GEMINI_GENERATION_MODEL),
         request_config=request_config,

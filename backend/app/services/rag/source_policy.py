@@ -167,7 +167,7 @@ def _analyze_document_sources(chunks):
         seen.add(match.group(1))
         chapters.append((match.start(), match.group(1), match.group().strip()))
     excluded, study_explanations = [], []
-    if chapters and re.search(r"mục lục|table of contents", text[:chapters[0][0]], re.I):
+    if chapters and re.search(r"mục lục|table of contents|lời\s*(?:nói\s*đầu|mở\s*đầu|giới\s*thiệu|cảm\s*ơn)|chủ\s*biên|giáo\s*trình\b.{0,60}\bgồm", text[:chapters[0][0]], re.I):
         excluded.append((0, chapters[0][0]))
     for match in REVIEW.finditer(text):
         end = next((position for position, _, _ in chapters if position > match.start()), size)

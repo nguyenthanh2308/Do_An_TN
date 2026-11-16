@@ -45,6 +45,7 @@ def isolate_transport_tests_from_semantic_review(monkeypatch):
     # Semantic-gate tests opt in explicitly; legacy HTTP fixtures represent only
     # generation responses and must never accidentally call a real reviewer.
     monkeypatch.setattr(settings, "GENERATION_SEMANTIC_REVIEW_ENABLED", False)
+    monkeypatch.setattr(settings, "GENERATION_CLAIM_REVIEW_ENABLED", False)
     monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
     monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "gemini")
     monkeypatch.setattr(settings, "GEMINI_API_KEY", "unit-gemini-key")

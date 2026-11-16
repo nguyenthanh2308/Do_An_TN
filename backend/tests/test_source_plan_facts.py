@@ -245,3 +245,54 @@ def test_named_law_heading_is_not_a_rule_that_proves_an_answer():
     assert not source_is_proposition("Mối quan hệ giữa sự thay đổi về lượng và sự thay đổi về chất.")
     assert source_is_proposition("Mâu thuẫn là nguồn gốc và động lực của sự phát triển.")
     assert source_is_proposition("Quy luật bảo toàn quy định tổng năng lượng của hệ kín không đổi.")
+
+
+def test_study_objectives_and_broken_outline_lines_cannot_anchor_exam_questions():
+    assert not source_can_anchor_question("Hiểu biết được những vấn đề cơ bản về tự nhiên, xã hội.")
+    assert not source_can_anchor_question("Vai trò dân số và môi trường đối với sự phát triển xã hội.")
+    assert not source_can_anchor_question("- Để nhận thức qui luật xã hội cần có phương pháp khái quát hoá và")
+    assert source_can_anchor_question(
+        "Thực tiễn là tiêu chuẩn đánh giá tính xác thực của những kết luận nhận thức về sự vật."
+    )
+
+
+def test_bibliography_entries_are_not_subject_knowledge_anchors():
+    assert not source_can_anchor_question(
+        "Hoàng Thị Kim Quế, Một số suy nghĩ về trách nhiệm pháp lý và trách nhiệm đạo đức, "
+        "tạp chí Nhà nước và Pháp luật."
+    )
+    assert not source_can_anchor_question(
+        "4 Xem: Giáo trình Lịch sử Nhà nước và pháp luật thế giới, Trường Đại học Luật Hà Nội, Nxb."
+    )
+    assert source_can_anchor_question(
+        "Nhà nước là hiện tượng xã hội quan trọng và phức tạp trong thượng tầng chính trị pháp lý."
+    )
+
+
+def test_multidocument_reasoning_uses_rule_rich_source_and_recall_spreads_paragraphs(monkeypatch):
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+    history = _chunk(
+        "Triết học A đã mở rộng đối tượng từ nghiên cứu tự nhiên sang xã hội con người. "
+        "Bước ngoặt ấy là sự thay đổi quan trọng trong lịch sử của tư tưởng triết học."
+    )
+    history.document_id = uuid.uuid4()
+    rule = _chunk(
+        "Khi bằng chứng thực nghiệm trái với giả thuyết, nhà nghiên cứu phải sửa giả thuyết.\n\n"
+        "Thực nghiệm là tiêu chuẩn đánh giá tính đúng đắn của những giả thuyết khoa học.\n\n"
+        "Nếu dữ liệu đo thiếu điều kiện kiểm soát, kết luận chỉ có giá trị tạm thời."
+    )
+    rule.document_id = uuid.uuid4()
+    slots = allocate_questions_by_matrix(4, {"trung_binh": 50, "kha": 25, "gioi": 25}, ["MCQ"])
+    for slot in slots:
+        slot["exam_profile"] = "THEORY"
+    generator = _generator()
+    catalog = generator._build_evidence_catalog([history, rule])
+    focused = generator.plan_source_focus(slots, [history, rule])
+    for slot in focused:
+        source = catalog[slot["preferred_evidence_ids"][0]]
+        if slot["ability_level"] != "trung_binh":
+            assert source["document_id"] == rule.document_id
+    recall_quotes = [catalog[slot["preferred_evidence_ids"][0]]["evidence_quote"]
+                     for slot in focused if slot["ability_level"] == "trung_binh"]
+    assert len(set(recall_quotes)) == 2

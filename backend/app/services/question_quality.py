@@ -66,8 +66,26 @@ _DOCUMENT_METADATA = re.compile(
     r"\b(?:nội dung\s+)?bài học giả lập\b", re.IGNORECASE,
 )
 _DOCUMENT_METADATA_QUESTION = re.compile(
-    r"\b(?:tài liệu|học liệu|bài giảng|đề cương)\b.{0,150}"
-    r"\b(?:được biên soạn|nhằm mục đích|phục vụ mục đích|tên gọi)\b", re.IGNORECASE,
+    r"\b(?:tài\s*liệu|học\s*liệu|bài\s*giảng|đề\s*cương|giáo\s*trình|học\s*phần)\b.{0,150}"
+    r"\b(?:được biên soạn|nhằm mục đích|phục vụ mục đích|tên gọi|gồm bao nhiêu|mấy chương|tín chỉ|góp ý|xuất bản)\b", re.IGNORECASE,
+)
+_EDITORIAL_METADATA = re.compile(
+    r"(?:lOMoARcPSD|studocu|downloaded\s+by)"
+    r"|\b(?:lời\s*(?:nói\s*đầu|mở\s*đầu|cảm\s*ơn|giới\s*thiệu)|mục\s*lục)\b"
+    r"|\b(?:\d+\s+tín\s+chỉ|học\s+phần|giáo\s*trình|bài\s*giảng|tài\s*liệu)\b.{0,120}\b(?:gồm|không\s+tránh\s+khỏi|thiếu\s*sót|góp\s*ý|biên\s*soạn|tín\s*chỉ|cung\s*cấp|trang\s*bị|kết\s*cấu|chương\s+\d+|hợp\s+phần)\b"
+    r"|\b(?:học\s*phần\s*này|môn\s*học\s*này|chương\s*này|giáo\s*trình\s*này)\s*(?:sẽ\s*)?(?:giúp|trang\s*bị|yêu\s*cầu)\s*(?:cho\s*)?(?:người\s*học|sinh\s*viên)\b"
+    r"|\b(?:giúp\s*(?:người\s*học|sinh\s*viên)\s*(?:nâng\s*cao\s*nhận\s*thức|lý\s*giải))\b"
+    r"|\bchương\s+\d+:\s*.+?chương\s+\d+:\s*"
+    r"|\b(?:chương\s+sau\s+trong\s+hợp\s+phần|các\s+nội\s+dung\s+được\s+đề\s+cập\s+trong\s+chương)\b"
+    r"|\b(?:góp\s*ý\s*xin\s*gửi|bộ\s*môn\b.{0,60}\btrường\s+đại\s*học|khoa\b.{0,60}\btrường\s+đại\s*học)\b"
+    r"|\bchương\s+trình\s+(?:môn\s*học|giảng\s*dạy|đào\s*tạo)\b"
+    r"|\b(?:những\s+)?môn\s*khoa\s*học\s*pháp\s*lý\b"
+    r"|\bkhóa\s*luận|luận\s*văn\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_QUESTION_LIKE_PROPOSITION = re.compile(
+    r"\?|\b(?:tại\s+sao|vì\s+sao|như\s+thế\s+nào|bao\s+nhiêu|là\s+gì)\b",
+    re.IGNORECASE,
 )
 
 
@@ -87,9 +105,30 @@ def source_is_proposition(quote: str) -> bool:
     return predicate or (not bullet and body.endswith(".") and len(_words(body)) >= 6)
 
 
+def source_is_complete_proposition(quote: str) -> bool:
+    """Reject truncated lines and lesson outlines even if they contain a predicate word."""
+    body = quote.strip()
+    if _QUESTION_LIKE_PROPOSITION.search(body) or _EDITORIAL_METADATA.search(body):
+        return False
+    clean = re.sub(r"^(?:[-+•*]\s*|\d+(?:\.\d+)*[.)]?\s*)+", "", body).strip()
+    if clean and clean[0].islower():
+        return False
+    heading = re.match(r"^\s*(?:\d+[.)]?\s*)?(?:vai\s+trò|những\s+vấn\s+đề|"
+                       r"sự\s+tác\s+động\s+qua\s+lại|mối\s+quan\s+hệ)\b", body, re.IGNORECASE)
+    return (source_is_proposition(quote)
+            and not re.match(r"^(?:\d+\s+)?(?:xem\s*:|tham\s+khảo\s*:)", body, re.IGNORECASE)
+            and not re.search(r"(?:\bnxb\.|\bnhà\s+xuất\s+bản\b|\bchủ\s+biên\b|"
+                              r"\btạp\s+chí\s+nhà\s+nước\s+và\s+pháp\s+luật\b)", body, re.IGNORECASE)
+            and not re.search(r"\b(?:và|hoặc|của|để|theo|trong|với)\s*$", body, re.IGNORECASE)
+            and not (heading and not re.search(r"\b(?:là|có|gồm|bao\s+gồm|quy\s+định|dẫn\s+đến|"
+                                                   r"phụ\s+thuộc|tác\s+động)\b", body, re.IGNORECASE))
+            and not re.match(r"^\s*(?:\d+[.)]?\s*)?(?:hiểu\s+biết|thấy\s+rõ|nắm\s+vững|trình\s+bày|phân\s+tích|"
+                             r"giải\s+thích|so\s+sánh|đánh\s+giá|vận\s+dụng)\b", body, re.IGNORECASE))
+
+
 def source_can_anchor_question(quote: str) -> bool:
-    """Avoid assigning bare headings, topic lists and study directions as primary evidence."""
-    return len(quote.strip()) >= 50 and source_is_proposition(quote)
+    """Assign only substantial complete facts as primary evidence."""
+    return len(quote.strip()) >= 50 and source_is_complete_proposition(quote)
 
 
 
@@ -184,6 +223,9 @@ def bloom_operation_issue(question: GeneratedQuestion) -> str | None:
             return "SOURCE_RECALL_AS_HIGH_BLOOM"
 
     if question.question_type == "MCQ" and question.bloom_level in {"Apply", "Analyze", "Evaluate", "Create"}:
+        if re.search(r"liên\s+quan\s+(?:trực\s+tiếp\s+)?đến\s+(?:nội\s+dung|khái\s+niệm|"
+                     r"vấn\s+đề)\s+nào\b", question.stem, re.IGNORECASE):
+            return "SOURCE_RECALL_AS_HIGH_BLOOM"
         answer_terms = _content_words(question.answer_text)
         if len(answer_terms) >= 10 and len(answer_terms & _content_words(question.stem)) / len(answer_terms) >= 0.80:
             return "HIGH_BLOOM_ANSWER_RESTATES_STEM"
@@ -244,12 +286,11 @@ def evidence_answer_issue(question: GeneratedQuestion) -> str | None:
 
 def evidence_coverage_issue(question: GeneratedQuestion) -> str | None:
     """Reject severe quote/question mismatch; lexical coverage is not entailment."""
-    if question.bloom_level in {"Apply", "Analyze", "Evaluate", "Create"}:
-        supporting = [source_is_proposition(source.evidence_quote) for source in question.sources]
-        if not any(supporting):
-            return "SOURCE_ONLY_TOPIC_OUTLINE"
-        if not all(supporting):
-            return "SOURCE_HAS_TOPIC_OUTLINE"
+    supporting = [source_is_complete_proposition(source.evidence_quote) for source in question.sources]
+    if not any(supporting):
+        return "SOURCE_ONLY_TOPIC_OUTLINE"
+    if not all(supporting):
+        return "SOURCE_HAS_TOPIC_OUTLINE"
     evidence = _content_words(" ".join(source.evidence_quote for source in question.sources))
     if not evidence:
         return "EVIDENCE_CONTENT_TOO_SHORT"

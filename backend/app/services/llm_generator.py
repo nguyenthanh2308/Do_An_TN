@@ -31,6 +31,8 @@ logger = logging.getLogger(__name__)
 # instruction is always server-owned; model text and caller-supplied prose are
 # never copied into supplemental feedback.
 SEMANTIC_REPAIR_INSTRUCTIONS = {
+    "APPLICATION_FRAME_INVALID": "Build the application frame before writing the MCQ: include one rule quote, new case facts and the inferred outcome.",
+    "APPLICATION_RULE_NOT_GROUNDED": "Choose a usable rule from the supplied source, quote it verbatim and cite its evidence ID in the question.",
     "SEMANTIC_WRONG_ANSWER": "Independently solve the question and make the marked answer agree with the cited facts and all case conditions.",
     "SEMANTIC_BLOOM_MISMATCH": "Require the requested cognitive operation, not recall with a situation or a higher Bloom label. Keep the original slot's allowed Bloom levels.",
     "SEMANTIC_AMBIGUOUS_OPTIONS": "Exactly one option must be fully correct under every stated condition; make each other option demonstrably incorrect.",
@@ -38,6 +40,8 @@ SEMANTIC_REPAIR_INSTRUCTIONS = {
     "SEMANTIC_CLAIM_INSUFFICIENT": "Rewrite the explanation using only claims demonstrable from the cited evidence and explicit case facts.",
     "SEMANTIC_CLAIM_CONTRADICTED": "Remove the contradiction and regenerate the question and explanation from the cited evidence.",
     "SEMANTIC_CLAIM_INVALID_VERDICT": "Use a concise explanation with specific claims directly traceable to the cited evidence.",
+    "EVALUATE_MISSING_DECISION_CRITERIA": "State an explicit sourced criterion in the stem and provide the case facts needed to compare the alternatives under that criterion.",
+    "HIGH_BLOOM_ANSWER_RESTATES_STEM": "Require reasoning from the case and cited rule. Do not give away the conclusion in the stem.",
     "SEMANTIC_DUPLICATE_KNOWLEDGE": "Test a different knowledge relationship or cognitive operation; renaming actors does not make a new question.",
     "DUPLICATE_QUESTION": "Choose a different supported concept or relationship from the already accepted questions.",
     "DUPLICATE_SOURCE_FRAMING": "Change the knowledge tested and the question framing. A paraphrase is insufficient.",
@@ -297,7 +301,8 @@ class LLMGenerator:
             return BatchGenerationOutput(questions=[])
 
         # Mock / Offline Mode
-        if self.use_mock or (not self.api_key and not (settings.GENERATION_FALLBACK_ENABLED and settings.GROQ_API_KEY)
+        if self.use_mock or (settings.GENERATION_PRIMARY_PROVIDER != "apivn"
+                             and not self.api_key and not (settings.GENERATION_FALLBACK_ENABLED and settings.GROQ_API_KEY)
                              and not ((settings.GENERATION_PRIMARY_PROVIDER == "ninerouter"
                                        or settings.NINEROUTER_FALLBACK_ENABLED) and settings.NINEROUTER_API_KEY)):
             return self._generate_mock_questions(slots, context_chunks)
@@ -361,18 +366,32 @@ class LLMGenerator:
         for chunk_id in chunk_ids:
             document_id = getattr(chunk_map[chunk_id], "document_id", None)
             by_document.setdefault(document_id, []).append(chunk_id)
-        selected, claimed, reasoning_paragraphs = {}, set(), set()
-        chunk_load, document_load = {}, {}
+        selected, claimed, reasoning_paragraphs, used_paragraphs = {}, set(), set(), set()
+        chunk_load, document_load, evidence_load = {}, {}, {}
 
         def reasoning_score(key):
             text = catalog[key]["evidence_quote"].casefold()
-            return sum(weight for pattern, weight in (
+            score = sum(weight for pattern, weight in (
                 (r"\b(?:nếu|khi|if|when)\b", 2),
                 (r"\b(?:vì|do|khiến|dẫn đến|because|causes)\b", 3),
                 (r"\b(?:phải|không được|ngăn|giới hạn|ràng buộc|must|requires)\b", 2),
                 (r"\b(?:thay vì|so với|ưu tiên|đánh đổi|rather than)\b", 2),
-                (r"\b(?:tác động|quyết định|phụ thuộc|điều kiện|tiêu chí|mâu thuẫn)\b", 2),
+                (r"\b(?:tác động|quyết định|phụ thuộc|điều kiện|tiêu chí|tiêu chuẩn|cơ sở|"
+                 r"quan hệ\s+giữa|tương quan|mâu thuẫn)\b", 2),
             ) if re.search(pattern, text))
+            if re.search(r"\b(?:thẩm\s+quyền|xử\s+phạt|trách\s+nhiệm|nghĩa\s+vụ|điều\s+kiện|hành\s+vi|vi\s+phạm|chủ\s+thể|pháp\s+nhân|chế\s+tài|hợp\s+pháp|vô\s+hiệu)\b", text):
+                score += 3
+            if re.search(r"\b(?:khái\s+niệm|định\s+nghĩa|là\s+tổng\s+thể|khái\s+quát|nguồn\s+đã\s+dẫn|nghiên\s+cứu\s+lập\s+pháp|học\s+thuyết|nhà\s+tư\s+tưởng)\b", text):
+                score -= 6
+            if re.search(r"\b(?:khi\s+.{5,40}\b(?:phải|được|bị|thì)|nếu\s+.{5,40}\b(?:thì|phải)|trong\s+trường\s+hợp|có\s+quyền|có\s+nghĩa\s+vụ|phải\s+chịu|bị\s+xử\s+phạt|vô\s+hiệu|điều\s+kiện\s+để)\b", text):
+                score += 5
+            return score
+
+        def evaluation_score(key):
+            text = catalog[key]["evidence_quote"].casefold()
+            return reasoning_score(key) + (6 if re.search(
+                r"\b(?:tiêu\s+chuẩn|tiêu\s+chí|kiểm\s+tra|đánh\s+giá|điều\s+kiện)\b", text
+            ) else 0)
 
         packet_cache = {}
         pair_cache = {}
@@ -445,28 +464,71 @@ class LLMGenerator:
         # assignment must not force a definition-only source on a reasoning task.
         priority = {"gioi": 0, "kha": 1, "trung_binh": 2}
         for index, slot in sorted(enumerate(slots), key=lambda pair: priority[pair[1]["ability_level"]]):
+            apivn_application = (settings.GENERATION_PRIMARY_PROVIDER == "apivn"
+                                 and slot["ability_level"] == "kha"
+                                 and slot["question_type"] == "MCQ"
+                                 and slot.get("exam_profile") == "THEORY")
             if len(by_document) > 1:
-                # A long document must not consume every primary question anchor.
-                document_id = min(by_document, key=lambda key: document_load.get(key, 0))
+                # Balance only among documents with an actual relationship/rule
+                # for reasoning slots. An outline-rich document is still usable
+                # for recall, but must not displace a better reasoning source.
+                eligible_documents = list(by_document)
+                if apivn_application or slot["ability_level"] == "gioi":
+                    with_rules = [document_id for document_id, chunk_group in by_document.items()
+                                  if any(reasoning_score(key) > 0 for chunk_id in chunk_group
+                                         for key in by_chunk[chunk_id])]
+                    if with_rules:
+                        eligible_documents = with_rules
+                else:
+                    fresh_paragraph_documents = [document_id for document_id in eligible_documents
+                                                 if any(packet_for(key)[1] not in used_paragraphs
+                                                        for chunk_id in by_document[document_id]
+                                                        for key in by_chunk[chunk_id])]
+                    if fresh_paragraph_documents:
+                        eligible_documents = fresh_paragraph_documents
+                document_id = min(eligible_documents, key=lambda key: document_load.get(key, 0))
                 choices = [key for chunk_id in by_document[document_id] for key in by_chunk[chunk_id]]
             else:
                 choices = by_chunk[chunk_ids[index % len(chunk_ids)]]
-            available = [key for key in choices if key not in claimed] or choices
+            if apivn_application:
+                anchor_pool = [key for group in by_chunk.values() for key in group] if len(by_document) == 1 else choices
+                actionable = [key for key in anchor_pool if reasoning_score(key) > 0]
+                fresh_actionable = [key for key in actionable if key not in claimed]
+                if actionable:
+                    choices = fresh_actionable or actionable
+            elif slot["ability_level"] == "trung_binh":
+                fresh_paragraphs = [key for key in choices if packet_for(key)[1] not in used_paragraphs]
+                if fresh_paragraphs:
+                    choices = fresh_paragraphs
+            available = [key for key in choices if key not in claimed]
+            if not available:
+                # A short chunk must not force a repeated fact while another
+                # selected chunk still has unused material.
+                if len(by_document) == 1:
+                    choices = [key for group in by_chunk.values() for key in group]
+                available = [key for key in choices if key not in claimed] or choices
             reasoning = slot["ability_level"] != "trung_binh"
             if slot["ability_level"] == "gioi":
-                scope = [key for group in by_chunk.values() for key in group]
+                scope = (choices if len(by_document) > 1
+                         else [key for group in by_chunk.values() for key in group])
                 available = [key for key in scope if key not in claimed]
                 fresh = [key for key in available if packet_for(key)[1] not in reasoning_paragraphs]
                 available = fresh or available or scope
                 key = max(available, key=lambda item: (
-                    reasoning_score(item) + 2 * len(packet_for(item)[0])
+                    -evidence_load.get(item, 0),
+                    evaluation_score(item) + 2 * len(packet_for(item)[0])
                     - 3 * chunk_load.get(catalog[item]["chunk_id"], 0)
                     - 3 * document_load.get(getattr(chunk_map[catalog[item]["chunk_id"]], "document_id", None), 0),
                     -catalog[item]["evidence_start"]))
             else:
-                key = min(available, key=lambda item: (-reasoning_score(item) if reasoning else reasoning_score(item),
-                                                      choices.index(item)))
+                key = min(available, key=lambda item: (
+                    chunk_load.get(catalog[item]["chunk_id"], 0) if reasoning else 0,
+                    evidence_load.get(item, 0),
+                    -reasoning_score(item) if reasoning else reasoning_score(item),
+                    choices.index(item)))
             claimed.add(key)
+            used_paragraphs.add(packet_for(key)[1])
+            evidence_load[key] = evidence_load.get(key, 0) + 1
             chosen_document = getattr(chunk_map[catalog[key]["chunk_id"]], "document_id", None)
             document_load[chosen_document] = document_load.get(chosen_document, 0) + 1
             packet = [key]
@@ -498,8 +560,14 @@ class LLMGenerator:
                     "interpretation using rival assessments under a sourced criterion; omit an unsupported slot."
                 ),
             }
+            task = tasks[slot["ability_level"]]
+            if apivn_application and reasoning_score(key) > 0:
+                task = ("Prefer Apply. Use the preferred evidence as the rule. Construct a hypothetical "
+                        "with concrete facts that satisfy or fail its conditions. Ask for the resulting "
+                        "action or consequence. The correct option must follow by applying the rule, "
+                        "and must not be a definition, rule label, or paraphrase of the stem.")
             selected[index] = {**slot, "preferred_evidence_ids": [key], "supporting_evidence_ids": packet,
-                               "learning_task": tasks[slot["ability_level"]]}
+                               "learning_task": task}
 
         return [selected[index] for index in range(len(slots))]
 
@@ -730,6 +798,8 @@ class LLMGenerator:
             "Với câu tự luận, cung cấp đáp án tham khảo và rubric gợi ý. "
             "Nguồn được chia thành các đoạn trích có mã evidence_id. Mỗi câu phải chọn một hoặc nhiều mã "
             "thực sự làm căn cứ cho câu hỏi và đáp án. Chỉ trả evidence_id đã được cung cấp, không tự tạo mã. "
+            "Lời giải chỉ nêu căn cứ trực tiếp cho đáp án và suy luận cần thiết từ học liệu hoặc dữ kiện giả định đã nêu. "
+            "Không bổ sung nhận định khái quát, ngoại lệ hay sự kiện mà trích dẫn không hỗ trợ. "
             "Backend sẽ lấy nguyên văn, chunk_id và offset từ mã này; không tự chép lại hoặc đếm ký tự. "
             "Xuất kết quả theo định dạng JSON schema sau: "
             '{"questions": [{"slot_index": 1, "question_type": "...", "ability_level": "...", "bloom_level": "...", "stem": "...", "options": [...], "answer_text": "...", "explanation": "...", "rubric": [...], "sources": [{"evidence_id": "C1S1"}]}]}. '
@@ -741,9 +811,28 @@ class LLMGenerator:
         )
 
         catalog = self._build_evidence_catalog(context_chunks)
-        chunks_text = "\n".join(f"[{key}] {source['evidence_quote']}" for key, source in catalog.items())
-
         def build_payload(pending_slots, accepted_questions):
+            packets = [
+                list(dict.fromkeys(slot.get("preferred_evidence_ids", []) + slot.get("supporting_evidence_ids", [])))
+                for slot in pending_slots
+            ]
+            # Keep the original catalog for callers without source plans.
+            sent_catalog = catalog
+            if packets and all(packets):
+                if any(key not in catalog for packet in packets for key in packet):
+                    raise GenerationError("PREFERRED_EVIDENCE_MISSING", "Không tìm thấy đoạn nguồn đã chọn cho câu hỏi.")
+                sent_catalog = {key: catalog[key] for packet in packets for key in packet}
+                if settings.GEMINI_CONTEXT_NEIGHBORS:
+                    keys = list(catalog)
+                    positions = {key: index for index, key in enumerate(keys)}
+                    for packet in packets:
+                        anchor = packet[0]
+                        center = positions[anchor]
+                        radius = settings.GEMINI_CONTEXT_NEIGHBORS
+                        for neighbor in keys[max(0, center - radius):center + radius + 1]:
+                            if catalog[neighbor]["chunk_id"] == catalog[anchor]["chunk_id"]:
+                                sent_catalog[neighbor] = catalog[neighbor]
+            chunks_text = "\n".join(f"[{key}] {source['evidence_quote']}" for key, source in sent_catalog.items())
             avoid = existing_stems + [question.stem for question in accepted_questions]
             user_prompt = (
                 f"Ngôn ngữ yêu cầu: {language}\n"
@@ -753,21 +842,21 @@ class LLMGenerator:
                 f"Các phần dẫn đã sinh (chỉ để tránh trùng, KHÔNG phải học liệu căn cứ):\n"
                 f"{json.dumps(avoid, ensure_ascii=False)}\n"
             )
-            feedback = sanitize_repair_feedback(self._repair_feedback, pending_slots)
+            feedback = sanitize_repair_feedback(self._repair_feedback + self.last_diagnostics, pending_slots)
             if feedback:
                 user_prompt += f"repair_feedback:\n{json.dumps(feedback, ensure_ascii=False)}\n"
             return {
                 "contents": [{"role": "user", "parts": [{"text": f"{system_prompt}\n\n{user_prompt}"}]}],
                 "generationConfig": {"responseMimeType": "application/json",
                                      "responseSchema": GENERATION_RESPONSE_SCHEMA, "temperature": 0.2},
-            }
+            }, sent_catalog
 
         accepted: Dict[int, GeneratedQuestion] = {}
         self._primary_accepted = accepted
         deferred = set()
         pending_slots = slots
         prompt_build_started = time.monotonic()
-        payload = build_payload(pending_slots, [])
+        payload, sent_catalog = build_payload(pending_slots, [])
         prompt_build_ms = (time.monotonic() - prompt_build_started) * 1000
 
         # Retry backoff: max 3 retries (2s, 8s, 32s + jitter)
@@ -778,7 +867,7 @@ class LLMGenerator:
 
         while transient_attempt <= len(retry_delays):
             try:
-                from app.services.generation_fallback import reserve, record_response, record_request_failure
+                from app.services.generation_fallback import parse_question_json, reserve, record_response, record_request_failure
                 estimated_tokens = int(len(json.dumps(payload, ensure_ascii=False)) / 3.5 * 1.25) + 4096
                 reserve_started = time.monotonic()
                 await reserve("gemini", estimated_tokens)
@@ -804,14 +893,19 @@ class LLMGenerator:
                         if not candidates:
                             raise GenerationError("EMPTY_RESPONSE", "Gemini không trả về kết quả.")
                         try:
+                            finish_reason = candidates[0].get("finishReason", "STOP")
+                            if finish_reason in {"STOP", "MAX_TOKENS", "SAFETY", "RECITATION", "OTHER"}:
+                                generation_event["finish_reason"] = finish_reason
+                            if finish_reason != "STOP":
+                                raise ValueError("Incomplete Gemini output")
                             raw_json_str = "".join(part.get("text", "") for part in candidates[0]["content"]["parts"]
                                                    if not part.get("thought"))
-                            parsed = json.loads(raw_json_str)
+                            parsed = parse_question_json(raw_json_str)
                             if isinstance(parsed, dict) and isinstance(parsed.get("questions"), list):
                                 generation_event["parsed_candidate_count"] = len(parsed["questions"])
                             semantic_enabled = settings.GENERATION_SEMANTIC_REVIEW_ENABLED and not self.use_mock
                             review_candidates = self._validate_partial_output(
-                                parsed, pending_slots, catalog, defer_lexical=semantic_enabled)
+                                parsed, pending_slots, sent_catalog, defer_lexical=semantic_enabled)
                             generation_event["pre_review_candidate_count"] = len(review_candidates)
                             generation_event["pre_review_slot_indices"] = [
                                 question.slot_index for question in review_candidates]
@@ -861,7 +955,7 @@ class LLMGenerator:
                             repair_attempted = True
                             self.last_repair_count = 1
                             prompt_build_started = time.monotonic()
-                            payload = build_payload(pending_slots, list(accepted.values()))
+                            payload, sent_catalog = build_payload(pending_slots, list(accepted.values()))
                             prompt_build_ms = (time.monotonic() - prompt_build_started) * 1000
                             continue
                         if accepted:

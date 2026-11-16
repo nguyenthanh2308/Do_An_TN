@@ -449,6 +449,38 @@ async def test_transport_failure_never_accepts_unreviewed_questions_or_retries(m
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("recovers", [True, False])
+async def test_gemini_review_retries_503_with_bounded_backoff(monkeypatch, recovers):
+    q, gen = question(), generator()
+    gen.api_key = "unit-gemini"
+    monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
+    monkeypatch.setattr(settings, "GENERATION_CLAIM_REVIEW_ENABLED", False)
+    body = {"candidates": [{"content": {"parts": [{"text": json.dumps({"verdicts": [verdict()]})}]}}]}
+    calls = install_transport(monkeypatch, body)
+    success = review.httpx.AsyncClient.post
+
+    async def post(client, url, *, json, headers):
+        response = await success(client, url, json=json, headers=headers)
+        return response if recovers and gen.last_provider_call_count == 3 else httpx.Response(503)
+
+    waits = []
+    async def sleep(seconds):
+        waits.append(seconds)
+
+    monkeypatch.setattr(review.httpx.AsyncClient, "post", post)
+    monkeypatch.setattr(review.asyncio, "sleep", sleep)
+    if recovers:
+        assert await review.verify_candidates(gen, [q], [slot_for(q)], "gemini") == ([q], [])
+    else:
+        with pytest.raises(GenerationError, match="Provider") as caught:
+            await review.verify_candidates(gen, [q], [slot_for(q)], "gemini")
+        assert caught.value.code == "SEMANTIC_REVIEW_PROVIDER_ERROR"
+    assert waits == [2, 8]
+    assert len([call for call in calls if "payload" in call]) == 3
+    assert [event["http_status"] for event in gen.last_provider_events] == [503, 503, 200 if recovers else 503]
+
+
+@pytest.mark.asyncio
 async def test_timeout_is_bounded_and_releases_semaphore(monkeypatch):
     q, gen = question(), generator()
     monkeypatch.setattr(settings, "NINEROUTER_WALL_TIMEOUT_SECONDS", 0.01)

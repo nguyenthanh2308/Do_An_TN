@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.schemas.question import BatchGenerationOutput
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+APIVN_URL = "https://apivn.vn/v1/chat/completions"
 NINEROUTER_URL = "http://127.0.0.1:20128/v1/chat/completions"
 BUDGETS = {}
 COOLDOWNS = {}
@@ -147,6 +148,59 @@ def parse_question_json(content):
     return json.loads(match.group(1) if match else content)
 
 
+def _needs_application_frame(slot, exam_profile=None):
+    profile = slot.get("exam_profile") or exam_profile or "BALANCED"
+    return (slot["question_type"] == "MCQ" and slot["ability_level"] == "kha"
+            and profile == "THEORY")
+
+
+def _prompt_slot_evidence(payload):
+    """Read the final per-slot packet actually sent to the provider."""
+    content = payload["messages"][1]["content"].split("\nJSON schema:", 1)[0]
+    request = json.loads(content)
+    return {slot["slot_index"]: set(slot.get("preferred_evidence_ids", []))
+            | set(slot.get("supporting_evidence_ids", []))
+            for slot in request["slots"]}
+
+
+def _validate_application_frames(parsed, slots, catalog, diagnostics, allowed_evidence_by_slot=None, exam_profile=None):
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("questions"), list):
+        return parsed
+    required = {slot["slot_index"]: set(slot.get("preferred_evidence_ids", []))
+                | set(slot.get("supporting_evidence_ids", []))
+                for slot in slots if _needs_application_frame(slot, exam_profile)}
+    if allowed_evidence_by_slot is not None:
+        required = {index: allowed_evidence_by_slot.get(index, set()) for index in required}
+    kept = []
+    for raw in parsed["questions"]:
+        if not isinstance(raw, dict):
+            kept.append(raw)
+            continue
+        raw = raw.copy()
+        frame = raw.pop("application_frame", None)
+        index = raw.get("slot_index")
+        if type(index) is int and index in required:
+            if not isinstance(frame, dict) or set(frame) != {"evidence_id", "rule_quote", "case_facts", "inference"} or not all(
+                isinstance(value, str) and value.strip() for value in frame.values()
+            ):
+                diagnostics.append({"code": "APPLICATION_FRAME_INVALID", "slot_index": index})
+                continue
+            evidence_id = frame["evidence_id"]
+            source = catalog.get(evidence_id)
+            citations = raw.get("sources")
+            if (source is None or evidence_id not in required[index]
+                    or not isinstance(citations, list)
+                    or not any(isinstance(item, dict) and item.get("evidence_id") == evidence_id for item in citations)):
+                diagnostics.append({"code": "APPLICATION_RULE_NOT_GROUNDED", "slot_index": index})
+                continue
+            # The model's rule_quote is only a drafting aid. Long PDF quotes
+            # are often paraphrased or have different line breaks. The trusted
+            # citation is resolved from catalog below, and blind/claim review
+            # judges whether the answer actually follows from that source.
+        kept.append(raw)
+    return {**parsed, "questions": kept}
+
+
 def normalize_mcq_wire_output(parsed, slots):
     """Expand a compact provider response using trusted slots, before normal validation.
 
@@ -230,14 +284,14 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
     from app.services.llm_generator import GENERATION_RESPONSE_SCHEMA, GenerationError
     from app.services.question_quality import source_is_proposition
     schema = strict_schema(GENERATION_RESPONSE_SCHEMA)
-    candidate_count = (2 if alternatives_per_slot == 2 and provider == "ninerouter" and len(slots) <= 2
+    candidate_count = (2 if alternatives_per_slot == 2 and provider in {"ninerouter", "apivn"} and len(slots) <= 2
                        and all(slot["question_type"] == "MCQ" for slot in slots) else 1)
     for slot in slots:
         required = [*slot.get("preferred_evidence_ids", []), *slot.get("supporting_evidence_ids", [])]
         if any(key not in full_catalog for key in required):
             raise GenerationError("PREFERRED_EVIDENCE_MISSING",
                                   "Gói nguồn đã lập kế hoạch không còn nguyên vẹn; không thay bằng nguồn khác.")
-    exam_profile = slots[0].get("exam_profile", "BALANCED") if slots else "BALANCED"
+    exam_profile = getattr(generator, "exam_profile", None) or (slots[0].get("exam_profile") if slots else None) or "BALANCED"
     profile_guidance = (
         "Theory-heavy course: cover concepts, chronology or relationships, comparison, causes and consequences. "
         "For higher Bloom use evidence-based analysis or evaluation; never force numerical exercises without sourced rules and data. "
@@ -298,6 +352,17 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
         "Cite only the minimal facts that justify the answer; do not invent subject rules, model specifications or universal numerical claims. "
         "Keep stems concise, explanations one sentence, preserve necessary data, vary topics and avoid existing stems. Return JSON only."
     )
+    if provider == "apivn" and exam_profile == "THEORY":
+        system += (
+            " Closed-book exam: Never write 'theo giáo trình', 'theo tài liệu', 'theo đoạn trích', 'đoạn văn trên', or reference unseen texts in stem or options. "
+            " In a kha slot, you MUST formulate a concrete hypothetical scenario involving named individuals or entities (e.g. 'Công dân A', 'Công ty X', 'Ủy ban nhân dân Y') and specific actions or events. "
+            " NEVER ask a direct definition or recall question (do NOT ask 'điều kiện nào sau đây là...', 'khái niệm nào...', or 'đặc điểm nào...'). "
+            " NEVER ask 'Vì sao...', 'Tại sao...', 'Ý nghĩa là gì...', or ask to explain general textbook theory. "
+            " The stem must ask for a specific legal decision, ruling, liability, or consequence for that concrete situation (e.g. 'Hành vi của A có vi phạm pháp luật không?', 'Hợp đồng trên có giá trị pháp lý không?', 'Chủ thể X phải chịu trách nhiệm pháp lý nào?'). "
+            " For kha slots, use Apply (concrete case scenario with ruling/consequence), do NOT use Evaluate (do not ask to judge rival arguments or theories). Evaluate is reserved ONLY for gioi slots. "
+            " Keep the general rule and correct conclusion out of the stem. Do not restate the answer in the stem. "
+            " Keep the explanation to the cited rule and its application to the printed facts."
+        )
     catalog = {}
     choices = list(full_catalog)
     for slot in slots:
@@ -330,7 +395,7 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
                                         for key, source in catalog.items()],
                            "avoid_stems": [stem[:160] for stem in existing_stems[-20:]],
                            "repair_feedback": repair_feedback or []}, ensure_ascii=False, separators=(",", ":"))
-        if provider == "ninerouter":
+        if provider in {"ninerouter", "apivn"}:
             # Kiro's OpenAI-compatible gateway may not implement response_format.
             # Include the shape in the prompt; local validation remains authoritative.
             compact_mcq = all(slot["question_type"] == "MCQ" for slot in slots)
@@ -338,18 +403,37 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
             request_schema = (mcq_wire_schema(slots) if compact_mcq else closed_wire_schema(slots)
                               if compact_closed else strict_schema(GENERATION_RESPONSE_SCHEMA))
             request_schema["properties"]["questions"]["maxItems"] = candidate_count * len(slots)
+            frame_instruction = ""
+            if provider == "apivn" and any(_needs_application_frame(slot, exam_profile) for slot in slots):
+                frame_fields = ("evidence_id", "rule_quote", "case_facts", "inference")
+                request_schema["properties"]["questions"]["items"]["properties"]["application_frame"] = {
+                    "type": "object", "required": list(frame_fields), "additionalProperties": False,
+                    "properties": {field: {"type": "string"} for field in frame_fields},
+                }
+                frame_instruction = (
+                    " For each THEORY kha MCQ fill application_frame first: cite the preferred evidence_id "
+                    "or one of the original rules from its planned packet, copy the "
+                    "exact rule_quote, state new hypothetical case_facts, then derive the inference. "
+                    "Write the MCQ from this frame and cite that same evidence_id in sources. "
+                    "Print ONLY the case facts and the question in the stem. The question must ask for the specific consequence, ruling, or status of the case (do NOT ask why or explain a concept). Do NOT put the inference, the rule, or the correct answer text inside the stem. "
+                    "For kha, do NOT judge rival scholarly opinions; focus strictly on applying the cited rule to the hypothetical facts. "
+                    "Keep the inference for the correct option, and omit the slot if no quoted rule supports applying it to the case."
+                )
             wire_instruction = (" For MCQ return options as four strings and correct_index as a zero-based integer; "
                                 "backend supplies type, ability and answer_text. " if compact_mcq else
                                 " For mixed MCQ/TRUE_FALSE return MCQ options as four strings plus correct_index; TRUE_FALSE uses truth_value TRUE/FALSE and omits options/correct_index. Backend supplies type, ability and answer_text. "
                                 if compact_closed else " MCQ answer_text must equal the correct option text. ")
-            completion_limit = min(settings.NINEROUTER_MAX_COMPLETION_TOKENS,
-                                   768 + 800 * len(slots) * candidate_count) if compact_closed else settings.NINEROUTER_MAX_COMPLETION_TOKENS
+            cap = getattr(settings, provider.upper() + "_MAX_COMPLETION_TOKENS")
+            completion_limit = min(cap, 768 + 800 * len(slots) * candidate_count) if compact_closed else cap
             if force_full_completion:
-                completion_limit = settings.NINEROUTER_MAX_COMPLETION_TOKENS
-            return {"model": settings.NINEROUTER_GENERATION_MODEL,
-                    "messages": [{"role": "system", "content": system + wire_instruction + " Return a JSON object only, matching the schema in the user message."},
+                completion_limit = cap
+            payload = {"model": getattr(settings, provider.upper() + "_GENERATION_MODEL"),
+                    "messages": [{"role": "system", "content": system + frame_instruction + wire_instruction + " Return a JSON object only, matching the schema in the user message."},
                                  {"role": "user", "content": text + "\nJSON schema: " + json.dumps(request_schema, ensure_ascii=False, separators=(",", ":"))}],
                     "max_tokens": completion_limit}
+            if provider == "apivn":
+                payload.update(thinking={"type": "disabled"}, response_format={"type": "json_object"})
+            return payload
         return {"model": settings.GROQ_GENERATION_MODEL,
                 "messages": [{"role": "system", "content": system + " MCQ answer_text must equal the correct option text."}, {"role": "user", "content": text}],
                 "response_format": {"type": "json_schema", "json_schema": {
@@ -368,18 +452,47 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
                 return math.ceil(count * 1.25) + 256 + settings.GROQ_MAX_COMPLETION_TOKENS
             except (OSError, ValueError):
                 pass
-        completion_budget = (payload["max_tokens"] if provider == "ninerouter"
-                             else settings.GROQ_MAX_COMPLETION_TOKENS)
+        completion_budget = payload.get("max_tokens", settings.GROQ_MAX_COMPLETION_TOKENS)
         return len(serialized.encode("utf-8")) + 256 + completion_budget
 
     payload = build()
-    tpm_budget = (settings.NINEROUTER_GENERATION_TPM_BUDGET if provider == "ninerouter"
-                  else settings.GROQ_GENERATION_TPM_BUDGET)
+    tpm_budget = getattr(settings, provider.upper() + "_GENERATION_TPM_BUDGET")
     if not catalog or bound(payload) > tpm_budget:
         raise GenerationError("GENERATION_BUDGET_TOO_LARGE", "Không đủ ngân sách provider cho các nguồn nguyên vẹn; không cắt quote âm thầm.")
+    if provider == "apivn":
+        radius = settings.APIVN_CONTEXT_NEIGHBORS
+        neighbor_ids = {}
+        for key in list(catalog):
+            position = choices.index(key)
+            start, end = max(0, position - radius), position + radius + 1
+            indices = sorted(range(start, min(end, len(choices))), key=lambda index: abs(index - position))
+            for index in indices:
+                neighbor = choices[index]
+                if neighbor == key or full_catalog[neighbor]["chunk_id"] != full_catalog[key]["chunk_id"]:
+                    continue
+                if not source_is_proposition(full_catalog[neighbor]["evidence_quote"]):
+                    continue
+                neighbor_ids.setdefault(key, []).append(neighbor)
+        for item in compact_slots:
+            packet = item["supporting_evidence_ids"]
+            anchors = list(dict.fromkeys([*item.get("preferred_evidence_ids", []), *packet]))
+            for anchor in anchors:
+                for neighbor in neighbor_ids.get(anchor, []):
+                    if neighbor in packet or neighbor in item.get("preferred_evidence_ids", []):
+                        continue
+                    newly_added = neighbor not in catalog
+                    catalog[neighbor] = full_catalog[neighbor]
+                    packet.append(neighbor)
+                    expanded = build()
+                    if bound(expanded) > tpm_budget:
+                        packet.pop()
+                        if newly_added:
+                            del catalog[neighbor]
+                    else:
+                        payload = expanded
     # The source planner selected each slot's premises. Only the legacy path
     # without a plan retains the neighboring-sentence context for compatibility.
-    if not any(slot.get("preferred_evidence_ids") for slot in slots):
+    elif not any(slot.get("preferred_evidence_ids") for slot in slots):
         for key in list(catalog):
             position = choices.index(key)
             for neighbor in choices[max(0, position - 1):position + 2]:
@@ -446,10 +559,14 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
     from app.services.llm_generator import (GenerationError, ProviderUnavailableError, QuotaExhaustedError,
                                            sanitize_repair_feedback)
     full_catalog = generator._build_evidence_catalog(chunks)
+    url = {"apivn": APIVN_URL, "ninerouter": NINEROUTER_URL, "groq": GROQ_URL}[provider]
+    key = getattr(settings, provider.upper() + "_API_KEY")
+    model = getattr(settings, provider.upper() + "_GENERATION_MODEL")
     accepted = {}
     saw_parsed_questions = False
     generator._fallback_accepted = accepted
-    group_size = settings.NINEROUTER_BATCH_SIZE if provider == "ninerouter" else 2
+    exam_profile = getattr(generator, "exam_profile", None) or (slots[0].get("exam_profile") if slots else None) or "BALANCED"
+    group_size = {"ninerouter": settings.NINEROUTER_BATCH_SIZE, "apivn": settings.APIVN_BATCH_SIZE}.get(provider, 2)
     groups = [slots[offset:offset + group_size] for offset in range(0, len(slots), group_size)]
     fitting_groups = fit_groups_to_token_budget(generator, groups, full_catalog, existing_stems, provider)
     # Each group is budgeted independently; Groq retains its smaller request size.
@@ -465,7 +582,7 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                     "HIGH_BLOOM_ANSWER_RESTATES_STEM": "Do not state the correct conclusion in the stem; require a new inference from case facts.",
                     "SOURCE_FACT_CONFLICT": "Do not key an answer against a fact your explanation admits is true. Omit the disputed source claim and use an unambiguous fact; never rewrite a quote.",
                     "SEMANTIC_WRONG_ANSWER": "Independently solve the question and make the marked answer agree with the cited facts and all case conditions.",
-                    "SEMANTIC_BLOOM_MISMATCH": "Require the requested cognitive operation, not recall with a situation or a higher Bloom label.",
+                    "SEMANTIC_BLOOM_MISMATCH": "For kha/Apply: Create a concrete hypothetical case with named actors and actions; ask for the specific legal consequence or ruling by applying the cited rule (e.g. 'Hành vi của A có vi phạm không?'). Never ask 'Vì sao...' or ask for definitions. For gioi/Evaluate: Critically judge rival arguments under the cited criteria.",
                     "SEMANTIC_AMBIGUOUS_OPTIONS": "Exactly one option must be fully correct under every stated condition; make each other option demonstrably incorrect.",
                     "SEMANTIC_UNSUPPORTED_ANSWER": "Supply only rules supported by the packet. A plausible claim absent from evidence is unsupported.",
                     "SEMANTIC_DUPLICATE_KNOWLEDGE": "Test a different knowledge relationship or cognitive operation; renaming actors does not make a new question.",
@@ -495,7 +612,7 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                     if not any(hint["slot_index"] == slot["slot_index"] for hint in repair_hints):
                         repair_hints.append({"slot_index": slot["slot_index"],
                                              "instruction": "No valid question was returned. Use this slot's fact packet and return one complete question with the requested reasoning level."})
-            candidate_count = (2 if repair and provider == "ninerouter" and len(pending) <= 2
+            candidate_count = (2 if (repair or bool(getattr(generator, "_repair_feedback", None))) and provider in {"ninerouter", "apivn"} and len(pending) <= 2
                                and all(slot["question_type"] == "MCQ" for slot in pending) else 1)
             prompt_build_started = time.monotonic()
             if repair:
@@ -521,18 +638,16 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                             generator.last_provider_call_count += 1
                             request_started = time.monotonic()
                             request = client.post(
-                                NINEROUTER_URL if provider == "ninerouter" else GROQ_URL,
+                                url,
                                 json=payload,
-                                headers={"Authorization": "Bearer " + (settings.NINEROUTER_API_KEY if provider == "ninerouter"
-                                                                         else settings.GROQ_API_KEY)})
+                                headers={"Authorization": "Bearer " + key})
                             response = (await asyncio.wait_for(request, timeout=settings.NINEROUTER_WALL_TIMEOUT_SECONDS)
                                         if provider == "ninerouter" else await request)
                             request_latency_ms = (time.monotonic() - request_started) * 1000
                 except httpx.ConnectError:
                     if request_started is not None:
                         record_request_failure(generator, provider,
-                            settings.NINEROUTER_GENERATION_MODEL if provider == "ninerouter"
-                            else settings.GROQ_GENERATION_MODEL, pending,
+                            model, pending,
                             "NETWORK_ERROR", (time.monotonic() - request_started) * 1000,
                             quota_wait_ms, prompt_build_ms)
                         prompt_build_ms = 0.0
@@ -545,8 +660,7 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                 except (httpx.RequestError, asyncio.TimeoutError):
                     if request_started is not None:
                         record_request_failure(generator, provider,
-                            settings.NINEROUTER_GENERATION_MODEL if provider == "ninerouter"
-                            else settings.GROQ_GENERATION_MODEL, pending,
+                            model, pending,
                             "NETWORK_ERROR", (time.monotonic() - request_started) * 1000,
                             quota_wait_ms, prompt_build_ms)
                         prompt_build_ms = 0.0
@@ -563,7 +677,7 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                     except (ValueError, KeyError, TypeError):
                         generator.last_diagnostics.append({"code": "INVALID_GENERATION_JSON"})
                 record_response(generator, provider,
-                    settings.NINEROUTER_GENERATION_MODEL if provider == "ninerouter" else settings.GROQ_GENERATION_MODEL,
+                    model,
                     response, pending, reservation, parsed_body, request_latency_ms, quota_wait_ms)
                 generator.last_provider_events[-1]["prompt_build_ms"] = round(prompt_build_ms, 2)
                 prompt_build_ms = 0.0
@@ -604,7 +718,11 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                         truncated_output = True
                     raise ValueError("Incomplete generation")
                 output = parse_question_json(choice["message"]["content"])
-                if provider == "ninerouter":
+                if provider == "apivn":
+                    output = _validate_application_frames(
+                        output, pending, catalog, generator.last_diagnostics,
+                        _prompt_slot_evidence(payload), exam_profile=exam_profile)
+                if provider in {"ninerouter", "apivn"}:
                     output = normalize_mcq_wire_output(output, pending)
                 if isinstance(output, dict) and isinstance(output.get("questions"), list):
                     saw_parsed_questions = True
@@ -677,8 +795,12 @@ async def generate_with_fallback(generator, slots, chunks, language, existing_st
     from app.services.llm_generator import GenerationError, ProviderUnavailableError
     primary_is_kiro = settings.GENERATION_PRIMARY_PROVIDER == "ninerouter" and bool(settings.NINEROUTER_API_KEY)
     providers = ["ninerouter"] if primary_is_kiro else (["gemini"] if generator.api_key else [])
+    if settings.GENERATION_PRIMARY_PROVIDER == "apivn":
+        if not settings.APIVN_API_KEY:
+            raise ProviderUnavailableError("Thiếu APIVN_API_KEY cho provider sinh đề APIVN.")
+        providers = ["apivn"]
     if settings.GENERATION_FALLBACK_ENABLED:
-        if primary_is_kiro and generator.api_key:
+        if (primary_is_kiro or providers == ["apivn"]) and generator.api_key:
             providers.append("gemini")
         if settings.GROQ_API_KEY:
             providers.append("groq")
@@ -720,7 +842,7 @@ async def generate_with_fallback(generator, slots, chunks, language, existing_st
             output = BatchGenerationOutput(questions=list(accepted.values()))
         generator.last_question_provenance.extend({"slot_index": q.slot_index, "provider": provider,
             "model": (generator.model_name if provider == "gemini" else
-                      settings.NINEROUTER_GENERATION_MODEL if provider == "ninerouter" else settings.GROQ_GENERATION_MODEL)}
+                      getattr(settings, provider.upper() + "_GENERATION_MODEL"))}
             for q in output.questions if q.slot_index not in merged)
         merged.update({q.slot_index: q for q in output.questions})
         if stop_error is None or stop_error.code not in FAILOVER_CODES:

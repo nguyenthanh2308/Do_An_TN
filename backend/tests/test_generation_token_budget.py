@@ -42,6 +42,64 @@ def test_prompt_contains_only_planned_premises_not_adjacent_fact():
     assert set(scoped_catalog) == {"E1"}
 
 
+def test_apivn_neighbor_evidence_is_assigned_only_to_its_source_packet(monkeypatch):
+    monkeypatch.setattr(settings, "APIVN_CONTEXT_NEIGHBORS", 2)
+    slots, catalog = _planned(3)
+    catalog["E3"]["chunk_id"] = uuid.uuid4()
+    payload, scoped, _ = generation_fallback.compact_payload(
+        None, [slots[0], slots[2]], catalog, [], provider="apivn")
+    request = json.loads(payload["messages"][1]["content"].split("\nJSON schema:", 1)[0])
+    assert set(scoped) == {"E1", "E2", "E3"}
+    assert request["slots"][0]["supporting_evidence_ids"] == ["E1", "E2"]
+    assert request["slots"][1]["supporting_evidence_ids"] == ["E3"]
+
+
+def test_apivn_application_frame_uses_trusted_citation_and_allows_model_paraphrase():
+    slots, catalog = _planned(2)
+    for slot in slots:
+        slot.update(exam_profile="THEORY", ability_level="kha")
+    frame = {"evidence_id": "E1", "rule_quote": catalog["E1"]["evidence_quote"],
+             "case_facts": "Tình huống mới", "inference": "Kết quả vận dụng"}
+    rows = {"questions": [
+        {"slot_index": 1, "application_frame": frame, "sources": [{"evidence_id": "E1"}]},
+        {"slot_index": 2, "application_frame": frame, "sources": [{"evidence_id": "E1"}]},
+        {"slot_index": 2, "application_frame": {**frame, "evidence_id": "E2"},
+         "sources": [{"evidence_id": "E2"}]},
+    ]}
+    diagnostics = []
+    output = generation_fallback._validate_application_frames(rows, slots, catalog, diagnostics)
+    assert output == {"questions": [
+        {"slot_index": 1, "sources": [{"evidence_id": "E1"}]},
+        {"slot_index": 2, "sources": [{"evidence_id": "E2"}]},
+    ]}
+    assert diagnostics == [{"code": "APPLICATION_RULE_NOT_GROUNDED", "slot_index": 2}]
+
+
+def test_application_frame_accepts_sent_neighbor_but_rejects_other_slot(monkeypatch):
+    monkeypatch.setattr(settings, "APIVN_CONTEXT_NEIGHBORS", 2)
+    slots, catalog = _planned(3)
+    catalog["E3"]["chunk_id"] = uuid.uuid4()
+    for slot in slots:
+        slot.update(exam_profile="THEORY", ability_level="kha",
+                    allowed_bloom_levels=["Apply", "Analyze"])
+    active = [slots[0], slots[2]]
+    payload, scoped, _ = generation_fallback.compact_payload(
+        None, active, catalog, [], provider="apivn")
+    packets = generation_fallback._prompt_slot_evidence(payload)
+    assert packets == {1: {"E1", "E2"}, 3: {"E3"}}
+    frame = {"evidence_id": "E2", "rule_quote": catalog["E2"]["evidence_quote"],
+             "case_facts": "Tình huống mới", "inference": "Kết quả suy ra"}
+    rows = {"questions": [
+        {"slot_index": 1, "application_frame": frame, "sources": [{"evidence_id": "E2"}]},
+        {"slot_index": 3, "application_frame": frame, "sources": [{"evidence_id": "E2"}]},
+    ]}
+    diagnostics = []
+    validated = generation_fallback._validate_application_frames(
+        rows, active, scoped, diagnostics, packets)
+    assert validated == {"questions": [{"slot_index": 1, "sources": [{"evidence_id": "E2"}]}]}
+    assert diagnostics == [{"code": "APPLICATION_RULE_NOT_GROUNDED", "slot_index": 3}]
+
+
 def test_small_closed_batch_reserves_less_output_than_full_five_slot_batch():
     slots, catalog = _planned(5)
     small, small_catalog, small_bound = generation_fallback.compact_payload(

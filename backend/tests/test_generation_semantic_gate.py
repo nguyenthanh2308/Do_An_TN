@@ -75,7 +75,7 @@ def verdict(candidate_id=1, *, kind="MCQ", truth="TRUE", bloom="Remember", **cha
 def is_review(payload):
     if "generationConfig" in payload:
         return "verdicts" in payload["generationConfig"]["responseSchema"]["properties"]
-    if "response_format" in payload:
+    if "json_schema" in payload.get("response_format", {}):
         return payload["response_format"]["json_schema"]["name"] == "question_review"
     return "\"verdicts\"" in payload["messages"][-1]["content"].split("\nJSON schema:")[-1]
 
@@ -115,6 +115,41 @@ def provider_response(payload, body):
         envelope = {"choices": [{"finish_reason": "stop", "message": {"content": content}}],
                     "usage": {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150}}
     return httpx.Response(200, json=envelope)
+
+
+@pytest.mark.asyncio
+async def test_apivn_repairs_only_explanation_then_checks_claims_again(monkeypatch):
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+    monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
+    monkeypatch.setattr(settings, "APIVN_API_KEY", "unit-apivn-secret")
+    monkeypatch.setattr(settings, "GENERATION_CLAIM_REVIEW_ENABLED", True)
+    generator, source = LLMGenerator(api_key="unit-gemini-secret"), chunk()
+    rewritten = "Khóa chính định danh duy nhất một hàng."
+
+    def respond(purpose, payload, call):
+        if call == 1:
+            return {"questions": [mcq()]}
+        if call == 2:
+            return {"verdicts": [verdict()]}
+        if call == 4:
+            return {"verdicts": [{"candidate_id": 1, "explanation": rewritten}]}
+        item = review_data(payload)["candidates"][0]
+        if call == 5:
+            assert item["explanation"] == rewritten
+        return {"verdicts": [{"candidate_id": 1, "claims": [{
+            "claim": "Định danh hàng", "status": "SUPPORTED" if call == 5 else "NOT_ENOUGH_INFO",
+            "evidence_id": "E1", "quote": source.content,
+        }]}]}
+
+    calls = transport(monkeypatch, respond)
+    result = await generator.generate_questions([slot()], [source])
+    assert len(calls) == 5
+    assert len(result.questions) == 1
+    assert result.questions[0].explanation == rewritten
+    assert result.questions[0].answer_text == mcq()["answer_text"]
+    assert [e.get("review_stage") for e in generator.last_provider_events] == [
+        None, "blind_answer", "claims", "explanation_repair", "claims",
+    ]
 
 
 def transport(monkeypatch, respond):
@@ -229,11 +264,14 @@ async def test_review_transport_failure_preserves_only_already_reviewed_peer(mon
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("provider", ["ninerouter", "groq", "gemini"])
+@pytest.mark.parametrize("provider", ["ninerouter", "groq", "gemini", "apivn"])
 async def test_real_provider_path_reviews_blindly_and_releases_shared_semaphore(monkeypatch, provider):
     generator, source = LLMGenerator(api_key="unit-gemini-secret"), chunk()
     generator.provider_semaphore = asyncio.Semaphore(1)
-    if provider == "gemini":
+    if provider == "apivn":
+        monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+        monkeypatch.setattr(settings, "APIVN_API_KEY", "unit-apivn-secret")
+    elif provider == "gemini":
         monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "gemini")
     elif provider == "groq":
         monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "gemini")
@@ -258,6 +296,10 @@ async def test_real_provider_path_reviews_blindly_and_releases_shared_semaphore(
     output = await asyncio.wait_for(generator.generate_questions([slot()], [source]), timeout=2)
     assert len(output.questions) == 1
     assert [item["purpose"] for item in calls] == ["generation", "review"]
+    if provider == "apivn":
+        assert {item["url"] for item in calls} == {"https://apivn.vn/v1/chat/completions"}
+        assert {item["payload"]["model"] for item in calls} == {"deepseek-v4.1-flash"}
+        assert all(item["payload"]["response_format"] == {"type": "json_object"} for item in calls)
     assert generator.provider_semaphore._value == 1
     assert generator.last_provider_call_count == 2
     assert [item["provider"] for item in generator.last_provider_events] == [provider, provider]
