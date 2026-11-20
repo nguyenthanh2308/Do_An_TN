@@ -11,11 +11,12 @@ REVIEW = re.compile(
     r"(?:câu hỏi ôn tập(?:\s+và bài tập)?|bài tập(?:\s+ôn tập)?|review questions|exercises)\s*[:.]?\s*$")
 
 
-SOURCE_POLICY_VERSION = "study-guide-declarative-2026-11-05-v3"
+SOURCE_POLICY_VERSION = "study-guide-declarative-2026-11-17-v6"
 SOURCE_POLICY_SUMMARY = {
     "review_default": "excluded",
     "study_guide_exception": "declarative prose only after an explicit Gợi ý nghiên cứu heading",
     "questions_options_answer_keys": "excluded, including subsequent answer paragraphs",
+    "lesson_plan_student_answers_and_objectives": "excluded by line; teacher explanations remain eligible",
     "answer_block_reset": "next explicit study-guide heading or new chapter",
     "document_isolation": True,
 }
@@ -53,6 +54,30 @@ _DECLARATIVE_PREDICATE = re.compile(
     r"đối\s+lập\s+với|khác\s+với|tạo\s+ra|làm\s+thay\s+đổi|chuyển\s+hóa|chuyển\s+hoá|định\s+danh|tham\s+chiếu|"
     r"is|are|causes|requires|uses|includes|consists|allows)\b",
     re.IGNORECASE,
+)
+
+_LESSON_PLAN_SAMPLE = re.compile(
+    r"(?im)^[ \t|]*(?:[-+*•][ \t]*)?(?:HS|học\s+sinh)[ \t]+[^\n]*(?:\n|$)"
+    r"|^[ \t|]*(?:[-+*•][ \t]*)?(?:đại\s+diện\s+nhóm|nhóm\s+khác|cả\s+lớp)\b[^\n]*(?:\n|$)"
+    r"|^[ \t|]*(?:[-+*•][ \t]*)?GV[ \t]+(?:yêu\s+cầu|hỏi|giao\s+nhiệm\s+vụ)\b[^\n]*(?:\n|$)"
+    r"|^[ \t|]*(?:[-+*•][ \t]*)?(?:mục\s+tiêu|chăm\s+chỉ|trách\s+nhiệm|"
+    r"giải\s+quyết\s+vấn\s+đề\s+và\s+sáng\s+tạo|tích\s+hợp[^:\n]*)\s*:[^\n]*(?:\n|$)"
+)
+# DOCX tables can flatten a teacher activity and a student sample answer onto
+# one line, separated by a pipe. The line-start pattern above misses that case.
+_INLINE_STUDENT_SAMPLE = re.compile(
+    r"\|[ \t]*(?:[-+*•][ \t]*)?(?:HS|học\s+sinh|đại\s+diện\s+nhóm|nhóm\s+khác|cả\s+lớp)\b[^|\n]*",
+    re.IGNORECASE,
+)
+_LEARNING_OUTCOME = re.compile(
+    r"(?im)^[ \t|]*(?:[-+*•][ \t]*)?"
+    r"(?:kể|nêu|trình\s+bày|nhận\s+xét(?:\s+và\s+giải\s+thích)?|mô\s+tả|"
+    r"xác\s+định|phân\s+tích|giải\s+thích|so\s+sánh|vận\s+dụng|"
+    r"đưa\s+ra|chỉ\s+ra|hiểu|biết)\s+được\b[^\n]*(?:\n|$)"
+)
+_TEACHER_EXPLANATION_PREFIX = re.compile(
+    r"(?im)^[ \t|]*(?:[-+*•][ \t]*)?(?:sau\s+khi\s+HS\s+trình\s+bày,\s*)?"
+    r"GV\s+(?:chốt|mở\s+rộng|nhấn\s+mạnh|kết\s+luận\s+hoạt\s+động)\s*:\s*"
 )
 
 
@@ -173,6 +198,13 @@ def _analyze_document_sources(chunks):
         end = next((position for position, _, _ in chapters if position > match.start()), size)
         excluded.append((match.start(), end))
         study_explanations.extend(_study_explanation_ranges(text, match.start(), end))
+    # Lesson plans often embed expected student replies outside a review section.
+    # Keep the teacher's actual explanation, but never treat a sample reply or
+    # activity objective as independent subject knowledge.
+    lesson_samples = [(match.start(), match.end()) for pattern in (
+        _LESSON_PLAN_SAMPLE, _INLINE_STUDENT_SAMPLE, _LEARNING_OUTCOME)
+                      for match in pattern.finditer(text)]
+    teacher_prefixes = [(match.start(), match.end()) for match in _TEACHER_EXPLANATION_PREFIX.finditer(text)]
     policy = {}
     for chunk in ordered:
         begin, end = chunk.char_start, chunk.char_start + len(chunk.content)
@@ -190,6 +222,17 @@ def _analyze_document_sources(chunks):
             ranges = updated
         ranges.extend((max(begin, left), min(end, right)) for left, right in study_explanations
                       if left < end and right > begin)
+        for left, right in lesson_samples + teacher_prefixes:
+            updated = []
+            for a, b in ranges:
+                if right <= a or left >= b:
+                    updated.append((a, b))
+                else:
+                    if a < left:
+                        updated.append((a, left))
+                    if right < b:
+                        updated.append((right, b))
+            ranges = updated
         merged = []
         for left, right in sorted(ranges):
             if not text[left:right].strip():

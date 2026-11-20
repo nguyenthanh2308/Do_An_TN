@@ -23,15 +23,45 @@ from app.models.question import Question
 from app.models.question_source import QuestionSource
 from app.schemas.question import GeneratedQuestion, allocate_questions_by_matrix
 from app.schemas.job import generation_document_ids
-from app.services.llm_generator import LLMGenerator, QuotaExhaustedError, llm_generator, sanitize_repair_feedback
+from app.services.llm_generator import (GenerationError, LLMGenerator, QuotaExhaustedError,
+                                        llm_generator, sanitize_repair_feedback)
 from app.services.rag import source_policy
 from app.services.rag.budget import token_budget_manager
 from app.services.rag.retriever import broad_retriever, ContextNotFoundError, IndexInconsistentError
-from app.services.question_quality import source_framing_duplicate
+from app.services.question_quality import source_can_anchor_question, source_framing_duplicate
 from app.services.verifier import DuplicateCheckError, EvidenceVerifier
 
 logger = logging.getLogger(__name__)
 GLOBAL_JOB_SEMAPHORE = asyncio.Semaphore(1)
+
+
+def ensure_source_coverage(generator: LLMGenerator, chunks: list[DocumentChunk], requested: int) -> None:
+    """Reject a paper that would need to recycle unsupported or repeated facts."""
+    catalog = generator._build_evidence_catalog(chunks)
+    anchors = {" ".join(source["evidence_quote"].casefold().split())
+               for source in catalog.values()
+               if source_can_anchor_question(source["evidence_quote"])}
+    # Small quizzes can test a rich fact from more than one angle. This guard
+    # only rejects large papers whose selected evidence is plainly sparse.
+    if requested >= 10 and len(anchors) * 2 < requested:
+        raise GenerationError(
+            "INSUFFICIENT_SOURCE_COVERAGE",
+            f"Học liệu đã chọn chỉ có {len(anchors)} mệnh đề kiến thức ứng viên cho {requested} câu. "
+            "Hãy thêm bài giảng có giải thích quy tắc, quan hệ và ví dụ, hoặc giảm số câu.")
+
+
+def failed_source_focus_quotes(slots, accepted_slots, rejection_by_slot, catalog) -> list[str]:
+    """Rotate evidence only when the failure points to a bad source or Bloom task."""
+    rotate_source_codes = {
+        "SEMANTIC_CLAIM_INSUFFICIENT", "SEMANTIC_UNSUPPORTED_ANSWER",
+        "SEMANTIC_BLOOM_MISMATCH", "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+        "SOURCE_HAS_TOPIC_OUTLINE", "EVALUATE_MISSING_DECISION_CRITERIA",
+    }
+    return [catalog[key]["evidence_quote"]
+            for slot in slots
+            if slot["slot_index"] not in accepted_slots
+            and rotate_source_codes & rejection_by_slot.get(slot["slot_index"], {}).keys()
+            for key in slot.get("preferred_evidence_ids", []) if key in catalog]
 
 
 def compute_request_hash(payload_dict: Dict[str, Any]) -> str:
@@ -255,11 +285,13 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                 for candidate, chunk in zip(selected, chunks):
                     if "generation_allowed_ranges" in candidate.metadata:
                         chunk.generation_allowed_ranges = candidate.metadata["generation_allowed_ranges"]
+                ensure_source_coverage(generator, chunks, total)
             except Exception as exc:
                 logger.error(f"Context preparation failed: {exc}", exc_info=True)
                 job.status = "FAILED"
                 job.error_code = getattr(exc, "code", "RETRIEVAL_FAILED")
-                job.error_message = "Không thể chuẩn bị ngữ cảnh sinh đề. Vui lòng kiểm tra học liệu/chỉ mục và thử lại."
+                job.error_message = (str(exc) if getattr(exc, "code", None) == "INSUFFICIENT_SOURCE_COVERAGE"
+                                     else "Không thể chuẩn bị ngữ cảnh sinh đề. Vui lòng kiểm tra học liệu/chỉ mục và thử lại.")
                 job.completed_at = datetime.now(timezone.utc)
                 stage_timings_ms["retrieval"] = (time.monotonic() - retrieval_started) * 1000
                 stage_timings_ms["run_wall"] = (time.monotonic() - run_started_monotonic) * 1000
@@ -281,8 +313,10 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
         correct_positions = _mcq_answer_positions(slots)
         existing_stems = []
         used_quotes = []
+        failed_focus_quotes = []
         planning_started = time.monotonic()
         slots = generator.plan_source_focus(slots, chunks)
+        evidence_catalog = generator._build_evidence_catalog(chunks)
         stage_timings_ms["planning"] = (time.monotonic() - planning_started) * 1000
         source_plan = [{key: slot[key] for key in (
             "slot_index", "question_type", "ability_level", "allowed_bloom_levels",
@@ -301,18 +335,23 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
         stop_error = None
         cancelled = False
 
-        # Give partial papers one final pass in smaller batches.
+        # APIVN often returns a plausible but ungrounded first candidate for a
+        # reasoning slot. Give a large paper two more source-rotating passes,
+        # confined to unresolved slots; retain every evidence and answer gate.
         batch_size = (settings.NINEROUTER_BATCH_SIZE
                       if settings.GENERATION_PRIMARY_PROVIDER == "ninerouter" and settings.NINEROUTER_API_KEY else 5)
-        for generation_round in range(3):
+        round_limit = (7 if total >= 10 else 5) if settings.GENERATION_PRIMARY_PROVIDER == "apivn" else 3
+        unproductive_rescue_rounds = 0
+        for generation_round in range(round_limit):
             pending = [slot for slot in slots if slot["slot_index"] not in accepted_slots]
             if not pending or stop_error or cancelled:
                 break
-            final_rescue = generation_round == 2
+            final_rescue = generation_round >= 2
             if final_rescue and not accepted_slots:
                 break
+            accepted_before_round = len(accepted_slots)
             if generation_round:
-                pending = generator.plan_source_focus(pending, chunks, used_quotes)
+                pending = generator.plan_source_focus(pending, chunks, used_quotes + failed_focus_quotes)
             current_batch_size = (1 if len(pending) <= 2 else min(2, batch_size)) if final_rescue else batch_size
             for offset in range(0, len(pending), current_batch_size):
                 batch_slots = pending[offset:offset+current_batch_size]
@@ -428,6 +467,18 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                 if stop_error:
                     break
 
+            # A source/Bloom failure needs a different fact in the next round.
+            # A wrong answer with sound evidence instead needs a corrected
+            # answer on the same fact, so do not rotate for that case.
+            failed_focus_quotes.extend(failed_source_focus_quotes(
+                pending, accepted_slots, rejection_by_slot, evidence_catalog))
+            if final_rescue:
+                unproductive_rescue_rounds = (0 if len(accepted_slots) > accepted_before_round
+                                              else unproductive_rescue_rounds + 1)
+                if unproductive_rescue_rounds >= 3:
+                    logger.info("Generation rescue stopped after three rounds without a valid question")
+                    break
+
         async with get_session_factory()() as db:
             job = await db.get(GenerationJob, job_id)
             stage_timings_ms["run_wall"] = (time.monotonic() - run_started_monotonic) * 1000
@@ -447,7 +498,17 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                 else:
                     job.status = "PARTIAL_FAILED" if job.valid_count else "FAILED"
                     job.error_code = getattr(stop_error, "code", None) or ("PARTIAL_RESULTS" if job.valid_count else "NO_VALID_QUESTIONS")
-                    job.error_message = f"Đã lưu {job.valid_count}/{total} câu hợp lệ; các câu còn thiếu chưa vượt qua kiểm chứng."
+                    missing_abilities = Counter(slot["ability_level"] for slot in slots
+                                                if slot["slot_index"] not in accepted_slots)
+                    ability_names = {"trung_binh": "Trung bình", "kha": "Khá", "gioi": "Giỏi"}
+                    missing_summary = ", ".join(
+                        f"{ability_names[level]} {missing_abilities[level]}"
+                        for level in ("trung_binh", "kha", "gioi") if missing_abilities[level])
+                    job.error_message = (
+                        f"Đã lưu {job.valid_count}/{total} câu hợp lệ; còn thiếu {missing_summary}. "
+                        "Các câu này chưa vượt qua kiểm chứng. Hãy chọn thêm học liệu có phần giảng giải, "
+                        "quy tắc và ví dụ phù hợp, hoặc giảm số câu/mức năng lực yêu cầu."
+                    )
                     if job.error_code == "SEMANTIC_REVIEW_PROVIDER_ERROR":
                         job.error_message = (
                             f"Đã lưu {job.valid_count}/{total} câu hợp lệ. "

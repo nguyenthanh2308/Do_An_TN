@@ -91,6 +91,26 @@ def test_semantic_deferral_keeps_bloom_mismatch_hard_rejection():
     assert generator.last_diagnostics[-1]["code"] == "INVALID_QUESTION_SCHEMA"
 
 
+@pytest.mark.parametrize("stem,answer", [
+    ("Anh A bị xử phạt vi phạm hành chính. Đây là loại vi phạm pháp luật nào?",
+     "Vi phạm hành chính."),
+    ("Anh A bị kỷ luật khiển trách vì trái nội quy. Đây là loại vi phạm pháp luật nào?",
+     "Vi phạm kỷ luật, vì trái nội quy."),
+])
+def test_classification_stem_revealing_correct_category_cannot_be_apply(stem, answer):
+    quote = "Vi phạm hành chính và vi phạm kỷ luật là hai loại vi phạm khác nhau theo quy định."
+    question = GeneratedQuestion.model_validate({
+        "slot_index": 1, "question_type": "MCQ", "ability_level": "kha", "bloom_level": "Apply",
+        "stem": stem, "options": [{"text": text, "is_correct": index == 0}
+                            for index, text in enumerate([answer, "Vi phạm hình sự.",
+                                                         "Vi phạm dân sự.", "Không có vi phạm."])],
+        "answer_text": answer, "explanation": "Phân loại theo quy định.", "rubric": [],
+        "sources": [{"chunk_id": uuid.UUID(int=1), "evidence_quote": quote,
+                     "evidence_start": 0, "evidence_end": len(quote)}],
+    })
+    assert bloom_operation_issue(question) == "HIGH_BLOOM_ANSWER_RESTATES_STEM"
+
+
 def _verdict(**changes):
     return {"candidate_id": 1, "option_verdicts": [], "statement_truth": "TRUE",
             "actual_bloom": "Analyze", "grounded": True, "self_contained": True,

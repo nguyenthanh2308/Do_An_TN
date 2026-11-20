@@ -6,7 +6,10 @@ import pytest
 
 from app.schemas.question import allocate_questions_by_matrix
 from app.services.llm_generator import LLMGenerator
+from app.services.llm_generator import GenerationError
+from app.services.job_runner import ensure_source_coverage, failed_source_focus_quotes
 from app.services.question_quality import source_can_anchor_question
+from app.core.config import settings
 
 
 def _chunk(content, index=0, start=0):
@@ -41,6 +44,81 @@ def test_blank_line_outline_does_not_swallow_a_usable_declarative_fact():
     focused = generator.plan_source_focus([slot], [chunk])[0]
     assert catalog[focused["preferred_evidence_ids"][0]]["evidence_quote"] == fact
     _assert_exact_offsets(catalog, [chunk])
+
+
+def test_study_objectives_and_topic_headings_cannot_anchor_questions():
+    excluded = (
+        "Khẳng định vai trò của sản xuất đối với sự tồn tại và phát triển của xã hội.",
+        "Nắm được nội dung cơ bản của qui luật quan hệ sản xuất phù hợp với lực lượng sản xuất.",
+        "Biết vận dụng học thuyết hình thái kinh tế - xã hội vào xây dựng chủ nghĩa xã hội.",
+        "Sản xuất vật chất - cơ sở của sự tồn tại và phát triển xã hội.",
+        "Biện chứng của lực lượng sản xuất và quan hệ sản xuất.",
+    )
+    assert all(not source_can_anchor_question(item) for item in excluded)
+    assert source_can_anchor_question(
+        "Lực lượng sản xuất quyết định quan hệ sản xuất thông qua sự phát triển của công cụ lao động.")
+
+
+def test_outline_heavy_chapter_fails_before_expensive_ten_question_generation():
+    chunk = _chunk(
+        "Lý luận hình thái kinh tế - xã hội đem lại quan niệm khoa học về xã hội.\n\n"
+        "Lý luận này giúp phê phán quan điểm duy tâm về xã hội.\n\n"
+        "Nắm được nội dung cơ bản của qui luật quan hệ sản xuất.\n\n"
+        "Biện chứng của lực lượng sản xuất và quan hệ sản xuất.")
+    with pytest.raises(GenerationError) as error:
+        ensure_source_coverage(_generator(), [chunk], 10)
+    assert error.value.code == "INSUFFICIENT_SOURCE_COVERAGE"
+    ensure_source_coverage(_generator(), [chunk], 1)
+
+
+def test_apivn_theory_kha_accepts_analysis_of_sourced_relationship(monkeypatch):
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+    chunk = _chunk(
+        "Lực lượng sản xuất quyết định quan hệ sản xuất trong quá trình phát triển xã hội. "
+        "Quan hệ sản xuất tác động trở lại lực lượng sản xuất khi điều kiện kinh tế thay đổi.")
+    slot = {"slot_index": 1, "question_type": "MCQ", "ability_level": "kha",
+            "allowed_bloom_levels": ["Apply", "Analyze"], "exam_profile": "THEORY"}
+    task = _generator().plan_source_focus([slot], [chunk])[0]["learning_task"].casefold()
+    assert "analy" in task
+    assert "legal ruling" not in task
+
+
+def test_apivn_apply_prefers_explicit_rule_over_vague_commentary(monkeypatch):
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+    vague = _chunk(
+        "Tuy nhiên, cần phải chú ý là không phải khi nào kết quả mà chủ thể vi phạm "
+        "đạt được trong thực tế cũng trùng với mục đích ban đầu."
+    )
+    rule = _chunk(
+        "Trong trường hợp các văn bản quy phạm pháp luật do cùng một cơ quan ban hành "
+        "có quy định khác nhau về cùng một vấn đề thì áp dụng quy định của văn bản ban hành sau.",
+        index=1,
+    )
+    slot = {"slot_index": 1, "question_type": "MCQ", "ability_level": "kha",
+            "allowed_bloom_levels": ["Apply", "Analyze"], "exam_profile": "THEORY"}
+    generator = _generator()
+    focus = generator.plan_source_focus([slot], [vague, rule])[0]
+    chosen = generator._build_evidence_catalog([vague, rule])[focus["preferred_evidence_ids"][0]]
+    assert chosen["chunk_id"] == rule.id
+
+
+def test_apivn_apply_rescue_moves_to_new_chunk_after_used_fact(monkeypatch):
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+    used_fact = "Nếu lượng mưa tăng, mực nước sông dâng và vùng trũng có nguy cơ ngập."
+    old_topic = _chunk(
+        used_fact + "\n\n"
+        "Khi mực nước sông dâng cao, khu vực ven sông chịu tác động của ngập lụt."
+    )
+    new_topic = _chunk(
+        "Khi độ dốc địa hình tăng, tốc độ dòng chảy tăng và quá trình xói mòn mạnh hơn.",
+        index=1,
+    )
+    slot = {"slot_index": 1, "question_type": "MCQ", "ability_level": "kha",
+            "allowed_bloom_levels": ["Apply", "Analyze"], "exam_profile": "THEORY"}
+    generator = _generator()
+    focus = generator.plan_source_focus([slot], [old_topic, new_topic], used_quotes=[used_fact])[0]
+    chosen = generator._build_evidence_catalog([old_topic, new_topic])[focus["preferred_evidence_ids"][0]]
+    assert chosen["chunk_id"] == new_topic.id
 
 
 def test_review_section_stays_excluded_across_chunks_until_next_chapter():
@@ -254,6 +332,83 @@ def test_study_objectives_and_broken_outline_lines_cannot_anchor_exam_questions(
     assert source_can_anchor_question(
         "Thực tiễn là tiêu chuẩn đánh giá tính xác thực của những kết luận nhận thức về sự vật."
     )
+
+
+def test_lesson_plan_sample_answers_are_excluded_but_teacher_explanation_remains():
+    from app.services.rag.source_policy import analyze_sources
+
+    sample = "| - HS trả lời: Vùng có mùa đông lạnh, ít mưa và mùa hạ nóng, mưa nhiều."
+    objective = "- Mục tiêu: Nêu được đặc điểm khí hậu của vùng Đồng bằng Bắc Bộ."
+    explanation = "- GV chốt: Khí hậu vùng Đồng bằng Bắc Bộ có sự phân hóa theo mùa rõ rệt."
+    chunk = _chunk(sample + "\n" + objective + "\n" + explanation)
+    ranges = analyze_sources([chunk])[chunk.id]["generation_allowed_ranges"]
+    allowed = "".join(chunk.content[left:right] for left, right in ranges)
+
+    assert "HS trả lời" not in allowed
+    assert "Mục tiêu" not in allowed
+    assert "Khí hậu vùng Đồng bằng Bắc Bộ có sự phân hóa theo mùa rõ rệt." in allowed
+    assert "GV chốt" not in allowed
+    assert not source_can_anchor_question(sample)
+    assert not source_can_anchor_question(objective)
+    assert source_can_anchor_question(explanation)
+
+
+def test_lesson_plan_classroom_steps_cannot_become_evidence():
+    from app.services.rag.source_policy import analyze_sources
+
+    steps = "| - Đại diện nhóm trình bày; nhóm khác lắng nghe, nhận xét và bổ sung."
+    explanation = ("- Sau khi HS trình bày, GV mở rộng: Sông Hồng có lượng phù sa lớn, "
+                   "góp phần bồi đắp nên đồng bằng màu mỡ.")
+    chunk = _chunk(steps + "\n" + explanation)
+    ranges = analyze_sources([chunk])[chunk.id]["generation_allowed_ranges"]
+    allowed = "".join(chunk.content[left:right] for left, right in ranges)
+    assert "Đại diện nhóm" not in allowed
+    assert "Sau khi HS trình bày" not in allowed
+    assert "Sông Hồng có lượng phù sa lớn" in allowed
+    assert not source_can_anchor_question(steps)
+
+
+def test_inline_table_student_reply_cannot_become_evidence():
+    from app.services.rag.source_policy import analyze_sources
+
+    chunk = _chunk(
+        "- GV mời HS trình bày kết quả. | - HS trình bày: Địa hình bằng phẳng thuận lợi cho giao thông.\n\n"
+        "- GV chốt: Địa hình thấp, bằng phẳng tạo thuận lợi cho giao thông và cư trú."
+    )
+    ranges = analyze_sources([chunk])[chunk.id]["generation_allowed_ranges"]
+    allowed = "".join(chunk.content[left:right] for left, right in ranges)
+    assert "HS trình bày:" not in allowed
+    assert "Địa hình thấp, bằng phẳng tạo thuận lợi" in allowed
+
+
+def test_lesson_learning_outcomes_are_not_source_facts():
+    from app.services.rag.source_policy import analyze_sources
+
+    objectives = (
+        "I. YÊU CẦU CẦN ĐẠT\n"
+        "- Kể được tên một số dân tộc ở vùng Đồng bằng Bắc Bộ.\n"
+        "- Nhận xét và giải thích được sự phân bố dân cư qua bản đồ.\n"
+        "- Đưa ra được một số biện pháp bảo vệ thiên nhiên.\n\n"
+    )
+    fact = "Vùng Đồng bằng Bắc Bộ có nhiều khu dân cư và hoạt động nông nghiệp phát triển."
+    chunk = _chunk(objectives + fact)
+    ranges = analyze_sources([chunk])[chunk.id]["generation_allowed_ranges"]
+    allowed = "".join(chunk.content[left:right] for left, right in ranges)
+    assert "Kể được" not in allowed
+    assert "giải thích được" not in allowed
+    assert "Đưa ra được" not in allowed
+    assert fact in allowed
+
+
+def test_rescue_rotates_source_for_unsupported_bloom_but_keeps_source_for_wrong_answer():
+    catalog = {"C1S1": {"evidence_quote": "First fact"},
+               "C2S1": {"evidence_quote": "Second fact"}}
+    slots = [{"slot_index": 1, "preferred_evidence_ids": ["C1S1"]},
+             {"slot_index": 2, "preferred_evidence_ids": ["C2S1"]}]
+    rejected = {1: {"SEMANTIC_CLAIM_INSUFFICIENT": 1},
+                2: {"SEMANTIC_WRONG_ANSWER": 1}}
+    assert failed_source_focus_quotes(slots, set(), rejected, catalog) == ["First fact"]
+    assert failed_source_focus_quotes(slots, {1}, rejected, catalog) == []
 
 
 def test_bibliography_entries_are_not_subject_knowledge_anchors():

@@ -171,6 +171,8 @@ def transport(monkeypatch, respond):
             body = respond(purpose, json, len(calls))
             if isinstance(body, BaseException):
                 raise body
+            if isinstance(body, httpx.Response):
+                return body
             return provider_response(json, body)
 
     monkeypatch.setattr(fallback.httpx, "AsyncClient", Client)
@@ -261,6 +263,29 @@ async def test_review_transport_failure_preserves_only_already_reviewed_peer(mon
     assert [item["purpose"] for item in calls] == ["generation", "review", "generation", "review"]
     assert generator.last_provider_call_count == 4
     assert "PRIVATE_PROVIDER_ERROR" not in json.dumps(generator.last_provider_events)
+
+
+@pytest.mark.asyncio
+async def test_apivn_review_retries_one_transient_503_without_accepting_unreviewed_question(monkeypatch):
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+    monkeypatch.setattr(settings, "APIVN_API_KEY", "unit-apivn-secret")
+    generator, source = LLMGenerator(api_key="unit-gemini-secret"), chunk()
+    async def no_delay(_):
+        return None
+    monkeypatch.setattr(semantic_verifier.asyncio, "sleep", no_delay)
+
+    def respond(purpose, _payload, call):
+        if purpose == "generation":
+            return {"questions": [mcq()]}
+        if call == 2:
+            return httpx.Response(503, json={"error": {"message": "temporarily unavailable"}})
+        return {"verdicts": [verdict()]}
+
+    calls = transport(monkeypatch, respond)
+    output = await generator.generate_questions([slot()], [source])
+    assert [item["purpose"] for item in calls] == ["generation", "review", "review"]
+    assert len(output.questions) == 1
+    assert [event.get("http_status") for event in generator.last_provider_events] == [200, 503, 200]
 
 
 @pytest.mark.asyncio

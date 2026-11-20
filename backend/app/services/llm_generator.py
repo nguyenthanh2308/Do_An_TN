@@ -350,6 +350,8 @@ class LLMGenerator:
         """Spread topics and reserve rules/causes for reasoning slots, without a size threshold."""
         used = {" ".join(quote.casefold().split()) for quote in (used_quotes or [])}
         catalog = self._build_evidence_catalog(chunks)
+        used_chunk_ids = {source["chunk_id"] for source in catalog.values()
+                          if " ".join(source["evidence_quote"].casefold().split()) in used}
         chunk_map = {chunk.id: chunk for chunk in chunks}
         by_chunk = {}
         seen = set()
@@ -385,6 +387,20 @@ class LLMGenerator:
                 score -= 6
             if re.search(r"\b(?:khi\s+.{5,40}\b(?:phải|được|bị|thì)|nếu\s+.{5,40}\b(?:thì|phải)|trong\s+trường\s+hợp|có\s+quyền|có\s+nghĩa\s+vụ|phải\s+chịu|bị\s+xử\s+phạt|vô\s+hiệu|điều\s+kiện\s+để)\b", text):
                 score += 5
+            return score
+
+        def application_score(key):
+            """Prefer a usable condition and outcome over commentary mentioning a condition."""
+            text = catalog[key]["evidence_quote"].casefold()
+            score = reasoning_score(key)
+            if re.search(r"\b(?:nếu|trong\s+trường\s+hợp)\b.{5,180}\b(?:thì|áp\s+dụng|phải|được|bị)\b", text):
+                score += 8
+            elif re.search(r"\bkhi\b.{5,120}\b(?:thì|phải|được|bị|dẫn\s+đến)\b", text):
+                score += 6
+            elif re.search(r"\b(?:vì|do)\b.{5,120}\b(?:nên|dẫn\s+đến|khiến)\b", text):
+                score += 5
+            if re.search(r"\b(?:không\s+phải\s+khi\s+nào|điều\s+kiện\s+nhất\s+định|cần\s+chú\s+ý)\b", text):
+                score -= 9
             return score
 
         def evaluation_score(key):
@@ -468,6 +484,7 @@ class LLMGenerator:
                                  and slot["ability_level"] == "kha"
                                  and slot["question_type"] == "MCQ"
                                  and slot.get("exam_profile") == "THEORY")
+            single_document_application = apivn_application and len(by_document) == 1
             if len(by_document) > 1:
                 # Balance only among documents with an actual relationship/rule
                 # for reasoning slots. An outline-rich document is still usable
@@ -492,7 +509,13 @@ class LLMGenerator:
                 choices = by_chunk[chunk_ids[index % len(chunk_ids)]]
             if apivn_application:
                 anchor_pool = [key for group in by_chunk.values() for key in group] if len(by_document) == 1 else choices
-                actionable = [key for key in anchor_pool if reasoning_score(key) > 0]
+                if single_document_application:
+                    fresh_chunks = [key for key in anchor_pool
+                                    if catalog[key]["chunk_id"] not in used_chunk_ids]
+                    if fresh_chunks:
+                        anchor_pool = fresh_chunks
+                actionable = [key for key in anchor_pool if (application_score(key) if single_document_application
+                                                            else reasoning_score(key)) > 0]
                 fresh_actionable = [key for key in actionable if key not in claimed]
                 if actionable:
                     choices = fresh_actionable or actionable
@@ -522,9 +545,11 @@ class LLMGenerator:
                     -catalog[item]["evidence_start"]))
             else:
                 key = min(available, key=lambda item: (
+                    -(application_score(item) >= 8) if single_document_application else 0,
                     chunk_load.get(catalog[item]["chunk_id"], 0) if reasoning else 0,
                     evidence_load.get(item, 0),
-                    -reasoning_score(item) if reasoning else reasoning_score(item),
+                    -(application_score(item) if single_document_application else reasoning_score(item))
+                    if reasoning else reasoning_score(item),
                     choices.index(item)))
             claimed.add(key)
             used_paragraphs.add(packet_for(key)[1])
@@ -562,10 +587,12 @@ class LLMGenerator:
             }
             task = tasks[slot["ability_level"]]
             if apivn_application and reasoning_score(key) > 0:
-                task = ("Prefer Apply. Use the preferred evidence as the rule. Construct a hypothetical "
-                        "with concrete facts that satisfy or fail its conditions. Ask for the resulting "
-                        "action or consequence. The correct option must follow by applying the rule, "
-                        "and must not be a definition, rule label, or paraphrase of the stem.")
+                task = ("Use the preferred evidence for Apply or Analyze, whichever operation its content supports. "
+                        "Apply a sourced rule or causal relationship to discriminating facts in a new concrete case; "
+                        "or Analyze how two sourced facts interact when their relation is explicit in the packet. "
+                        "Ask for the consequence, status or interaction without naming the subject's answer in the stem. "
+                        "Use only outcomes relevant to the subject; do not force numerical exercises without sourced data. "
+                        "The correct option must require reasoning, not recall a definition or paraphrase the stem.")
             selected[index] = {**slot, "preferred_evidence_ids": [key], "supporting_evidence_ids": packet,
                                "learning_task": task}
 

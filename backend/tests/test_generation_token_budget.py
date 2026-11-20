@@ -54,6 +54,18 @@ def test_apivn_neighbor_evidence_is_assigned_only_to_its_source_packet(monkeypat
     assert request["slots"][1]["supporting_evidence_ids"] == ["E3"]
 
 
+def test_apivn_does_not_expand_a_fact_packet_with_study_objectives(monkeypatch):
+    monkeypatch.setattr(settings, "APIVN_CONTEXT_NEIGHBORS", 2)
+    slots, catalog = _planned(2)
+    catalog["E2"]["evidence_quote"] = (
+        "Nắm được nội dung cơ bản của qui luật quan hệ sản xuất phù hợp với lực lượng sản xuất.")
+    payload, scoped, _ = generation_fallback.compact_payload(
+        None, slots[:1], catalog, [], provider="apivn")
+    request = json.loads(payload["messages"][1]["content"].split("\nJSON schema:", 1)[0])
+    assert {item["evidence_id"] for item in request["evidence"]} == {"E1"}
+    assert set(scoped) == {"E1"}
+
+
 def test_apivn_application_frame_uses_trusted_citation_and_allows_model_paraphrase():
     slots, catalog = _planned(2)
     for slot in slots:
@@ -73,6 +85,19 @@ def test_apivn_application_frame_uses_trusted_citation_and_allows_model_paraphra
         {"slot_index": 2, "sources": [{"evidence_id": "E2"}]},
     ]}
     assert diagnostics == [{"code": "APPLICATION_RULE_NOT_GROUNDED", "slot_index": 2}]
+
+
+def test_theory_apply_prompt_works_for_conceptual_sources():
+    slots, catalog = _planned(1)
+    slots[0].update(exam_profile="THEORY", ability_level="kha",
+                    allowed_bloom_levels=["Apply", "Analyze"])
+    payload, _, _ = generation_fallback.compact_payload(
+        None, slots, catalog, [], provider="apivn")
+    instruction = payload["messages"][0]["content"].casefold()
+    assert "specific legal decision" not in instruction
+    assert "trách nhiệm pháp lý" not in instruction
+    assert "new concrete case" in instruction
+    assert "causal" in instruction
 
 
 def test_application_frame_accepts_sent_neighbor_but_rejects_other_slot(monkeypatch):

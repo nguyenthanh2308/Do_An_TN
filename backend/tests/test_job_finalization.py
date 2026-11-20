@@ -22,9 +22,13 @@ runner = importlib.import_module("app.services.job_runner")
 @pytest.mark.asyncio
 @pytest.mark.parametrize("force_finalize_error", [False, True])
 @pytest.mark.parametrize("requested_count", [4, 5])
+@pytest.mark.parametrize("provider,expected_calls", [("gemini", 4), ("apivn", 8)])
 async def test_partial_job_closes_and_compacts_order_without_uuid_sort_collision(
     monkeypatch, clean_tables, create_test_teacher, db_session, force_finalize_error, requested_count,
+    provider, expected_calls,
 ):
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", provider)
     document = Document(
         id=uuid.uuid4(), owner_id=create_test_teacher.id, title="Finalization QA",
         file_type="txt", file_path="synthetic", file_size_bytes=300,
@@ -65,6 +69,18 @@ async def test_partial_job_closes_and_compacts_order_without_uuid_sort_collision
             super().__init__(use_mock=True)
             self.calls = 0
             self.batches = []
+            self.initial_failed_quote = None
+            self.replan_quotes = []
+
+        def plan_source_focus(self, slots, context_chunks, used_quotes=None):
+            focused = super().plan_source_focus(slots, context_chunks, used_quotes)
+            if used_quotes is None:
+                catalog = self._build_evidence_catalog(context_chunks)
+                first = next(slot for slot in focused if slot["slot_index"] == 1)
+                self.initial_failed_quote = catalog[first["preferred_evidence_ids"][0]]["evidence_quote"]
+            else:
+                self.replan_quotes.append(list(used_quotes))
+            return focused
 
         async def generate_questions(self, slots, context_chunks, language="vi", **_):
             self.calls += 1
@@ -121,8 +137,11 @@ async def test_partial_job_closes_and_compacts_order_without_uuid_sort_collision
     assert job.status == "PARTIAL_FAILED"
     assert (job.valid_count, job.failed_count, job.progress_percent) == (2, requested_count - 2, 100)
     assert job.error_code == ("GENERATION_INTERNAL_ERROR" if force_finalize_error else "PARTIAL_RESULTS")
+    if not force_finalize_error:
+        assert f"Trung bình {requested_count - 2}" in job.error_message
     assert job.completed_at is not None
-    assert generator.calls == 4
+    assert generator.calls == expected_calls
+    assert generator.replan_quotes
     assert generator.batches[-2:] == ([[1], [4]] if requested_count == 4 else [[1, 4], [5]])
     questions = (await db_session.execute(
         select(Question).where(Question.exam_id == exam_id).order_by(Question.order_index)

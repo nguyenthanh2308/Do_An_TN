@@ -68,6 +68,7 @@ def fake_provider_settings(monkeypatch):
     monkeypatch.setattr(review.tiktoken, "get_encoding", lambda _: SimpleNamespace(
         encode=lambda value, **_: list(value.encode("utf-8"))[:len(value) // 4]))
     monkeypatch.setattr(settings, "GENERATION_QUOTA_PACING_ENABLED", False)
+    monkeypatch.setattr(settings, "GENERATION_CLAIM_REVIEW_ENABLED", False)
     monkeypatch.setattr(settings, "NINEROUTER_API_KEY", "unit-router-secret")
     monkeypatch.setattr(settings, "GROQ_API_KEY", "unit-groq-secret")
     monkeypatch.setattr(settings, "NINEROUTER_GENERATION_TPM_BUDGET", 100000)
@@ -396,6 +397,55 @@ async def test_claim_gate_runs_after_blind_answer_review(monkeypatch, status, re
     assert [event["review_stage"] for event in gen.last_provider_events] == ["blind_answer", "claims"]
     assert accepted == ([] if expected else [q])
     assert [diagnostic["code"] for diagnostic in diagnostics] == ([expected] if expected else [])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("claim_status,expected_calls,expected_code", [
+    ("NOT_ENOUGH_INFO", 4, "SEMANTIC_CLAIM_INSUFFICIENT"),
+    ("CONTRADICTED", 2, "SEMANTIC_CLAIM_CONTRADICTED"),
+])
+async def test_apivn_unproven_explanation_stays_rejected_after_bounded_repair(
+    monkeypatch, claim_status, expected_calls, expected_code,
+):
+    q, gen = question(), generator()
+    monkeypatch.setattr(settings, "GENERATION_CLAIM_REVIEW_ENABLED", True)
+    monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
+    monkeypatch.setattr(settings, "APIVN_API_KEY", "unit-apivn-key")
+    calls = []
+    encode_json = json.dumps
+
+    class Client:
+        def __init__(self, **_):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def post(self, _url, *, json, headers):
+            assert headers["Authorization"] == "Bearer unit-apivn-key"
+            instruction = json["messages"][0]["content"]
+            calls.append(instruction)
+            if instruction.startswith("Rewrite only"):
+                result = {"verdicts": [{"candidate_id": 1, "explanation": "Unsupported aside remains."}]}
+            elif instruction.startswith("Audit the explanation"):
+                result = {"verdicts": [{"candidate_id": 1, "claims": [{
+                    "claim": "Answer justification", "status": claim_status,
+                    "evidence_id": "E1" if claim_status == "CONTRADICTED" else "",
+                    "quote": q.sources[0].evidence_quote if claim_status == "CONTRADICTED" else "",
+                }]}]}
+            else:
+                result = {"verdicts": [verdict()]}
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop",
+                "message": {"content": encode_json(result)}}]})
+
+    monkeypatch.setattr(review.httpx, "AsyncClient", Client)
+    accepted, diagnostics = await review.verify_candidates(gen, [q], [slot_for(q)], "apivn")
+    assert len(calls) == expected_calls
+    assert accepted == []
+    assert diagnostics[0]["code"] == expected_code
 
 
 @pytest.mark.asyncio

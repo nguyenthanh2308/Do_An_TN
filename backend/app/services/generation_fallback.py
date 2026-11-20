@@ -282,7 +282,7 @@ def closed_wire_schema(slots):
 def compact_payload(generator, slots, full_catalog, existing_stems, provider="groq", repair_feedback=None,
                     alternatives_per_slot=1, force_full_completion=False):
     from app.services.llm_generator import GENERATION_RESPONSE_SCHEMA, GenerationError
-    from app.services.question_quality import source_is_proposition
+    from app.services.question_quality import source_can_anchor_question, source_is_proposition
     schema = strict_schema(GENERATION_RESPONSE_SCHEMA)
     candidate_count = (2 if alternatives_per_slot == 2 and provider in {"ninerouter", "apivn"} and len(slots) <= 2
                        and all(slot["question_type"] == "MCQ" for slot in slots) else 1)
@@ -338,6 +338,10 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
         "Remember tests facts; Understand explains why/how, not a definition under another label. "
         "Apply uses a new concrete case; Analyze reasons over interacting facts. Evaluate critically judges new arguments "
         "or interpretations, or compares real trade-offs under explicit criteria/constraints. "
+        "For Apply, print case facts that change the result and require the student to use a sourced relation to infer an outcome; "
+        "a named person asking which taught role, basis or factor applies is still recall or comprehension. "
+        "For Analyze, require an inference about how at least two facts interact; do not list the relationship in the stem and ask the student to repeat it. "
+        "For Evaluate, print a new disputable claim and a decision criterion, then ask which assessment is justified; keep the winning assessment out of the stem. "
         + evaluation_guidance +
         "Do not repeat proposal labels, put the winning conclusion in the stem, or call a simple rule lookup Evaluate. "
         "MCQ: four distinct plausible options, exactly one correct; no labels A/B inside option text. "
@@ -355,11 +359,12 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
     if provider == "apivn" and exam_profile == "THEORY":
         system += (
             " Closed-book exam: Never write 'theo giáo trình', 'theo tài liệu', 'theo đoạn trích', 'đoạn văn trên', or reference unseen texts in stem or options. "
-            " In a kha slot, you MUST formulate a concrete hypothetical scenario involving named individuals or entities (e.g. 'Công dân A', 'Công ty X', 'Ủy ban nhân dân Y') and specific actions or events. "
+            " In a kha slot, use Apply on a new concrete case with discriminating conditions, or Analyze a sourced causal relationship between interacting facts. Use only outcomes relevant to the subject. "
+            " A story followed by 'vai trò/cơ sở/yếu tố nào' is insufficient when the answer merely names a relationship already stated in the stem or source. "
             " NEVER ask a direct definition or recall question (do NOT ask 'điều kiện nào sau đây là...', 'khái niệm nào...', or 'đặc điểm nào...'). "
             " NEVER ask 'Vì sao...', 'Tại sao...', 'Ý nghĩa là gì...', or ask to explain general textbook theory. "
-            " The stem must ask for a specific legal decision, ruling, liability, or consequence for that concrete situation (e.g. 'Hành vi của A có vi phạm pháp luật không?', 'Hợp đồng trên có giá trị pháp lý không?', 'Chủ thể X phải chịu trách nhiệm pháp lý nào?'). "
-            " For kha slots, use Apply (concrete case scenario with ruling/consequence), do NOT use Evaluate (do not ask to judge rival arguments or theories). Evaluate is reserved ONLY for gioi slots. "
+            " The stem must ask for a consequence, status or justified interaction under the cited subject relationship. "
+            " For kha slots, use Apply or Analyze according to the evidence; do NOT use Evaluate (judging rival arguments or theories). Evaluate is reserved ONLY for gioi slots. "
             " Keep the general rule and correct conclusion out of the stem. Do not restate the answer in the stem. "
             " Keep the explanation to the cited rule and its application to the printed facts."
         )
@@ -415,8 +420,8 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
                     "or one of the original rules from its planned packet, copy the "
                     "exact rule_quote, state new hypothetical case_facts, then derive the inference. "
                     "Write the MCQ from this frame and cite that same evidence_id in sources. "
-                    "Print ONLY the case facts and the question in the stem. The question must ask for the specific consequence, ruling, or status of the case (do NOT ask why or explain a concept). Do NOT put the inference, the rule, or the correct answer text inside the stem. "
-                    "For kha, do NOT judge rival scholarly opinions; focus strictly on applying the cited rule to the hypothetical facts. "
+                    "Print ONLY case facts and the question in the stem. For Apply ask for a consequence or status under the cited rule; for Analyze ask how explicitly related facts or causes interact. Do NOT put the inference, rule, or correct answer text inside the stem. "
+                    "For kha, do NOT judge rival scholarly opinions; keep the task at Apply or Analyze using the cited relation. "
                     "Keep the inference for the correct option, and omit the slot if no quoted rule supports applying it to the case."
                 )
             wire_instruction = (" For MCQ return options as four strings and correct_index as a zero-based integer; "
@@ -470,7 +475,7 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
                 neighbor = choices[index]
                 if neighbor == key or full_catalog[neighbor]["chunk_id"] != full_catalog[key]["chunk_id"]:
                     continue
-                if not source_is_proposition(full_catalog[neighbor]["evidence_quote"]):
+                if not source_can_anchor_question(full_catalog[neighbor]["evidence_quote"]):
                     continue
                 neighbor_ids.setdefault(key, []).append(neighbor)
         for item in compact_slots:
@@ -582,7 +587,7 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                     "HIGH_BLOOM_ANSWER_RESTATES_STEM": "Do not state the correct conclusion in the stem; require a new inference from case facts.",
                     "SOURCE_FACT_CONFLICT": "Do not key an answer against a fact your explanation admits is true. Omit the disputed source claim and use an unambiguous fact; never rewrite a quote.",
                     "SEMANTIC_WRONG_ANSWER": "Independently solve the question and make the marked answer agree with the cited facts and all case conditions.",
-                    "SEMANTIC_BLOOM_MISMATCH": "For kha/Apply: Create a concrete hypothetical case with named actors and actions; ask for the specific legal consequence or ruling by applying the cited rule (e.g. 'Hành vi của A có vi phạm không?'). Never ask 'Vì sao...' or ask for definitions. For gioi/Evaluate: Critically judge rival arguments under the cited criteria.",
+                    "SEMANTIC_BLOOM_MISMATCH": "For kha: Apply a cited rule to a concrete case with discriminating facts, or Analyze interacting facts whose relation is explicitly sourced. Use a subject-relevant outcome and do not restate the answer in the stem. For gioi/Evaluate: Critically judge rival arguments under the cited criteria.",
                     "SEMANTIC_AMBIGUOUS_OPTIONS": "Exactly one option must be fully correct under every stated condition; make each other option demonstrably incorrect.",
                     "SEMANTIC_UNSUPPORTED_ANSWER": "Supply only rules supported by the packet. A plausible claim absent from evidence is unsupported.",
                     "SEMANTIC_DUPLICATE_KNOWLEDGE": "Test a different knowledge relationship or cognitive operation; renaming actors does not make a new question.",

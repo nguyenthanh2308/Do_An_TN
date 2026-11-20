@@ -41,12 +41,17 @@ def _content_words(value: str) -> set[str]:
 
 _SOURCE_PREDICATE = re.compile(
     r"\b(?:là|có|gồm|bao gồm|được|giúp|gây|dẫn đến|xảy ra|khiến|quy định|"
-    r"quyết định|phụ thuộc|sử dụng|mô tả|giải thích|cho phép|tăng|giảm|khi|nếu|"
+    r"quyết định|phụ thuộc|sử dụng|mô tả|giải thích|cho phép|đem lại|vạch rõ|tăng|giảm|khi|nếu|"
     r"vì|do|nên|is|are|can|allows|causes|requires|uses|includes|consists|when|if|because)\b",
     re.IGNORECASE,
 )
 _STUDY_DIRECTION = re.compile(
-    r"^(?:nghiên cứu chương này|sinh viên cần|mục đích|yêu cầu(?:\s*:|\s+(?:sinh viên|người học|học viên|hãy))|đứng trên lập trường|"
+    r"^(?:nghiên cứu chương này|sinh viên cần|mục đích|mục\s+tiêu\s*:|"
+    r"(?:chăm\s+chỉ|trách\s+nhiệm|giải\s+quyết\s+vấn\s+đề\s+và\s+sáng\s+tạo|tích\s+hợp[^:]*)\s*:|"
+    r"(?:xác\s+định|nhận\s+biết|nêu|trình\s+bày)\s+được\b|"
+    r"(?:HS|học\s+sinh)\s+|GV\s+(?:yêu\s+cầu|hỏi|giao\s+nhiệm\s+vụ)\b|"
+    r"(?:đại\s+diện\s+nhóm|nhóm\s+khác|cả\s+lớp)\b|"
+    r"yêu cầu(?:\s*:|\s+(?:sinh viên|người học|học viên|hãy))|đứng trên lập trường|"
     r"hãy\s|trình bày\s|nêu\s|phân tích\s|gợi ý nghiên cứu)", re.IGNORECASE,
 )
 _TOPIC_FRAGMENT = re.compile(
@@ -95,7 +100,7 @@ def source_is_proposition(quote: str) -> bool:
     if not lines:
         return False
     bullet = bool(re.match(r"^[-+•]", lines[-1]))
-    body = re.sub(r"^(?:[-+•]\s*|\d+(?:\.\d+)*\.?\s*)", "", lines[-1]).strip()
+    body = re.sub(r"^(?:\|\s*|[-+•]\s*|\d+(?:\.\d+)*\.?\s*)+", "", lines[-1]).strip()
     if (_STUDY_DIRECTION.search(body) or _DOCUMENT_METADATA.search(body)
             or re.match(r"^(?:chương|chapter)\b", body, re.IGNORECASE)):
         return False
@@ -112,6 +117,17 @@ def source_is_complete_proposition(quote: str) -> bool:
         return False
     clean = re.sub(r"^(?:[-+•*]\s*|\d+(?:\.\d+)*[.)]?\s*)+", "", body).strip()
     if clean and clean[0].islower():
+        return False
+    if re.search(r"\blà\s+(?:một|các|những)\s+(?:quá\s+trình|hệ\s+thống|mối\s+quan\s+hệ)\s*$",
+                 clean, re.IGNORECASE):
+        return False
+    if re.match(r"^(?:biện\s+chứng\s+(?:của|giữa)|sản\s+xuất\s+vật\s+chất\s*-\s*cơ\s+sở\s+của)\b",
+                clean, re.IGNORECASE) and not re.search(
+                    r"\b(?:là|có|quyết\s+định|tác\s+động|phản\s+ánh|quy\s+định)\b", clean,
+                    re.IGNORECASE):
+        return False
+    if re.match(r"^(?:khẳng\s+định\s+vai\s+trò|nắm\s+được|hiểu\s+được|"
+                r"biết\s+vận\s+dụng|nhận\s+thức\s+được)\b", clean, re.IGNORECASE):
         return False
     heading = re.match(r"^\s*(?:\d+[.)]?\s*)?(?:vai\s+trò|những\s+vấn\s+đề|"
                        r"sự\s+tác\s+động\s+qua\s+lại|mối\s+quan\s+hệ)\b", body, re.IGNORECASE)
@@ -223,6 +239,16 @@ def bloom_operation_issue(question: GeneratedQuestion) -> str | None:
             return "SOURCE_RECALL_AS_HIGH_BLOOM"
 
     if question.question_type == "MCQ" and question.bloom_level in {"Apply", "Analyze", "Evaluate", "Create"}:
+        # A classification item cannot test application when its stem already
+        # names the very legal category selected by the correct option. This
+        # happened in real 15/20-question papers despite the semantic judge.
+        answer_label = question.answer_text.split(",", 1)[0].strip().rstrip(".")
+        category = re.fullmatch(r"vi\s+phạm\s+(hành\s+chính|kỷ\s+luật|hình\s+sự|dân\s+sự)",
+                                answer_label, re.IGNORECASE)
+        if (category and re.search(r"\bloại\s+vi\s+phạm\b", question.stem, re.IGNORECASE)
+                and re.search(r"\b" + re.escape(category.group(1)) + r"\b", question.stem,
+                              re.IGNORECASE)):
+            return "HIGH_BLOOM_ANSWER_RESTATES_STEM"
         if re.search(r"liên\s+quan\s+(?:trực\s+tiếp\s+)?đến\s+(?:nội\s+dung|khái\s+niệm|"
                      r"vấn\s+đề)\s+nào\b", question.stem, re.IGNORECASE):
             return "SOURCE_RECALL_AS_HIGH_BLOOM"
