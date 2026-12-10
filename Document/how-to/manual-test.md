@@ -76,7 +76,7 @@ Những ca sau cần fixture/injection hoặc bài kiểm thử có kiểm soát
 - Gọi API sai owner, truy cập admin bằng token teacher, xuất DRAFT trực tiếp qua API.
 - Gửi lại Idempotency-Key, sửa/duyệt với `expected_updated_at` cũ và kiểm tra xung đột.
 
-Xem [kế hoạch phase 7](../planning/IMPLEMENTATION_PLAN.md), [báo cáo đồng bộ](../reports/REPORT_DONG_BO.md) và [evidence](../evidence/).
+Xem [kế hoạch phase 7](../planning/IMPLEMENTATION_PLAN.md), [báo cáo đồng bộ](../reports/REPORT_DONG_BO.md) và [evidence](../evidence).
 Kiểm thử tự động chỉ được chạy khi `TEST_DATABASE_URL` trỏ vào database test riêng; fixture có thao tác xóa dữ liệu test.
 
 ## Ghi nhận kết quả

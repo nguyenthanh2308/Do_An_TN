@@ -38,7 +38,7 @@ Cosine chỉ xếp hạng ứng viên. Khả năng trả lời theo nguồn vẫ
 
 Hồi quy backend trên bản cuối: **421 passed, 1 skipped, 13 subtests passed** trong 55,14 giây. Đây là thời gian chạy pytest. Regression mới xác nhận quote ngoài catalog bị loại trước reviewer.
 
-Kết quả live cũ xem [báo cáo nhiều học liệu](history/MULTI_DOCUMENT_GENERATION_REPORT_20261105.md) và [pilot tối ưu](history/GENERATION_SPEED_QUALITY_PROGRESS_20261110.md). Pilot 10/11 lỗi provider và không tạo câu, nên không dùng để đo độ đúng. Chưa có phép đo Gemini-only trước/sau, gold labels giảng viên, precision/recall hoặc chi phí trên mỗi câu được duyệt.
+Kết quả live cũ xem [báo cáo nhiều học liệu](MULTI_DOCUMENT_GENERATION_REPORT_20261105.md) và [pilot tối ưu](GENERATION_SPEED_QUALITY_PROGRESS_20261110.md). Pilot 10/11 lỗi provider và không tạo câu, nên không dùng để đo độ đúng. Chưa có phép đo Gemini-only trước/sau, gold labels giảng viên, precision/recall hoặc chi phí trên mỗi câu được duyệt.
 
 ## F. Phần còn mở
 

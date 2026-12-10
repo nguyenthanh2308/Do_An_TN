@@ -21,7 +21,7 @@ Smoke số học công khai tới cùng route Claude cũng HTTP 500. Cần kiể
 | --- | --- | --- |
 | Đã chốt đặc tả | Chủ dự án xác nhận nhiều nguồn; cho phép đoạn giảng giải trong Gợi ý nghiên cứu, vẫn loại câu hỏi/đáp án mẫu; chọn giữ Claude kiểm chứng | [Addendum 05/11](../../specifications/changes/MULTI_DOCUMENT_EXAMS_20261105.md). Chưa hợp nhất Word; không tự suy ra GVHD đã duyệt lại bổ sung này |
 | Đã code | API `document_ids`, hai bảng liên kết, RAG theo owner/tập nguồn, ngân sách theo tài liệu, tên nguồn tại citation, policy v3, review giấu key/Bloom, feedback đúng slot và pin Claude | Đã triển khai trên máy; generation dự phòng giữ như trước, lỗi giám khảo không tự đổi giám khảo |
-| Đã test | **397 passed, 1 skipped, 13 subtests**, build FE đạt; 11 ca browser API giả lập; browser thật upload sáu nguồn → tạo job → xem đề/nguồn; migration QA và digest dữ liệu cũ giữ nguyên | [JUnit](../../evidence/multi-document-20261105/regression-pinned-review.xml), [migration](../../evidence/multi-document-20261105/migration-main.json), [raw cuối](../../evidence/multi-document-generation-20261105T041752Z-e475d6/) |
+| Đã test | **397 passed, 1 skipped, 13 subtests**, build FE đạt; 11 ca browser API giả lập; browser thật upload sáu nguồn → tạo job → xem đề/nguồn; migration QA và digest dữ liệu cũ giữ nguyên | [JUnit](../../evidence/multi-document-20261105/regression-pinned-review.xml), [migration](../../evidence/multi-document-20261105/migration-main.json), [raw cuối](../../evidence/multi-document-generation-20261105T041752Z-e475d6) |
 | Đã đạt benchmark/chất lượng | 10 THEORY trước pin 5/10 sau 249,701 s; 20 MCQ sau pin 16/20 sau 548,657 s, mọi đề DRAFT | **Chưa đạt**; n=1 mỗi cấu hình, thiếu câu/ma trận và vẫn cần soát nội dung. Không công bố p50/p90/p95 hoặc coi verdict model là giảng viên duyệt |
 
 Đối chiếu AC, file và rủi ro nằm trong [báo cáo mới](MULTI_DOCUMENT_GENERATION_REPORT_20261105.md#đối-chiếu-chức-năng-với-bằng-chứng). Hồi quy gồm kiểm chứng giữ peer khi lỗi, owner/index hỏng, ngân sách thiếu, idempotency một/nhiều nguồn và clone/lịch sử. Skip migration rollback chỉ cho phép database QA được đánh dấu, không tính là đạt.
@@ -90,7 +90,7 @@ Theo yêu cầu mới của chủ dự án, đề thi phải làm được khi t
 | Đặc tả baseline đã chốt | SRS v1.4/kiến trúc v1.3 giữ nguyên; [addendum Groq](../../specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md) do chủ dự án yêu cầu mới ngày 23/10 | Không suy ra GVHD đã duyệt lại. Word baseline chưa gộp addendum |
 | Đã code | Router Gemini → Groq, prompt gọn, tokenizer/pacing, giữ slot tốt, model provenance, script preflight | Có mã và test; không thay embedding, không dùng trả phí hoặc xoay key |
 | Đã regression | 77/77 mặc định; 14 ca mới và 63 ca cũ | [JUnit](../../evidence/groq-fallback-20261023/pytest-77.xml); không coi là đã phủ mọi nhánh UI |
-| Đã test thật | Groq 20/20 trong 247,91 s; Gemini primary 20/20 trong 27,57 s; baseline Groq hủy giữ 10 câu | Các job/probe/ảnh quota được giữ tại [evidence](../../evidence/groq-fallback-20261023/); lỗi primary trong test Groq là giả lập có kiểm soát |
+| Đã test thật | Groq 20/20 trong 247,91 s; Gemini primary 20/20 trong 27,57 s; baseline Groq hủy giữ 10 câu | Các job/probe/ảnh quota được giữ tại [evidence](../../evidence/groq-fallback-20261023); lỗi primary trong test Groq là giả lập có kiểm soát |
 | Chất lượng/NFR | Đã đọc toàn bộ đề Groq: còn câu lạc môn, thiếu căn cứ, sai Bloom, evidence ID trong stem | Chưa đạt; n=1 mỗi cấu hình không đủ benchmark p95. Không duyệt hoặc xuất bản đề Groq thử |
 | Kế hoạch demo | Gemini 15 RPM/250K input TPM/500 RPD; embedding 100/30K/1K; Groq 30/8K/1K/200K TPD | Ảnh ngày 23/10; script chỉ biết snapshot, không phải số dư live. Groq không cứu quota Gemini embedding |
 
@@ -132,7 +132,7 @@ Tài liệu cũ một chunk tăng lên 15/20 sau sửa bước đầu; không é
 
 | Yêu cầu/ticket | Bằng chứng test | Đạt/chưa đạt | File liên quan, rủi ro còn mở |
 | --- | --- | --- | --- |
-| P7-T1 AC1 — suite tự động, báo nhánh chưa phủ | 51/51 mặc định ngày 23/10; 40/40 đảo module ở bản trước ngày 22/10 | Một phần | [tests](../../../backend/tests/); chưa kiểm tra toàn bộ 51 test theo mọi thứ tự hoặc mọi nhánh UI |
+| P7-T1 AC1 — suite tự động, báo nhánh chưa phủ | 51/51 mặc định ngày 23/10; 40/40 đảo module ở bản trước ngày 22/10 | Một phần | [tests](../../../backend/tests); chưa kiểm tra toàn bộ 51 test theo mọi thứ tự hoặc mọi nhánh UI |
 | P7-T1 AC2 — rubric giảng viên cho đáp án/Bloom | Agent đọc đề QA và ghi các lỗi nguồn/Bloom; chưa có phiếu giảng viên | Chưa đạt | [Quan sát](../../evidence/generation-reliability-20261023/manual-observations.json); đúng chuỗi nguồn không chứng minh đúng ngữ nghĩa |
 | P7-T2 AC1/AC2 — phân vị, mẫu số, lỗi, không chọn lọc | Báo đủ 11 lượt thật đợt sửa, gồm các lượt partial; ba mẫu bản cuối p95 33,83 s | Một phần | [BENCHMARK_REPORT](../BENCHMARK_REPORT.md); chưa đủ 30 job, 50 trang, nhiều môn |
 | Sinh đề theo slot và nguồn RAG | Ba job bản cuối: 20/20 câu, 5 mỗi loại, năng lực 8/8/4; 73 nguồn khớp chuỗi | Đạt kỹ thuật trên QA | [raw v3](../../evidence/generation-reliability-20261023/rich-v3-3.json); nguồn hỗ trợ đáp án/Bloom thực tế chưa đạt |

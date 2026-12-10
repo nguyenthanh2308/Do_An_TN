@@ -1,26 +1,30 @@
-# Bắt đầu đọc tài liệu đồ án
+# Đọc tài liệu từ đâu?
 
-Hệ thống sinh câu hỏi mới từ học liệu giảng viên chọn. Giảng viên xem đáp án và chứng cứ, duyệt đề rồi xuất PDF hoặc DOCX cho thí sinh.
+## Ba nơi cần đọc trước
 
-| Bạn muốn | Mở tài liệu |
+1. [README chính](../README.md): cài đặt và chạy BE/FE để test tay.
+2. [Trạng thái đồ án](reports/REPORT_DONG_BO.md): phần đã làm, đã test và việc chưa đạt.
+3. [Benchmark hiện tại](reports/BENCHMARK_REPORT.md): số liệu model thật và giới hạn chất lượng.
+
+Dự án chưa được nghiệm thu hoàn tất. Trạng thái SUCCEEDED cho biết đủ số câu qua kiểm tra tự động, không bảo đảm mọi câu đúng học thuật.
+
+## Tra cứu theo việc cần làm
+
+| Bạn cần | Tài liệu |
 | --- | --- |
-| Chạy và thử lần đầu | [Chạy backend và frontend](../README.md) · [Tạo đề đầu tiên](tutorials/first-exam-on-paper.md) |
-| Xem tiến độ và việc còn mở | [Trạng thái triển khai](reports/REPORT_DONG_BO.md) · [Audit RAG](reports/RAG_QUALITY_AUDIT_20261110.md) · [Benchmark](reports/BENCHMARK_REPORT.md) |
-| Đọc yêu cầu và thiết kế | [Đề cương gốc](specifications/De_Cuong/De_cuong_do_an_v1_Nguyen_Minh_Thanh.docx) · [SRS](specifications/SRS.md) · [Kiến trúc](specifications/SYSTEM_ARCHITECTURE.md) · [Ma trận truy vết](specifications/TRACEABILITY.md) |
-| Làm một thao tác | [Test tay](how-to/manual-test.md) · [Lập chỉ mục](how-to/index-a-document.md) · [Chạy job](how-to/run-generation-job.md) · [Soát câu hỏi](how-to/validate-generated-questions.md) |
-| Tra cứu khi viết code | [API](reference/api-contract.md) · [Dữ liệu](reference/data-model.md) · [Cấu hình](reference/configuration.md) · [Hợp đồng câu hỏi](reference/question-contract.md) |
-| Hiểu cách hệ thống hoạt động | [Ranh giới](explanation/system-boundaries-and-architecture.md) · [RAG, Bloom và soát xét](explanation/rag-bloom-and-review.md) |
+| Tạo và soát đề đầu tiên | [Hướng dẫn đầu tiên](tutorials/first-exam-on-paper.md) · [Test tay](how-to/manual-test.md) |
+| Lập chỉ mục, chạy job, soát câu | [Lập chỉ mục](how-to/index-a-document.md) · [Chạy job](how-to/run-generation-job.md) · [Soát câu](how-to/validate-generated-questions.md) |
+| Đọc yêu cầu và thiết kế | [SRS](specifications/SRS.md) · [Kiến trúc](specifications/SYSTEM_ARCHITECTURE.md) · [Truy vết AC](specifications/TRACEABILITY.md) · [Đề cương gốc](specifications/De_Cuong/De_cuong_do_an_v1_Nguyen_Minh_Thanh.docx) |
+| Tra cứu khi sửa code | [API](reference/api-contract.md) · [Dữ liệu](reference/data-model.md) · [Cấu hình](reference/configuration.md) · [Hợp đồng câu hỏi](reference/question-contract.md) |
+| Hiểu RAG và kiểm chứng | [Ranh giới hệ thống](explanation/system-boundaries-and-architecture.md) · [RAG, Bloom và soát xét](explanation/rag-bloom-and-review.md) |
+| Xem kế hoạch | [Triển khai](planning/IMPLEMENTATION_PLAN.md) · [Tối ưu tốc độ/chất lượng](planning/GENERATION_SPEED_QUALITY_PLAN_20261109.md) |
 
-## Đặc tả bổ sung
+## Tài liệu bổ sung và lịch sử
 
-- [Groq làm tuyến sinh dự phòng tùy chọn](specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md).
-- [Đề thi không sử dụng tài liệu](specifications/changes/CLOSED_BOOK_EXAM_20261026.md).
-- [Cách ra đề theo môn và bỏ câu điền khuyết](specifications/changes/EXAM_PROFILES_AND_FILL_RETIREMENT_20261026.md).
-- [Sinh đề từ nhiều học liệu](specifications/changes/MULTI_DOCUMENT_EXAMS_20261105.md).
+Các thay đổi đặc tả: [đề đóng](specifications/changes/CLOSED_BOOK_EXAM_20261026.md), [cách ra đề và bỏ điền khuyết](specifications/changes/EXAM_PROFILES_AND_FILL_RETIREMENT_20261026.md), [nhiều học liệu](specifications/changes/MULTI_DOCUMENT_EXAMS_20261105.md), [Groq dự phòng](specifications/changes/CHANGE_REQUEST_GROQ_FALLBACK_20261023.md). Markdown ghi phần bổ sung; bản Word là bản nền đối chiếu.
 
-Các bổ sung trên đang nằm trong Markdown. Bản Word vẫn là bản nền để đối chiếu.
+- `reports/` chỉ giữ hai bản tóm tắt hiện tại. [reports/history](reports/history/README.md) giữ báo cáo đầy đủ và các đợt thử cũ.
+- `evidence/` giữ dữ liệu đo, test và ảnh theo từng đợt. Chỉ mở khi cần kiểm tra một kết luận trong báo cáo.
+- [archive](archive/README.md) giữ bản sao tài liệu cũ; không dùng làm hướng dẫn chạy hiện tại.
 
-## Kế hoạch và lịch sử
-
-- [Kế hoạch triển khai](planning/IMPLEMENTATION_PLAN.md) và [kế hoạch tối ưu sinh đề](planning/GENERATION_SPEED_QUALITY_PLAN_20261109.md).
-- [Báo cáo các đợt thử](reports/history/README.md) và [bản lưu tài liệu cũ](archive/README.md). Dữ liệu thô nằm trong thư mục evidence.
+Không xóa báo cáo hoặc bằng chứng cũ trong lần tinh gọn này.
