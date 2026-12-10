@@ -413,6 +413,7 @@ async def test_apivn_unproven_explanation_stays_rejected_after_bounded_repair(
     monkeypatch.setattr(settings, "APIVN_API_KEY", "unit-apivn-key")
     calls = []
     encode_json = json.dumps
+    decode_json = json.loads
 
     class Client:
         def __init__(self, **_):
@@ -428,9 +429,11 @@ async def test_apivn_unproven_explanation_stays_rejected_after_bounded_repair(
             assert headers["Authorization"] == "Bearer unit-apivn-key"
             instruction = json["messages"][0]["content"]
             calls.append(instruction)
-            if instruction.startswith("Rewrite only"):
+            schema = json["messages"][-1]["content"].split("\nJSON schema: ", 1)[1]
+            properties = decode_json(schema)["properties"]["verdicts"]["items"]["properties"]
+            if "explanation" in properties:
                 result = {"verdicts": [{"candidate_id": 1, "explanation": "Unsupported aside remains."}]}
-            elif instruction.startswith("Audit the explanation"):
+            elif "claims" in properties:
                 result = {"verdicts": [{"candidate_id": 1, "claims": [{
                     "claim": "Answer justification", "status": claim_status,
                     "evidence_id": "E1" if claim_status == "CONTRADICTED" else "",

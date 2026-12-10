@@ -1,6 +1,8 @@
-# Báo cáo benchmark PHASE 7 — cập nhật 19/11/2026
+# Báo cáo benchmark PHASE 7 — cập nhật 10/12/2026
 
-Kết quả mới nhất về khả năng tạo đủ đề 10/15/20 câu, thời gian chờ quota và giới hạn chất lượng thủ công: [Kiểm thử tạo đủ đề 19/11/2026](GENERATION_COMPLETENESS_20261119.md). Các mục bên dưới giữ nguyên các phép đo trước để đối chiếu.
+Kết quả mới nhất: [tối ưu APIVN ngày 10/12/2026](#tối-ưu-apivn-ngày-10122026). Mẫu 5 câu đã đủ số lượng và có lượt nhanh hơn; **chất lượng học thuật và hiệu năng 10/15/20 câu trên bản này chưa được nghiệm thu**.
+
+Mốc lịch sử 19/11/2026 về khả năng tạo đủ đề 10/15/20 câu, thời gian chờ quota và giới hạn chất lượng thủ công: [Kiểm thử tạo đủ đề 19/11/2026](GENERATION_COMPLETENESS_20261119.md). Các mục bên dưới giữ nguyên các phép đo trước để đối chiếu.
 
 ## 18/11/2026 — kiểm thử 20 câu trên bài giảng Pháp luật và sửa bộ chọn nguồn
 
@@ -245,3 +247,70 @@ Ngày 28/10, chạy hai lượt trực tiếp cùng 4 slot MCQ trên bốn chunk
 | Sau khi thêm feedback cho lượt sửa | 34,96 s | 1 HTTP 200 | 11.081 | 4/4 | Không có lượt sửa; feedback chưa được kích hoạt trong ca này |
 
 Quan sát thủ công: câu Remember hỏi khái niệm nhà nước có đáp án được nguồn hỗ trợ. Câu gắn Understand ở lượt hai chủ yếu hỏi nhắc lại nguyên văn đặc điểm nên nhãn Bloom còn đáng nghi. Câu Analyze lượt một đưa gần hết nội dung đáp án vào stem; đã thêm kiểm tra từ vựng để loại kiểu câu này. Câu Evaluate lượt hai và ba có tiêu chí và hai phương án, nhưng tình huống vẫn thiên về chọn phương án lặp luận điểm nguồn, cần giảng viên thẩm định. Lượt ba tạo đủ 4/4 nhờ một response không cần sửa; không thể quy cải thiện này cho feedback sửa lỗi vì nó không chạy, và ba mẫu là quá ít để kết luận độ ổn định. **Không kết luận chất lượng đạt** từ số câu hợp lệ về cấu trúc. Mục tiêu sinh 20 câu dưới 30 giây chưa đạt trên bằng chứng hiện có; ngay cả lượt 4 câu nhanh nhất cũng mất 34,96 giây.
+
+<!-- latency-20261209 -->
+## Đo tốc độ APIVN ngày 09/12/2026
+
+**Phạm vi:** tối ưu backend sinh đề; phép đo qua API HTTP và worker/database/provider thật, không phải lượt E2E giao diện. Cùng hai học liệu Chương 14 và Chương 15 của Triết học; các lượt 5 câu và 10 câu hỗn hợp giữ MCQ, THEORY và phân bố 45% Trung bình / 40% Khá / 15% Giỏi. Các đề QA giữ DRAFT.
+
+Model `deepseek-v4.1-flash` qua APIVN, HTTP client `httpx 0.28.1`, Python `3.13.15`. Máy Windows, AMD Ryzen 5 5600H, 6 nhân/12 luồng, RAM hệ điều hành nhận 23,4 GiB; FastAPI/uvicorn 1 worker và frontend Next.js cùng máy. Ngân sách ứng dụng 4 RPM / 30.000 TPM giữ nguyên; đây không phải xác nhận quota tài khoản APIVN. Bản cuối có concurrency 2 (cấu hình 1–3), nhóm câu cơ bản tối đa 4, Khá tối đa 2, Giỏi tối đa 1; timeout tổng mỗi request 100 giây, tuyến sinh tối đa 2 lần thử.
+
+| Phép đo | Kết quả tự động | Thời gian | Lượt provider ghi nhận | Đánh giá |
+| --- | --- | ---: | ---: | --- |
+| Trước sửa, 5 câu | PARTIAL_FAILED 4/5 | 1241.97 s | 32 | Còn thiếu 1 câu Khá |
+| Thử song song đầu tiên, 5 câu | SUCCEEDED 5/5 | 105,14 s | 6 | **Không đạt sử dụng:** 4 câu tiếng Anh; không lấy làm mốc chất lượng |
+| Sau kiểm tra tiếng Việt, 5 câu | SUCCEEDED 5/5 | 261.85 s | 9 | Tiếng Việt; 7/7 trích dẫn khớp; Bloom Khá còn cần soát |
+| Lượt 10 câu bị dừng để sửa tiếp | CANCELLED, giữ 6/10 | Yêu cầu hủy ở 572.75 s | Ít nhất 15 | Có request đang chạy chưa ghi checkpoint; thời gian khôi phục sau khi tắt BE không phải latency model |
+| Sau bỏ frame/chia nhóm, 10 câu | PARTIAL_FAILED 8/10 | 976.15 s | 39 | Chưa đạt: còn thiếu câu và thời gian dài |
+| Bản giới hạn nhóm nhỏ, chẩn đoán 4 câu Khá | CANCELLED 1/4 | 395.05 s | 18 | Ma trận khác; không dùng thay bằng chứng đề hỗn hợp |
+| Đối chứng 10 câu cơ bản (100% Trung bình) | SUCCEEDED 10/10 | 381.73 s | 20 | Ma trận khác; không dùng thay bằng chứng đề hỗn hợp |
+
+Lượt 5 câu tiếng Việt nhanh hơn mốc trước sửa khoảng 78.9% và giảm 32 xuống 9 lượt gọi. Đây là so sánh các lượt độc lập với model có biến thiên, không chứng minh quan hệ nhân quả riêng của một thay đổi hoặc độ ổn định. Mỗi cấu hình chỉ có một mẫu hoàn tất; **chưa đủ mẫu để kết luận p50/p90/p95 đại diện, tỷ lệ thành công ổn định hoặc mọi đề 15–20 câu sẽ hoàn tất nhanh**.
+
+Lượt 10 câu hỗn hợp ghi nhận 0 lỗi HTTP khác 200 và 3 lượt không có HTTP response trong 39 sự kiện (7.7% theo các sự kiện đã lưu); số thiếu câu là 2/10. Không ghi nhận HTTP 429 trong các sự kiện này. Đây là lỗi request quan sát, không phải tỷ lệ lỗi học thuật.
+
+Đã code: xử lý song song tối đa hai nhóm với generator riêng; ghép/lưu có thứ tự và kiểm tra trùng; gom theo mức năng lực và giảm nhóm câu khó; làm rõ tình huống mới, nguyên tắc và kết luận cần suy ra; thử lại đúng các verdict lỗi định dạng; bỏ metadata khung vận dụng và kiểm tra mọi citation của câu Khá thuộc đúng gói nguồn được gửi; chỉ sinh hai phương án thay thế khi còn một slot; chặn câu tiếng Anh rõ ràng trước review; bổ sung kiểm tra tham chiếu đoạn trích không in trên đề; timeout tổng và số lần thử có giới hạn. Giữ kiểm chứng độc lập đáp án/Bloom/lời giải, offsets nguồn và kiểm tra owner.
+
+Đã test offline: **344 passed, 24 subtests passed**, 30,68 giây, dùng khóa giả và `--noconftest`; phạm vi file/lệnh trong [bằng chứng test](../evidence/latency-20261209/offline-verification.json). Đây là bộ hồi quy chọn lọc; không tuyên bố đã chạy lại toàn bộ integration suite có fixture dọn database. Các ca riêng kiểm tra giới hạn song song, thứ tự lưu, peer thành công khi peer lỗi, hủy, retry verdict sai, timeout, nguồn ngoài packet, thiếu frame nhưng vẫn phải qua blind/claim review và lỗi ngôn ngữ.
+
+Đánh giá thủ công sơ bộ: lượt 5 câu tiếng Việt có hai câu Apply gần dạng nhắc lại luận điểm; câu Evaluate có tiêu chí nhưng đáp án đúng dài nổi bật. Trong 5 câu đầu của lượt 10 câu cuối, một câu hỏi “vì sao” có đáp án gần lặp lại kết luận; một lời giải suy ra nguyên nhân từ nguồn ngắn, và có câu dùng cách dẫn “theo quan điểm được nêu”. **Chưa có giảng viên chấm học thuật; trạng thái SUCCEEDED chỉ là đạt bộ kiểm tra tự động, không bảo đảm mọi câu hợp lý hoặc đúng Bloom.** Không tự duyệt hay xuất các đề QA.
+
+Giới hạn nhóm 4/2/1 và hướng dẫn tách nguyên tắc–tình huống–kết luận chỉ được áp dụng từ lượt 4 câu Khá và đối chứng 10 câu cơ bản. Chưa đo lại ma trận 10 câu hỗn hợp sau bổ sung này; không dùng đối chứng cơ bản thay cho bằng chứng đó.
+
+Đề đối chứng có 10/10 trích dẫn khớp nguyên văn, đủ bốn lựa chọn/một khóa mỗi câu, đúng owner, chỉ dùng hai tài liệu đã chọn và giữ DRAFT. Soát tay vẫn thấy câu 4 nêu tên Anhxtanh rồi hỏi lý thuyết gắn với ai; câu 9 không xác định rõ quan niệm được nhắc đến. Vì vậy đối chứng **đạt số lượng tự động nhưng chưa đạt chất lượng học thuật để dùng ngay**. [Bằng chứng soát đề](../evidence/latency-20261209/control-quality-audit.json).
+
+Chưa benchmark lại 15/20 câu bằng model thật trên bản cuối. Chưa đạt nghiệm thu hiệu năng/chất lượng toàn hệ thống; không tuyên bố đồ án hoàn thiện dựa trên lượt đo này. Không đo chi phí/số dư tài khoản APIVN từ dashboard và không suy ra giá tiền từ usage thiếu ở request timeout.
+
+Bằng chứng: [d2a7d87e-526e-4866-9ffc-3d7782b449d8](../evidence/latency-20261209/d2a7d87e-526e-4866-9ffc-3d7782b449d8.json), [d8acdf50-351d-48e3-95bd-e8791beb6b26](../evidence/latency-20261209/d8acdf50-351d-48e3-95bd-e8791beb6b26.json), [lượt 10 câu bản cuối](../evidence/latency-20261209/13547232-b90d-4741-842c-451a6f50d792.json), [mốc trước sửa](../evidence/latency-20261209/baseline-52680f93.json), [lượt đầu chưa đạt ngôn ngữ](../evidence/latency-20261209/290c9ccd-a49d-4fd9-8f9b-cd5e85203c27.json), [5 câu tiếng Việt](../evidence/latency-20261209/d80c24b7-ac5d-43ee-8185-7d68a702bf00.json), [snapshot lượt đã hủy](../evidence/latency-20261209/7a9537e1-129f-4b6a-8ba7-7720e98f401a-stopped-snapshot.json).
+<!-- /latency-20261209 -->
+
+<!-- latency-20261210 -->
+## Tối ưu APIVN ngày 10/12/2026
+
+Phạm vi là backend qua HTTP API, worker/database/provider thật; không phải E2E giao diện trong phiên này. Giữ MCQ, THEORY và ma trận 40% Trung bình / 40% Khá / 20% Giỏi. Tất cả đề QA giữ DRAFT. Các số đo cũ phía trên là lịch sử của các phiên bản khác.
+
+Môi trường: 10/12/2026, Asia/Saigon; Windows 11 build 10.0.26300, AMD Ryzen 5 5600H (6 nhân/12 luồng), RAM 23,4 GiB; Python 3.13.15; REST `httpx 0.28.1`. APIVN `deepseek-v4.1-flash` sinh và kiểm chứng, Gemini `gemini-embedding-001` cho embedding; uvicorn 1 worker, frontend cùng máy. Ngân sách ứng dụng vẫn **4 RPM / 30.000 TPM**; không xác nhận đây là quota thật của tài khoản, không đổi model hoặc gói thanh toán. Nhóm tối đa 4 câu cơ bản / 2 Khá / 1 Giỏi, timeout tổng 100 s/request, tối đa 2 lần thử transport. Cấu hình local hiện dùng concurrency 3; mặc định trong code và `.env.example` vẫn 2 để các máy khác tự chọn 1–3 theo giới hạn provider.
+
+| Lượt đo | Đầu ra tự động | Thời gian DB tạo → terminal | Sự kiện gọi APIVN | Timeout / HTTP 429 | Kết luận |
+| --- | --- | ---: | ---: | --- | --- |
+| Job người dùng `7ccabceb`, Chương 09 + 10, trước sửa bản nháp | PARTIAL_FAILED 4/5 | 634,629 s | 29 | 0 / 0 | Chưa đủ câu |
+| QA `9179540c`, cùng nguồn/ma trận, bản sửa đầu | PARTIAL_FAILED 3/5 | 557,305 s | 29 | 2 / 0 | **Chưa đạt**; giảm thời gian nhưng ít câu hơn không phải thành công |
+| QA `033f675c`, Bài giảng Pháp Luật Đại Cương, concurrency 2 | SUCCEEDED 5/5 | 446,542 s | 19 | 2 / 0 | Đủ số lượng; chưa đạt chất lượng thủ công |
+| QA `a771c9a1`, cùng nguồn/ma trận/code, concurrency 3 | SUCCEEDED 5/5 | 272,849 s | 14 | 1 / 0 | Đủ số lượng, lượt này nhanh hơn; chưa đạt chất lượng thủ công |
+
+Hai lượt Pháp luật có cùng nguồn, ma trận, kế hoạch nguồn ban đầu và SHA256 bốn file production. Lượt concurrency 3 giảm thời gian quan sát **38,90%**, số sự kiện gọi giảm **26,32%**. Tuy nhiên số timeout khác nhau và sửa bản nháp chỉ được kích hoạt ở lượt sau, nên không quy toàn bộ chênh lệch cho concurrency. Mỗi cấu hình chỉ **n=1**; chưa có p50/p90/p95 đại diện hoặc tỷ lệ thành công ổn định. Không gộp các corpus/cấu hình khác nhau để tính phân vị. Cache embedding được giữ giữa hai lượt Pháp luật. Chưa đo lại 10/15/20 câu trên bản cuối.
+
+**Đánh đổi:** câu đầu được lưu sau 133,647 s ở concurrency 2 và 219,888 s ở concurrency 3. Worker chờ cả wave trước khi lưu; tổng thời gian giảm ở mẫu này nhưng thời gian thấy câu đầu tăng. Không gọi đây là cải thiện mọi khía cạnh trải nghiệm.
+
+Các sự kiện APIVN gồm sinh câu và kiểm chứng (blind/claim); không phải tổng mọi HTTP Gemini embedding. Job `033f675c` có 17 phản hồi HTTP 200 và 2 timeout không có response (2/19 sự kiện, 10,53%); `a771c9a1` có 13 HTTP 200 và 1 timeout (1/14, 7,14%). Không ghi nhận HTTP 429; không suy ra tài khoản không có quota. Usage ở request timeout chưa biết, không tính tiền từ số token thiếu. `quota_wait_ms` và thời gian từng request có thể chồng lấp khi chạy song song, không cộng chúng để suy ra wall time.
+
+Đã code/test: giữ tối đa hai bản nháp bị blind review loại trên mỗi slot trong checkpoint nội bộ; gửi bản nháp đã đối chiếu schema, slot, owner/source catalog và offsets để sửa một lần cho câu Khá thiếu Bloom trước khi quay về chọn nguồn mới. Chỉ tái sử dụng khi verdict trước xác nhận grounded/self-contained/citations-relevant; không đổi nhãn để bỏ gate. Payload bỏ lời giải cũ chưa được chấp nhận; nếu vượt budget thì bỏ phần bản nháp tùy chọn, giữ packet nguồn. Guard chỉ nhận diện hẹp nguồn nói về ý nghĩa lý thuyết; mệnh đề dấu phẩy không rõ vẫn được giữ đủ điều kiện. Không khẳng định guard loại hết các nguồn nghèo nội dung. Không thêm pha LLM hoặc vòng cứu. Trace ID vào telemetry; câu/bản nháp không được thêm vào schema API công khai.
+
+Ở job `a771c9a1`, đúng một request slot 3 có repair_trace_id và câu sau sửa qua validator/được lưu; tổng 14 lượt đã bao gồm nó. Đây là bằng chứng wiring hoạt động, **không phải chứng minh đáp án sửa đúng học thuật**. Lượt Pháp luật concurrency 2 không kích hoạt cơ chế này. Bộ hồi quy chọn lọc cuối: **383 passed, 24 subtests passed trong 41,73 s**, khóa giả, `--noconftest`, không gọi model thật/không chạy fixture dọn database. Có kiểm thử nguồn ngoài catalog, packet budget, hủy trong lúc sửa, sửa tối đa một lần và fallback chọn nguồn khi vẫn hỏng. Không gọi đây là chạy lại toàn integration suite.
+
+Audit nguồn Chương 09 + 10: toàn bộ 6 chunk tạo 104 catalog entries, chỉ 7 đủ điều kiện làm anchor, phần lớn là lịch sử/ý nghĩa của lý thuyết; chưa có bằng chứng nguồn này hỗ trợ đủ câu vận dụng đúng ma trận. Đây là quan sát corpus cụ thể, không phải kết luận mọi tài liệu ngắn đều không thể tạo câu.
+
+**Soát thủ công và rủi ro còn mở:** cả hai đề Pháp luật có 9/9 trích dẫn khớp nguyên văn, đúng owner/tài liệu đã chọn, mỗi MCQ có 4 lựa chọn/một khóa, đủ ma trận 2/2/1. Các kiểm tra này không chứng minh tính đúng của suy luận. Ở lượt concurrency 2, câu 1 dẫn tới trích đoạn không in trên đề; câu 3 suy ra mất quyền lựa chọn từ điều khoản cố định mà thiếu dữ kiện quyết định. Ở lượt concurrency 3, câu 1–2 còn dẫn nguồn mơ hồ, câu 3 kết luận cả hợp đồng không phát sinh hiệu lực trong khi trích đoạn chỉ nói nguyên tắc không xâm phạm lợi ích, câu 5 lặp ví dụ và đưa định nghĩa/kết luận vào phần dẫn nên nhãn Evaluate đáng nghi. Cùng model sinh/chấm vẫn để lọt các lỗi này. Chưa có giảng viên chấm hoặc xác nhận pháp luật hiện hành; **chưa đạt chất lượng học thuật**, chưa duyệt/xuất đề QA.
+
+Bằng chứng: [so sánh cùng nguồn](../evidence/latency-20261210/comparison.json), [hồi quy cuối](../evidence/latency-20261210/offline-verification.json), [audit nguồn nghèo](../evidence/latency-20261210/sparse-corpus-audit.json), [mốc người dùng](../evidence/latency-20261210/baseline-7ccabceb.json), [QA chưa đạt](../evidence/latency-20261210/9179540c-f064-4a80-b41e-83ac64ad7f0e.json), [Pháp luật concurrency 2](../evidence/latency-20261210/033f675c-216a-4111-ac13-0ad89baa55ae.json), [soát đề 2](../evidence/latency-20261210/033f675c-216a-4111-ac13-0ad89baa55ae-quality.json), [Pháp luật concurrency 3](../evidence/latency-20261210/a771c9a1-e327-47ab-927b-9d39eecfdd11.json), [soát đề 3](../evidence/latency-20261210/a771c9a1-e327-47ab-927b-9d39eecfdd11-quality.json).
+<!-- /latency-20261210 -->

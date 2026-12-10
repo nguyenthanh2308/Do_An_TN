@@ -1,0 +1,49 @@
+{
+  "date_local": "2026-12-09",
+  "passed": 344,
+  "subtests_passed": 24,
+  "duration_s": 30.68,
+  "scope": "Selected offline regression tests, --noconftest, fake API credentials, no database cleanup fixtures",
+  "test_files": [
+    "tests/test_closed_book.py",
+    "tests/test_exam_profiles.py",
+    "tests/test_generation_alternatives.py",
+    "tests/test_generation_latency_repairs.py",
+    "tests/test_generation_optimization.py",
+    "tests/test_generation_parallelism.py",
+    "tests/test_generation_semantic_gate.py",
+    "tests/test_generation_token_budget.py",
+    "tests/test_generation_wire.py",
+    "tests/test_mixed_wire.py",
+    "tests/test_planned_application_sources.py",
+    "tests/test_question_distribution_quality.py",
+    "tests/test_review_stop_propagation.py",
+    "tests/test_semantic_verifier.py",
+    "tests/test_semantic_verifier_retries.py",
+    "tests/test_source_fact_conflicts.py",
+    "tests/test_source_plan_facts.py",
+    "tests/test_study_explanations.py",
+    "tests/test_theory_evaluate_criteria.py",
+    "tests/test_theory_mixed_regressions.py"
+  ],
+  "pytest_args": [
+    "-q",
+    "--noconftest",
+    "-p",
+    "no:cacheprovider",
+    "--tb=short"
+  ],
+  "not_claimed": "Not the full database integration suite or an academic quality benchmark",
+  "machine": {
+    "cpu": "AMD Ryzen 5 5600H",
+    "physical_cores": 6,
+    "logical_processors": 12,
+    "ram_gib": 23.4
+  },
+  "evidence_recorded_at_local": "2026-12-09T17:18:39.810879+07:00",
+  "code_sha256": {
+    "app/services/job_runner.py": "0d3291f5b5eaf9eace5529563fe8d1caac61463a01f91e12eaceab1ec7fb483c",
+    "app/services/generation_fallback.py": "62d56f10088504571bb57d44d2d3e4b0b32bb03ae66b21ec25e9bb4db0e0de7a",
+    "app/services/semantic_verifier.py": "320666412abf47dd75d8943c1d68b626ff95e42c5220afa33206653dd4cbc94e"
+  }
+}

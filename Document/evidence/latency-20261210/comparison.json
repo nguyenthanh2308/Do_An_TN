@@ -1,0 +1,65 @@
+{
+  "date_local": "2026-12-10",
+  "kind": "Sequential live QA pair; not a randomized or repeated benchmark",
+  "model": "APIVN/deepseek-v4.1-flash",
+  "matrix": "5 MCQ THEORY 40/40/20",
+  "same_source_ids": true,
+  "same_initial_source_plan": true,
+  "same_production_hashes": true,
+  "unchanged_application_budget": {
+    "rpm": 4,
+    "tpm": 30000
+  },
+  "measurements": [
+    {
+      "job_id": "033f675c-216a-4111-ac13-0ad89baa55ae",
+      "concurrency": 2,
+      "status": "SUCCEEDED",
+      "valid": 5,
+      "requested": 5,
+      "duration_s": 446.542,
+      "time_to_first_saved_question_s": 133.647,
+      "provider_events": 19,
+      "http200": 17,
+      "network_timeouts": 2,
+      "http429": 0,
+      "generation_calls": 10,
+      "review_calls": 9,
+      "repair_calls": 0,
+      "prompt_tokens": 28608,
+      "completion_tokens": 10932
+    },
+    {
+      "job_id": "a771c9a1-e327-47ab-927b-9d39eecfdd11",
+      "concurrency": 3,
+      "status": "SUCCEEDED",
+      "valid": 5,
+      "requested": 5,
+      "duration_s": 272.849,
+      "time_to_first_saved_question_s": 219.888,
+      "provider_events": 14,
+      "http200": 13,
+      "network_timeouts": 1,
+      "http429": 0,
+      "generation_calls": 6,
+      "review_calls": 8,
+      "repair_calls": 1,
+      "prompt_tokens": 24278,
+      "completion_tokens": 6817
+    }
+  ],
+  "observed_duration_reduction_percent": 38.9,
+  "observed_call_reduction_percent": 26.32,
+  "n_per_configuration": 1,
+  "p50": null,
+  "p90": null,
+  "p95": null,
+  "academic_approval": false,
+  "limitations": [
+    "One job per configuration, source and matrix narrow; no stable percentile or success-rate conclusion.",
+    "Timeout counts differ; targeted repair used only in concurrency3 run. Difference cannot be assigned solely to concurrency.",
+    "Embedding cache warm between law runs; selected corpus differs from Ch09+10 reference.",
+    "Claim/semantic model checks passed some academically unsupported conclusions; all exams remain DRAFT.",
+    "Current version not live-benchmarked at 10/15/20 questions."
+  ]
+}

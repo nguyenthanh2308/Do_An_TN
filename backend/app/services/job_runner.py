@@ -2,6 +2,7 @@ import asyncio
 from collections import Counter
 from datetime import datetime, timezone
 import hashlib
+from itertools import groupby
 import json
 import logging
 import random
@@ -56,6 +57,7 @@ def failed_source_focus_quotes(slots, accepted_slots, rejection_by_slot, catalog
         "SEMANTIC_CLAIM_INSUFFICIENT", "SEMANTIC_UNSUPPORTED_ANSWER",
         "SEMANTIC_BLOOM_MISMATCH", "HIGH_BLOOM_ANSWER_RESTATES_STEM",
         "SOURCE_HAS_TOPIC_OUTLINE", "EVALUATE_MISSING_DECISION_CRITERIA",
+        "SEMANTIC_DUPLICATE_KNOWLEDGE", "DUPLICATE_SOURCE_FRAMING",
     }
     return [catalog[key]["evidence_quote"]
             for slot in slots
@@ -146,12 +148,19 @@ async def reconcile_interrupted_jobs_on_startup():
 async def _save_checkpoint(job_id, exam_id, questions, accepted_slots, processed_slots,
                            repair_count, provider_calls, batches, rejection_counts, scores, provider_events=None,
                            question_provenance=None, correct_positions=None, stage_timings_ms=None,
-                           source_plan=None, rejection_by_slot=None):
+                           source_plan=None, rejection_by_slot=None, candidate_rejections=None,
+                           targeted_repair_slots=None):
     """Persist accepted questions and counters in one short transaction."""
     async with get_session_factory()() as db:
         job = await db.get(GenerationJob, job_id)
+        if candidate_rejections is not None:
+            job.checkpoint_json = {**(job.checkpoint_json or {}),
+                                   "candidate_rejections": candidate_rejections,
+                                   "targeted_repair_slot_indices": sorted(targeted_repair_slots or [])}
         if job.cancel_requested_at is not None:
             job.status = "CANCELLED"
+            job.repair_count = repair_count
+            job.attempt_count = provider_calls
             job.completed_at = datetime.now(timezone.utc)
             _record_terminal_timing(job, stage_timings_ms, provider_events)
             await db.commit()
@@ -191,6 +200,9 @@ async def _save_checkpoint(job_id, exam_id, questions, accepted_slots, processed
             "rejection_by_slot": {str(index): dict(counts)
                                   for index, counts in (rejection_by_slot or {}).items()},
             "provider_events": provider_events or [],
+            "candidate_rejections": candidate_rejections if candidate_rejections is not None else
+                                    (job.checkpoint_json or {}).get("candidate_rejections", []),
+            "targeted_repair_slot_indices": sorted(targeted_repair_slots or []),
             "question_provenance": question_provenance or [],
             "stage_timings_ms": {key: round(value, 2) for key, value in (stage_timings_ms or {}).items()},
             "semantic_review_enabled": settings.GENERATION_SEMANTIC_REVIEW_ENABLED,
@@ -220,6 +232,37 @@ async def _compact_question_order(db, exam_id):
     await db.flush()
     for position, question in enumerate(ordered, 1):
         question.order_index = position
+
+
+async def _generate_wave(generator, batch_slots, chunks, language, existing_stems, rejection_by_slot,
+                         repair_candidates_by_slot=None):
+    async def run_batch(slots):
+        batch_generator = generator
+        if len(batch_slots) > 1:
+            batch_generator = LLMGenerator(api_key=generator.api_key, use_mock=generator.use_mock)
+            batch_generator.exam_profile = generator.exam_profile
+            # Planning filled this cache and the batch generators only read its entries.
+            batch_generator._catalog_cache = generator._catalog_cache
+        repair_options = {}
+        drafts = [repair_candidates_by_slot[slot["slot_index"]] for slot in slots
+                  if slot["slot_index"] in (repair_candidates_by_slot or {})]
+        if drafts:
+            repair_options["repair_candidates"] = drafts
+        try:
+            output = await batch_generator.generate_questions(
+                slots=slots, context_chunks=chunks, language=language,
+                existing_stems=list(existing_stems), defer_semantic_repair=True,
+                repair_feedback=sanitize_repair_feedback(
+                    [{"slot_index": slot["slot_index"], "code": code}
+                     for slot in slots for code in rejection_by_slot.get(slot["slot_index"], {})], slots),
+                **repair_options)
+            return batch_generator, output.questions, None
+        except Exception as error:
+            return batch_generator, [], error
+
+    if len(batch_slots) == 1:
+        return [await run_batch(batch_slots[0])]
+    return await asyncio.gather(*(run_batch(slots) for slots in batch_slots))
 
 
 async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
@@ -332,6 +375,7 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
 
         repair_count = provider_calls = batches = 0
         provider_events, question_provenance = [], []
+        candidate_rejections, targeted_repair_slots = [], set()
         stop_error = None
         cancelled = False
 
@@ -340,6 +384,12 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
         # confined to unresolved slots; retain every evidence and answer gate.
         batch_size = (settings.NINEROUTER_BATCH_SIZE
                       if settings.GENERATION_PRIMARY_PROVIDER == "ninerouter" and settings.NINEROUTER_API_KEY else 5)
+        wave_size = 1
+        apivn_job = (settings.GENERATION_PRIMARY_PROVIDER == "apivn" and bool(settings.APIVN_API_KEY)
+                     and custom_generator is None)
+        if apivn_job:
+            batch_size = settings.APIVN_BATCH_SIZE
+            wave_size = settings.APIVN_GENERATION_CONCURRENCY
         round_limit = (7 if total >= 10 else 5) if settings.GENERATION_PRIMARY_PROVIDER == "apivn" else 3
         unproductive_rescue_rounds = 0
         for generation_round in range(round_limit):
@@ -350,11 +400,35 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
             if final_rescue and not accepted_slots:
                 break
             accepted_before_round = len(accepted_slots)
+            repair_candidates, repaired_plans = {}, {}
             if generation_round:
-                pending = generator.plan_source_focus(pending, chunks, used_quotes + failed_focus_quotes)
+                if apivn_job:
+                    from app.services.generation_fallback import repair_slot_plan
+                    latest = {record["slot_index"]: record for record in candidate_rejections}
+                    for slot in pending:
+                        index = slot["slot_index"]
+                        if index in latest and index not in targeted_repair_slots:
+                            plan = repair_slot_plan(slot, latest[index], evidence_catalog)
+                            if plan is not None:
+                                repaired_plans[index] = plan
+                                repair_candidates[index] = latest[index]
+                fresh = [slot for slot in pending if slot["slot_index"] not in repaired_plans]
+                fresh = generator.plan_source_focus(fresh, chunks, used_quotes + failed_focus_quotes) if fresh else []
+                plans = {**{slot["slot_index"]: slot for slot in fresh}, **repaired_plans}
+                pending = [plans[slot["slot_index"]] for slot in pending]
             current_batch_size = (1 if len(pending) <= 2 else min(2, batch_size)) if final_rescue else batch_size
-            for offset in range(0, len(pending), current_batch_size):
-                batch_slots = pending[offset:offset+current_batch_size]
+            groups = ([list(group) for _, group in groupby(pending, key=lambda slot: slot["ability_level"])]
+                      if apivn_job else [pending])
+            round_batches = []
+            for group in groups:
+                limit = current_batch_size
+                if apivn_job:
+                    # Longer reasoning items need smaller prompts and responses;
+                    # the request semaphore and RPM/TPM budget still bound the wave.
+                    limit = min(limit, {"kha": 2, "gioi": 1}.get(group[0]["ability_level"], limit))
+                round_batches.extend(group[offset:offset + limit] for offset in range(0, len(group), limit))
+            for offset in range(0, len(round_batches), wave_size):
+                wave_slots = round_batches[offset:offset + wave_size]
                 async with get_session_factory()() as db:
                     current = await db.get(GenerationJob, job_id)
                     if current.cancel_requested_at is not None:
@@ -365,106 +439,117 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                         await db.commit()
                         cancelled = True
                         break
-                batch_questions = []
+                wave_repairs = {slot["slot_index"]: repair_candidates[slot["slot_index"]]
+                                for batch in wave_slots for slot in batch if slot["slot_index"] in repair_candidates}
+                targeted_repair_slots.update(wave_repairs)
                 generation_started = time.monotonic()
-                try:
-                    output = await generator.generate_questions(
-                        slots=batch_slots, context_chunks=chunks, language=config.get("language", "vi"),
-                        existing_stems=existing_stems, defer_semantic_repair=True,
-                        repair_feedback=sanitize_repair_feedback(
-                            [{"slot_index": slot["slot_index"], "code": code}
-                             for slot in batch_slots
-                             for code in rejection_by_slot.get(slot["slot_index"], {})], batch_slots))
-                    batch_questions = output.questions
-                    stop_error = getattr(generator, "last_stop_error", None)
-                except Exception as exc:
-                    code = getattr(exc, "code", type(exc).__name__)
-                    rejection_counts[code] += len(batch_slots)
-                    for slot in batch_slots:
-                        note_slot_rejection(code, slot["slot_index"])
-                    if (isinstance(exc, QuotaExhaustedError) or code == "PROVIDER_UNAVAILABLE"
-                            or isinstance(code, str) and code.startswith("SEMANTIC_REVIEW_")):
-                        stop_error = exc
-                    logger.warning("Generation batch rejected: code=%s slots=%s", code, len(batch_slots))
+                wave_results = await _generate_wave(
+                    generator, wave_slots, chunks, config.get("language", "vi"), existing_stems, rejection_by_slot,
+                    repair_candidates_by_slot=wave_repairs)
                 stage_timings_ms["generation_and_review"] += (time.monotonic() - generation_started) * 1000
-                validation_started = time.monotonic()
-                repair_count += getattr(generator, "last_repair_count", 0)
-                provider_calls += getattr(generator, "last_provider_call_count", 0)
-                provider_events.extend(getattr(generator, "last_provider_events", []))
+                for batch_generator, _, _ in wave_results:
+                    repair_count += getattr(batch_generator, "last_repair_count", 0)
+                    provider_calls += getattr(batch_generator, "last_provider_call_count", 0)
+                    provider_events.extend(getattr(batch_generator, "last_provider_events", []))
+                    for record in getattr(batch_generator, "last_semantic_rejections", []):
+                        index, trace_id = record.get("slot_index"), record.get("trace_id")
+                        if type(index) is not int or index not in known_slot_indices or not isinstance(trace_id, str):
+                            continue
+                        candidate_rejections = [prior for prior in candidate_rejections if prior["trace_id"] != trace_id]
+                        prior_ids = [prior["trace_id"] for prior in candidate_rejections if prior["slot_index"] == index]
+                        if len(prior_ids) >= 2:
+                            candidate_rejections = [prior for prior in candidate_rejections if prior["trace_id"] != prior_ids[0]]
+                        candidate_rejections.append(record)
                 stage_timings_ms.update(summarize_provider_timings(provider_events))
-                for diagnostic in getattr(generator, "last_diagnostics", []):
-                    rejection_counts[diagnostic["code"]] += 1
-                    note_slot_rejection(diagnostic["code"], diagnostic.get("slot_index"))
-                batches += 1
-                processed_slots.update(slot["slot_index"] for slot in batch_slots)
 
-                remaining = {slot["slot_index"]: slot for slot in batch_slots}
-                grounded = []
-                for question in batch_questions:
-                    slot = remaining.get(question.slot_index)
-                    if question.slot_index is None:
-                        slot = next((candidate for candidate in remaining.values()
-                                     if candidate["question_type"] == question.question_type
-                                     and candidate["ability_level"] == question.ability_level), None)
-                    if (not slot or question.question_type != slot["question_type"]
-                            or question.ability_level != slot["ability_level"]
-                            or question.bloom_level not in slot["allowed_bloom_levels"]):
-                        rejection_counts["SLOT_MISMATCH"] += 1
-                        note_slot_rejection("SLOT_MISMATCH", question.slot_index)
-                        continue
-                    question.slot_index = slot["slot_index"]
-                    del remaining[question.slot_index]
-                    verifier.align_quote_offsets(question, chunks_map)
-                    valid, _ = verifier.verify_evidence_quote(question, chunks_map)
-                    if valid:
-                        grounded.append(question)
+                # A stop error prevents the next wave. Other results in this wave still go through the gates.
+                for batch_slots, (batch_generator, batch_questions, error) in zip(wave_slots, wave_results):
+                    validation_started = time.monotonic()
+                    if error is None:
+                        stop_error = stop_error or getattr(batch_generator, "last_stop_error", None)
                     else:
-                        rejection_counts["INVALID_EVIDENCE"] += 1
-                        note_slot_rejection("INVALID_EVIDENCE", question.slot_index)
-                if remaining:
-                    rejection_counts["MISSING_SLOT_OUTPUT"] += len(remaining)
-                    for index in remaining:
-                        note_slot_rejection("MISSING_SLOT_OUTPUT", index)
+                        code = getattr(error, "code", type(error).__name__)
+                        rejection_counts[code] += len(batch_slots)
+                        for slot in batch_slots:
+                            note_slot_rejection(code, slot["slot_index"])
+                        if (isinstance(error, QuotaExhaustedError) or code == "PROVIDER_UNAVAILABLE"
+                                or isinstance(code, str) and code.startswith("SEMANTIC_REVIEW_")):
+                            stop_error = stop_error or error
+                        logger.warning("Generation batch rejected: code=%s slots=%s", code, len(batch_slots))
+                    for diagnostic in getattr(batch_generator, "last_diagnostics", []):
+                        rejection_counts[diagnostic["code"]] += 1
+                        note_slot_rejection(diagnostic["code"], diagnostic.get("slot_index"))
+                    batches += 1
+                    processed_slots.update(slot["slot_index"] for slot in batch_slots)
 
-                saved = []
-                if grounded:
-                    try:
-                        duplicate_flags = await verifier.check_duplicate_questions(grounded, existing_stems)
-                    except DuplicateCheckError:
-                        rejection_counts["DUPLICATE_CHECK_FAILED"] += len(grounded)
-                        for question in grounded:
-                            note_slot_rejection("DUPLICATE_CHECK_FAILED", question.slot_index)
-                        duplicate_flags = []
-                    for question, duplicate in zip(grounded, duplicate_flags):
-                        if duplicate:
-                            rejection_counts["DUPLICATE_QUESTION"] += 1
-                            note_slot_rejection("DUPLICATE_QUESTION", question.slot_index)
-                        elif any(source_framing_duplicate(question, prior)
-                                 for prior in accepted_questions + saved):
-                            rejection_counts["DUPLICATE_SOURCE_FRAMING"] += 1
-                            note_slot_rejection("DUPLICATE_SOURCE_FRAMING", question.slot_index)
+                    remaining = {slot["slot_index"]: slot for slot in batch_slots}
+                    grounded = []
+                    for question in batch_questions:
+                        slot = remaining.get(question.slot_index)
+                        if question.slot_index is None:
+                            slot = next((candidate for candidate in remaining.values()
+                                         if candidate["question_type"] == question.question_type
+                                         and candidate["ability_level"] == question.ability_level), None)
+                        if (not slot or question.question_type != slot["question_type"]
+                                or question.ability_level != slot["ability_level"]
+                                or question.bloom_level not in slot["allowed_bloom_levels"]):
+                            rejection_counts["SLOT_MISMATCH"] += 1
+                            note_slot_rejection("SLOT_MISMATCH", question.slot_index)
+                            continue
+                        question.slot_index = slot["slot_index"]
+                        del remaining[question.slot_index]
+                        verifier.align_quote_offsets(question, chunks_map)
+                        valid, _ = verifier.verify_evidence_quote(question, chunks_map)
+                        if valid:
+                            grounded.append(question)
                         else:
-                            saved.append(question)
-                            accepted_slots.add(question.slot_index)
-                            existing_stems.append(question.stem)
-                            used_quotes.extend(source.evidence_quote for source in question.sources)
-                accepted_questions.extend(saved)
-                stage_timings_ms["evidence_and_duplicate"] += (time.monotonic() - validation_started) * 1000
-                persistence_started = time.monotonic()
-                checkpoint_ok = await _save_checkpoint(
-                    job_id, exam_id, saved, accepted_slots, processed_slots, repair_count,
-                    provider_calls, batches, rejection_counts, scores, provider_events,
-                    question_provenance + [item for item in getattr(generator, "last_question_provenance", [])
-                                           if item["slot_index"] in {q.slot_index for q in saved}],
-                    correct_positions, stage_timings_ms=stage_timings_ms, source_plan=source_plan,
-                    rejection_by_slot=rejection_by_slot)
-                stage_timings_ms["persistence"] += (time.monotonic() - persistence_started) * 1000
-                question_provenance.extend(item for item in getattr(generator, "last_question_provenance", [])
-                                           if item["slot_index"] in {q.slot_index for q in saved})
-                if not checkpoint_ok:
-                    cancelled = True
-                    break
-                if stop_error:
+                            rejection_counts["INVALID_EVIDENCE"] += 1
+                            note_slot_rejection("INVALID_EVIDENCE", question.slot_index)
+                    if remaining:
+                        rejection_counts["MISSING_SLOT_OUTPUT"] += len(remaining)
+                        for index in remaining:
+                            note_slot_rejection("MISSING_SLOT_OUTPUT", index)
+
+                    saved = []
+                    if grounded:
+                        try:
+                            duplicate_flags = await verifier.check_duplicate_questions(grounded, existing_stems)
+                        except DuplicateCheckError:
+                            rejection_counts["DUPLICATE_CHECK_FAILED"] += len(grounded)
+                            for question in grounded:
+                                note_slot_rejection("DUPLICATE_CHECK_FAILED", question.slot_index)
+                            duplicate_flags = []
+                        for question, duplicate in zip(grounded, duplicate_flags):
+                            if duplicate:
+                                rejection_counts["DUPLICATE_QUESTION"] += 1
+                                note_slot_rejection("DUPLICATE_QUESTION", question.slot_index)
+                            elif any(source_framing_duplicate(question, prior)
+                                     for prior in accepted_questions + saved):
+                                rejection_counts["DUPLICATE_SOURCE_FRAMING"] += 1
+                                note_slot_rejection("DUPLICATE_SOURCE_FRAMING", question.slot_index)
+                            else:
+                                saved.append(question)
+                                accepted_slots.add(question.slot_index)
+                                existing_stems.append(question.stem)
+                                used_quotes.extend(source.evidence_quote for source in question.sources)
+                    accepted_questions.extend(saved)
+                    stage_timings_ms["evidence_and_duplicate"] += (time.monotonic() - validation_started) * 1000
+                    persistence_started = time.monotonic()
+                    checkpoint_ok = await _save_checkpoint(
+                        job_id, exam_id, saved, accepted_slots, processed_slots, repair_count,
+                        provider_calls, batches, rejection_counts, scores, provider_events,
+                        question_provenance + [item for item in getattr(batch_generator, "last_question_provenance", [])
+                                               if item["slot_index"] in {q.slot_index for q in saved}],
+                        correct_positions, stage_timings_ms=stage_timings_ms, source_plan=source_plan,
+                        rejection_by_slot=rejection_by_slot, candidate_rejections=candidate_rejections,
+                        targeted_repair_slots=targeted_repair_slots)
+                    stage_timings_ms["persistence"] += (time.monotonic() - persistence_started) * 1000
+                    question_provenance.extend(item for item in getattr(batch_generator, "last_question_provenance", [])
+                                               if item["slot_index"] in {q.slot_index for q in saved})
+                    if not checkpoint_ok:
+                        cancelled = True
+                        break
+                if stop_error or cancelled:
                     break
 
             # A source/Bloom failure needs a different fact in the next round.

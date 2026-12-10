@@ -1,0 +1,33 @@
+{
+  "job_id": "d8acdf50-351d-48e3-95bd-e8791beb6b26",
+  "exam_status": "DRAFT",
+  "question_count": 10,
+  "four_options_one_key": true,
+  "quote_count": 10,
+  "exact_quotes": 10,
+  "selected_docs_only": true,
+  "both_docs_used": true,
+  "owner_match": true,
+  "closed_book_lexical_violations": 0,
+  "manual_review_status": "Preliminary review; not academically approved",
+  "manual_flags": [
+    {
+      "question_index": 4,
+      "code": "ANSWER_LEAK_IN_STEM",
+      "detail": "Tên Anhxtanh đã được nêu trong phần dẫn rồi câu hỏi lại hỏi lý thuyết gắn với ai."
+    },
+    {
+      "question_index": 9,
+      "code": "VAGUE_ATTRIBUTION",
+      "detail": "Theo quan niệm đã nêu không xác định rõ quan niệm hay trường phái."
+    },
+    {
+      "question_indices": [
+        2,
+        4
+      ],
+      "code": "VAGUE_CONTEXT",
+      "detail": "Cách dẫn theo nội dung đã nêu chưa rõ với sinh viên thi đóng."
+    }
+  ]
+}

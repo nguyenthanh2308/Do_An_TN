@@ -1,0 +1,12 @@
+{
+  "date_local": "2026-12-10",
+  "document_ids": [
+    "259f3feb-0ce3-46e3-b151-7ea42262c7d5",
+    "7feeeaa5-13cd-4c06-9c83-849cf58db86c"
+  ],
+  "audited_chunks": 6,
+  "catalog_entries": 104,
+  "eligible_anchor_entries": 7,
+  "method": "All DB chunks of the two selected documents, current source policy and source_can_anchor_question; no model call. Not the count used by every live prompt.",
+  "manual_observation": "The seven eligible quotations introduce history, revolution or theoretical significance/use. They do not directly expound the substantive conditional rules requested by the failed Apply slots. This audit is not a general impossibility proof."
+}

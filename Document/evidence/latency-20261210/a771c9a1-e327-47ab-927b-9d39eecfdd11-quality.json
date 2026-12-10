@@ -1,0 +1,50 @@
+{
+  "job_id": "a771c9a1-e327-47ab-927b-9d39eecfdd11",
+  "status": "SUCCEEDED",
+  "requested": 5,
+  "stored_questions": 5,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 9,
+  "exact_quote_matches": 9,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 2,
+    "kha": 2,
+    "gioi": 1
+  },
+  "manual_observations": [
+    {
+      "question": 1,
+      "severity": "needs_edit",
+      "finding": "Theo nội dung được đề cập vaguely refers to unseen source; source supports keyed fact."
+    },
+    {
+      "question": 2,
+      "severity": "needs_edit",
+      "finding": "Question có điều gì riêng biệt lacks explicit comparison scope; source supports pair of object/method but wording is vague."
+    },
+    {
+      "question": 3,
+      "severity": "needs_teacher_review",
+      "finding": "Source prohibits infringement; it does not establish that all described customer harm is unlawful or that the entire contract cannot take effect. Keyed legal-effect conclusion not proved by these excerpts."
+    },
+    {
+      "question": 4,
+      "severity": "observation",
+      "finding": "Internal employment-rules scenario supported by cited definitions; Apply plausible, wordy."
+    },
+    {
+      "question": 5,
+      "severity": "needs_teacher_review",
+      "finding": "Repeats the source example and prints the definition and its application in the argument. Evaluate likely overstated; deciding that directly matching assertion is correct can be recall/comprehension."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval."
+}

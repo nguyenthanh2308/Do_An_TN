@@ -118,6 +118,130 @@ def provider_response(payload, body):
 
 
 @pytest.mark.asyncio
+async def test_apivn_reserves_completion_room_for_reasoning_and_json(monkeypatch):
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+    monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
+    monkeypatch.setattr(settings, "APIVN_API_KEY", "unit-apivn-key")
+    monkeypatch.setattr(settings, "GENERATION_CLAIM_REVIEW_ENABLED", False)
+    calls = []
+
+    async def post(self, url, *, json, headers):
+        reviewing = is_review(json)
+        calls.append("review" if reviewing else "generation")
+        if json["max_tokens"] < 4300:
+            return httpx.Response(200, json={
+                "choices": [{"finish_reason": "length", "message": {"content": None}}],
+                "usage": {"completion_tokens": json["max_tokens"],
+                          "completion_tokens_details": {"reasoning_tokens": json["max_tokens"]}},
+            })
+        return provider_response(json, {"verdicts": [verdict()]} if reviewing else {"questions": [mcq()]})
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    generator = LLMGenerator(use_mock=False)
+    result = await generator.generate_questions([slot()], [chunk()])
+    assert len(result.questions) == 1
+    assert calls == ["generation", "review"]
+
+
+@pytest.mark.asyncio
+async def test_apivn_splits_truncated_group_to_preserve_all_slots(monkeypatch):
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+    monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
+    monkeypatch.setattr(settings, "APIVN_API_KEY", "unit-apivn-key")
+    monkeypatch.setattr(settings, "APIVN_BATCH_SIZE", 2)
+    monkeypatch.setattr(settings, "GENERATION_CLAIM_REVIEW_ENABLED", False)
+    generation_groups = []
+
+    async def post(self, url, *, json, headers):
+        if is_review(json):
+            return provider_response(json, {"verdicts": [verdict()]})
+        indices = generation_slot_ids(json)
+        generation_groups.append(indices)
+        if len(indices) > 1:
+            return httpx.Response(200, json={
+                "choices": [{"finish_reason": "length", "message": {"content": None}}],
+            })
+        return provider_response(json, {"questions": [mcq(indices[0], alternate=indices[0] == 2)]})
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    generator = LLMGenerator(use_mock=False)
+    result = await generator.generate_questions([slot(), slot(2)], [chunk()])
+    assert [question.slot_index for question in result.questions] == [1, 2]
+    assert generation_groups[-2:] == [[1], [2]]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("count", [5, 10, 15, 20, 50])
+async def test_apivn_ladder_keeps_every_requested_slot_after_truncated_reviews(monkeypatch, count):
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+    monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
+    monkeypatch.setattr(settings, "APIVN_API_KEY", "unit-apivn-key")
+    monkeypatch.setattr(settings, "APIVN_BATCH_SIZE", 4)
+    monkeypatch.setattr(settings, "GENERATION_CLAIM_REVIEW_ENABLED", False)
+    generation_groups = []
+    review_sizes = []
+
+    async def post(self, url, *, json, headers):
+        if not is_review(json):
+            indices = generation_slot_ids(json)
+            generation_groups.append(indices)
+            return provider_response(json, {"questions": [mcq(index) for index in indices]})
+        candidates = review_data(json)["candidates"]
+        review_sizes.append(len(candidates))
+        if len(candidates) > 2:
+            return httpx.Response(200, json={
+                "choices": [{"finish_reason": "length", "message": {"content": None}}],
+            })
+        return provider_response(json, {"verdicts": [verdict(item["candidate_id"]) for item in candidates]})
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    slots = [slot(index) for index in range(1, count + 1)]
+    generator = LLMGenerator(use_mock=False)
+    result = await generator.generate_questions(slots, [chunk()])
+    assert [question.slot_index for question in result.questions] == list(range(1, count + 1))
+    assert [index for group in generation_groups for index in group] == list(range(1, count + 1))
+    assert 4 in review_sizes and 2 in review_sizes
+
+
+@pytest.mark.asyncio
+async def test_apivn_claim_timeout_does_not_block_the_next_generation_group(monkeypatch):
+    monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
+    monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
+    monkeypatch.setattr(settings, "APIVN_API_KEY", "unit-apivn-key")
+    monkeypatch.setattr(settings, "APIVN_BATCH_SIZE", 1)
+    monkeypatch.setattr(settings, "GENERATION_CLAIM_REVIEW_ENABLED", True)
+    current_slot = None
+    timeouts = 0
+
+    async def no_delay(_):
+        pass
+
+    async def post(self, url, *, json, headers):
+        nonlocal current_slot, timeouts
+        if not is_review(json):
+            current_slot = generation_slot_ids(json)[0]
+            return provider_response(json, {"questions": [mcq(current_slot)]})
+        if "claims" not in json["messages"][-1]["content"].split("\nJSON schema:")[-1]:
+            return provider_response(json, {"verdicts": [verdict()]})
+        if current_slot == 1:
+            timeouts += 1
+            raise httpx.ReadTimeout("simulated claim timeout")
+        quote = review_data(json)["evidence"][0]["quote"]
+        return provider_response(json, {"verdicts": [{"candidate_id": 1, "claims": [{
+            "claim": quote, "status": "SUPPORTED", "evidence_id": "E1", "quote": quote}]}]})
+
+    monkeypatch.setattr(semantic_verifier.asyncio, "sleep", no_delay)
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    generator = LLMGenerator(use_mock=False)
+    result = await generator.generate_questions([slot(), slot(2)], [chunk()], defer_semantic_repair=True)
+    assert [question.slot_index for question in result.questions] == [2]
+    assert generator.last_stop_error is None
+    assert timeouts == 2
+    assert any(item["code"] == "SEMANTIC_CLAIM_TIMEOUT" and item["slot_index"] == 1
+               for item in generator.last_diagnostics)
+
+
+@pytest.mark.asyncio
 async def test_apivn_repairs_only_explanation_then_checks_claims_again(monkeypatch):
     monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
     monkeypatch.setattr(settings, "GENERATION_REVIEW_PROVIDER", "same")
@@ -266,7 +390,8 @@ async def test_review_transport_failure_preserves_only_already_reviewed_peer(mon
 
 
 @pytest.mark.asyncio
-async def test_apivn_review_retries_one_transient_503_without_accepting_unreviewed_question(monkeypatch):
+@pytest.mark.parametrize("failure", ["http_503", "read_timeout", "truncated_output"])
+async def test_apivn_review_retries_one_transient_failure(monkeypatch, failure):
     monkeypatch.setattr(settings, "GENERATION_PRIMARY_PROVIDER", "apivn")
     monkeypatch.setattr(settings, "APIVN_API_KEY", "unit-apivn-secret")
     generator, source = LLMGenerator(api_key="unit-gemini-secret"), chunk()
@@ -278,6 +403,12 @@ async def test_apivn_review_retries_one_transient_503_without_accepting_unreview
         if purpose == "generation":
             return {"questions": [mcq()]}
         if call == 2:
+            if failure == "read_timeout":
+                raise httpx.ReadTimeout("simulated APIVN read timeout")
+            if failure == "truncated_output":
+                return httpx.Response(200, json={
+                    "choices": [{"finish_reason": "length", "message": {"content": None}}],
+                })
             return httpx.Response(503, json={"error": {"message": "temporarily unavailable"}})
         return {"verdicts": [verdict()]}
 
@@ -285,7 +416,9 @@ async def test_apivn_review_retries_one_transient_503_without_accepting_unreview
     output = await generator.generate_questions([slot()], [source])
     assert [item["purpose"] for item in calls] == ["generation", "review", "review"]
     assert len(output.questions) == 1
-    assert [event.get("http_status") for event in generator.last_provider_events] == [200, 503, 200]
+    assert [event.get("http_status") for event in generator.last_provider_events] == [
+        200, {"http_503": 503, "truncated_output": 200, "read_timeout": None}[failure], 200
+    ]
 
 
 @pytest.mark.asyncio
@@ -303,8 +436,13 @@ async def test_real_provider_path_reviews_blindly_and_releases_shared_semaphore(
         monkeypatch.setattr(settings, "GENERATION_FALLBACK_ENABLED", True)
         generator.api_key = ""
 
+    apivn_permits = fallback.APIVN_PROVIDER_SEMAPHORE._value
+
     def respond(purpose, payload, _call):
-        assert generator.provider_semaphore._value == 0
+        if provider == "apivn":
+            assert fallback.APIVN_PROVIDER_SEMAPHORE._value == apivn_permits - 1
+        else:
+            assert generator.provider_semaphore._value == 0
         if purpose == "generation":
             return {"questions": [mcq()]}
         data = review_data(payload)
@@ -326,6 +464,7 @@ async def test_real_provider_path_reviews_blindly_and_releases_shared_semaphore(
         assert {item["payload"]["model"] for item in calls} == {"deepseek-v4.1-flash"}
         assert all(item["payload"]["response_format"] == {"type": "json_object"} for item in calls)
     assert generator.provider_semaphore._value == 1
+    assert fallback.APIVN_PROVIDER_SEMAPHORE._value == apivn_permits
     assert generator.last_provider_call_count == 2
     assert [item["provider"] for item in generator.last_provider_events] == [provider, provider]
     assert generator.last_provider_events[1]["purpose"] == "semantic_review"

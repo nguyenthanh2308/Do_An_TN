@@ -268,3 +268,14 @@ def test_mcq_correct_positions_are_balanced_and_keep_answer_text():
         assert ordered[target].is_correct
         assert ordered[target].text == question.answer_text
         assert len({option.text for option in ordered}) == 4
+
+
+def test_high_bloom_legal_category_named_in_stem_is_rejected():
+    question = _question(
+        "Bà H thực hiện hành vi có lỗi, trái quy định quản lý nhà nước, không cấu thành tội phạm "
+        "và bị xử phạt vi phạm hành chính. Hành vi của bà H được xác định là gì?",
+        "Vi phạm hành chính là hành vi có lỗi, trái quy định quản lý nhà nước và không phải tội phạm.",
+        bloom="Apply",
+    )
+    question.answer_text = "Vi phạm hành chính, vì hành vi có đủ các dấu hiệu đã nêu."
+    assert bloom_operation_issue(question) == "HIGH_BLOOM_ANSWER_RESTATES_STEM"

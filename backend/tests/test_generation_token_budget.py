@@ -42,6 +42,61 @@ def test_prompt_contains_only_planned_premises_not_adjacent_fact():
     assert set(scoped_catalog) == {"E1"}
 
 
+def test_apivn_theory_keeps_concept_questions_valid_in_mixed_bloom_batch():
+    slots, catalog = _planned(3)
+    for slot in slots:
+        slot["exam_profile"] = "THEORY"
+    slots[1].update(ability_level="kha", allowed_bloom_levels=["Apply", "Analyze"])
+    slots[2].update(ability_level="gioi", allowed_bloom_levels=["Evaluate"])
+    payload, _, _ = generation_fallback.compact_payload(None, slots, catalog, [], provider="apivn")
+    prompt = payload["messages"][0]["content"]
+    assert "For trung_binh, direct concept and explanation questions are valid" in prompt
+    assert "For kha only" in prompt
+    assert "NEVER ask a direct definition" not in prompt
+
+
+def test_apivn_small_concept_batch_excludes_unneeded_higher_bloom_and_types():
+    slots, catalog = _planned(2)
+    payload, sources, _ = generation_fallback.compact_payload(None, slots, catalog, [], provider="apivn")
+    prompt = payload["messages"][0]["content"]
+    assert "Remember" in prompt
+    assert "Evaluate" not in prompt
+    assert "TRUE_FALSE" not in prompt
+    assert set(sources) == {"E1", "E2"}
+
+
+@pytest.mark.asyncio
+async def test_apivn_reservation_avoids_unnecessary_wait_without_removing_output_margin(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(generation_fallback.tiktoken, "get_encoding", lambda _: SimpleNamespace(
+        encode=lambda *_args, **_kwargs: [0] * 1500))
+    payload = {"model": "deepseek-v4.1-flash", "max_tokens": 8192}
+    old_bound = 16610
+    new_bound = generation_fallback.apivn_reservation_tokens(payload, old_bound)
+    assert new_bound == 8192 + 1875 + 256
+
+    async def replay(bound):
+        now = 0
+        waits = []
+
+        async def sleep(seconds):
+            nonlocal now
+            waits.append(seconds)
+            now += seconds
+
+        budget = generation_fallback.GenerationBudget(4, 30000, clock=lambda: now, sleep=sleep)
+        for actual_tokens in (4600, 4700, 4800):
+            reservation = await budget.reserve(actual_tokens)
+            reservation[1] = actual_tokens
+            now += 5
+        await budget.reserve(bound)
+        return sum(waits)
+
+    assert await replay(old_bound) > 40
+    assert await replay(new_bound) == 0
+
+
 def test_apivn_neighbor_evidence_is_assigned_only_to_its_source_packet(monkeypatch):
     monkeypatch.setattr(settings, "APIVN_CONTEXT_NEIGHBORS", 2)
     slots, catalog = _planned(3)
@@ -66,25 +121,36 @@ def test_apivn_does_not_expand_a_fact_packet_with_study_objectives(monkeypatch):
     assert set(scoped) == {"E1"}
 
 
-def test_apivn_application_frame_uses_trusted_citation_and_allows_model_paraphrase():
+@pytest.mark.parametrize("invalid_sources", [
+    [],
+    [{"evidence_id": "unknown"}],
+    [{"evidence_id": ["E2"]}],
+    [{"evidence_quote": "Raw citation without a packet ID"}],
+    [{"evidence_id": "E2"}, {"evidence_id": "E1"}],
+])
+def test_apivn_application_citations_reject_invalid_or_extra_packet_ids(invalid_sources):
     slots, catalog = _planned(2)
     for slot in slots:
-        slot.update(exam_profile="THEORY", ability_level="kha")
-    frame = {"evidence_id": "E1", "rule_quote": catalog["E1"]["evidence_quote"],
-             "case_facts": "Tình huống mới", "inference": "Kết quả vận dụng"}
+        slot.update(exam_profile="THEORY", ability_level="kha", allowed_bloom_levels=["Apply", "Analyze"])
+    catalog["E2"]["chunk_id"] = uuid.uuid4()
+    payload, _, _ = generation_fallback.compact_payload(None, slots, catalog, [], provider="apivn")
     rows = {"questions": [
-        {"slot_index": 1, "application_frame": frame, "sources": [{"evidence_id": "E1"}]},
-        {"slot_index": 2, "application_frame": frame, "sources": [{"evidence_id": "E1"}]},
-        {"slot_index": 2, "application_frame": {**frame, "evidence_id": "E2"},
-         "sources": [{"evidence_id": "E2"}]},
+        {"slot_index": 1, "sources": [{"evidence_id": "E1"}]},
+        {"slot_index": 2, "sources": invalid_sources},
+        {"sources": [{"evidence_id": "E2"}]},
+        {"slot_index": 2, "application_frame": [], "sources": [{"evidence_id": "E2"}]},
     ]}
     diagnostics = []
-    output = generation_fallback._validate_application_frames(rows, slots, catalog, diagnostics)
+    output = generation_fallback._validate_application_citations(
+        rows, slots, diagnostics, generation_fallback._prompt_slot_evidence(payload))
     assert output == {"questions": [
         {"slot_index": 1, "sources": [{"evidence_id": "E1"}]},
         {"slot_index": 2, "sources": [{"evidence_id": "E2"}]},
     ]}
-    assert diagnostics == [{"code": "APPLICATION_RULE_NOT_GROUNDED", "slot_index": 2}]
+    assert diagnostics == [
+        {"code": "APPLICATION_RULE_NOT_GROUNDED", "slot_index": 2},
+        {"code": "INVALID_SLOT_INDEX"},
+    ]
 
 
 def test_theory_apply_prompt_works_for_conceptual_sources():
@@ -98,9 +164,12 @@ def test_theory_apply_prompt_works_for_conceptual_sources():
     assert "trách nhiệm pháp lý" not in instruction
     assert "new concrete case" in instruction
     assert "causal" in instruction
+    assert "application_frame" not in instruction
+    schema = json.loads(payload["messages"][1]["content"].split("\nJSON schema:", 1)[1])
+    assert "application_frame" not in schema["properties"]["questions"]["items"]["properties"]
 
 
-def test_application_frame_accepts_sent_neighbor_but_rejects_other_slot(monkeypatch):
+def test_application_citations_accept_sent_neighbor_but_reject_other_slot(monkeypatch):
     monkeypatch.setattr(settings, "APIVN_CONTEXT_NEIGHBORS", 2)
     slots, catalog = _planned(3)
     catalog["E3"]["chunk_id"] = uuid.uuid4()
@@ -108,19 +177,16 @@ def test_application_frame_accepts_sent_neighbor_but_rejects_other_slot(monkeypa
         slot.update(exam_profile="THEORY", ability_level="kha",
                     allowed_bloom_levels=["Apply", "Analyze"])
     active = [slots[0], slots[2]]
-    payload, scoped, _ = generation_fallback.compact_payload(
+    payload, _, _ = generation_fallback.compact_payload(
         None, active, catalog, [], provider="apivn")
     packets = generation_fallback._prompt_slot_evidence(payload)
     assert packets == {1: {"E1", "E2"}, 3: {"E3"}}
-    frame = {"evidence_id": "E2", "rule_quote": catalog["E2"]["evidence_quote"],
-             "case_facts": "Tình huống mới", "inference": "Kết quả suy ra"}
     rows = {"questions": [
-        {"slot_index": 1, "application_frame": frame, "sources": [{"evidence_id": "E2"}]},
-        {"slot_index": 3, "application_frame": frame, "sources": [{"evidence_id": "E2"}]},
+        {"slot_index": 1, "sources": [{"evidence_id": "E2"}]},
+        {"slot_index": 3, "sources": [{"evidence_id": "E2"}]},
     ]}
     diagnostics = []
-    validated = generation_fallback._validate_application_frames(
-        rows, active, scoped, diagnostics, packets)
+    validated = generation_fallback._validate_application_citations(rows, active, diagnostics, packets)
     assert validated == {"questions": [{"slot_index": 1, "sources": [{"evidence_id": "E2"}]}]}
     assert diagnostics == [{"code": "APPLICATION_RULE_NOT_GROUNDED", "slot_index": 3}]
 

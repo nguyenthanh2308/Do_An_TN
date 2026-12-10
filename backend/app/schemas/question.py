@@ -25,9 +25,25 @@ _EXTERNAL_MATERIAL = re.compile(
     re.IGNORECASE,
 )
 _MISSING_REFERENCE = re.compile(
-    r"\b(?:đoạn(?:\s+(?:văn|trích))?|hình|bảng|sơ\s+đồ|biểu\s+đồ)\s+"
+    r"\b(?:hình|bảng|sơ\s+đồ|biểu\s+đồ)\s+"
     r"(?:(?:ở|bên)\s+)?(?:trên|dưới|đây)\b"
     r"|\b(?:evidence[_\s-]?id|chunk[_\s-]?id|C\d+S\d+)\b",
+    re.IGNORECASE,
+)
+_VI_PASSAGE = r"(?:đoạn\s+(?:văn|trích(?:\s+dẫn)?)|trích\s+(?:đoạn|dẫn))"
+_EN_PASSAGE = r"(?:text|passage|excerpt)"
+_PASSAGE_REFERENCE = re.compile(
+    rf"\b(?:theo|trong|dựa\s+(?:vào|trên|theo)|căn\s+cứ\s+(?:vào|theo))\s+{_VI_PASSAGE}\b"
+    rf"|\b(?:đoạn|{_VI_PASSAGE})\s+(?:(?:ở|bên)\s+)?(?:trên|dưới|đây)\b"
+    rf"|\b(?:according\s+to|based\s+on|in)\s+(?:the\s+)?(?:(?:cited|provided|referenced)\s+)?"
+    rf"{_EN_PASSAGE}\b(?!\s+(?:string|box|field|file)\b)"
+    rf"|\b(?:following\s+{_EN_PASSAGE}|{_EN_PASSAGE}\s+(?:above|below))\b",
+    re.IGNORECASE,
+)
+_PRINTED_PASSAGE = re.compile(
+    rf"\b(?:(?:đoạn|{_VI_PASSAGE})\s+(?:sau(?:\s+đây)?|dưới\s+đây)"
+    rf"|following\s+{_EN_PASSAGE}|{_EN_PASSAGE}\s+below)\s*:\s*"
+    r'(?:“[^”]+”|"[^"]+"|(?!theo\b|according\s+to\b|based\s+on\b)\S[^?\n]*[.!](?=\s|$))',
     re.IGNORECASE,
 )
 
@@ -38,8 +54,10 @@ def closed_book_violation(stem: str, options: List[str] | None = None) -> bool:
     This lexical gate cannot prove a question is answerable; the teacher must
     still check its meaning and factual correctness before approval.
     """
+    printed_passage = _PRINTED_PASSAGE.search(stem)
     return any(
         _EXTERNAL_MATERIAL.search(text) or _MISSING_REFERENCE.search(text)
+        or (not printed_passage and _PASSAGE_REFERENCE.search(text))
         for text in [stem, *(options or [])]
     )
 

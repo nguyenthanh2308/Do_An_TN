@@ -245,9 +245,15 @@ def bloom_operation_issue(question: GeneratedQuestion) -> str | None:
         answer_label = question.answer_text.split(",", 1)[0].strip().rstrip(".")
         category = re.fullmatch(r"vi\s+phạm\s+(hành\s+chính|kỷ\s+luật|hình\s+sự|dân\s+sự)",
                                 answer_label, re.IGNORECASE)
-        if (category and re.search(r"\bloại\s+vi\s+phạm\b", question.stem, re.IGNORECASE)
-                and re.search(r"\b" + re.escape(category.group(1)) + r"\b", question.stem,
-                              re.IGNORECASE)):
+        if (category and (
+                (re.search(r"\bloại\s+vi\s+phạm\b", question.stem, re.IGNORECASE)
+                 and re.search(r"\b" + re.escape(category.group(1)) + r"\b",
+                               question.stem, re.IGNORECASE))
+                or (re.search(r"\b" + re.escape(category.group(0)) + r"\b",
+                              question.stem, re.IGNORECASE)
+                    and re.search(r"\b(?:loại\s+vi\s+phạm|(?:hành\s+vi|việc)\s+.{0,80}?(?:là\s+gì|"
+                                  r"được\s+xác\s+định\s+là\s+gì)|thuộc\s+loại\s+nào)\b",
+                                  question.stem, re.IGNORECASE)))):
             return "HIGH_BLOOM_ANSWER_RESTATES_STEM"
         if re.search(r"liên\s+quan\s+(?:trực\s+tiếp\s+)?đến\s+(?:nội\s+dung|khái\s+niệm|"
                      r"vấn\s+đề)\s+nào\b", question.stem, re.IGNORECASE):

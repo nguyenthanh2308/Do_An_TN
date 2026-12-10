@@ -41,6 +41,15 @@ class ClosedBookTests(unittest.TestCase):
             "Đọc đoạn văn ở trên rồi trả lời.",
             "Dựa theo giáo trình, hãy tính kết quả.",
             "Đọc C1S1 rồi trả lời.",
+            "According to the text, which statement is correct?",
+            "According to the cited passage, what follows?",
+            "Based on the provided excerpt, explain the result.",
+            "Theo đoạn trích, phương án nào đúng?",
+            "Dựa trên trích đoạn, hãy giải thích kết quả.",
+            "Căn cứ vào trích dẫn, điều nào đúng?",
+            "Đọc đoạn trích dưới đây rồi trả lời.",
+            "Đọc đoạn trích sau: Theo đoạn trích, điều nào đúng?",
+            "Đọc đoạn trích sau: Theo đoạn trích, hãy giải thích nguyên nhân.",
         ):
             with self.subTest(stem=stem):
                 self.assertTrue(closed_book_violation(stem))
@@ -50,6 +59,8 @@ class ClosedBookTests(unittest.TestCase):
             "Trong hệ điều hành, bộ nhớ ảo có vai trò gì?",
             "Cho tiến trình A giữ khóa X và chờ Y; tiến trình B giữ Y và chờ X. Hiện tượng nào xảy ra?",
             "Đọc đoạn sau: CPU điều phối tiến trình. Đoạn này mô tả chức năng nào?",
+            "Đọc đoạn trích dưới đây: “CPU điều phối tiến trình.” Theo đoạn trích, bộ phận nào điều phối tiến trình?",
+            "Read the following passage: “The scheduler assigns CPU time.” According to the passage, what does the scheduler assign?",
         ):
             with self.subTest(stem=stem):
                 self.assertFalse(closed_book_violation(stem))

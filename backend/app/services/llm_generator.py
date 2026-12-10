@@ -31,8 +31,7 @@ logger = logging.getLogger(__name__)
 # instruction is always server-owned; model text and caller-supplied prose are
 # never copied into supplemental feedback.
 SEMANTIC_REPAIR_INSTRUCTIONS = {
-    "APPLICATION_FRAME_INVALID": "Build the application frame before writing the MCQ: include one rule quote, new case facts and the inferred outcome.",
-    "APPLICATION_RULE_NOT_GROUNDED": "Choose a usable rule from the supplied source, quote it verbatim and cite its evidence ID in the question.",
+    "APPLICATION_RULE_NOT_GROUNDED": "Cite only evidence IDs from this slot's packet, including the rule that supports the inference.",
     "SEMANTIC_WRONG_ANSWER": "Independently solve the question and make the marked answer agree with the cited facts and all case conditions.",
     "SEMANTIC_BLOOM_MISMATCH": "Require the requested cognitive operation, not recall with a situation or a higher Bloom label. Keep the original slot's allowed Bloom levels.",
     "SEMANTIC_AMBIGUOUS_OPTIONS": "Exactly one option must be fully correct under every stated condition; make each other option demonstrably incorrect.",
@@ -136,9 +135,11 @@ class LLMGenerator:
         self.last_stop_error: Optional[GenerationError] = None
         self.last_provider_events = []
         self.last_question_provenance = []
+        self.last_semantic_rejections = []
         self.last_fallback_reason = None
         self._defer_semantic_repair = False
         self._repair_feedback = []
+        self._repair_candidates = []
         self._catalog_cache = None
         # Semaphore for concurrency control: 1 job running & 1 provider request
         self.provider_semaphore = PROVIDER_SEMAPHORE
@@ -286,15 +287,18 @@ class LLMGenerator:
         existing_stems: Optional[List[str]] = None,
         defer_semantic_repair: bool = False,
         repair_feedback: Optional[List[Dict[str, Any]]] = None,
+        repair_candidates: Optional[List[Dict[str, Any]]] = None,
     ) -> BatchGenerationOutput:
         self._defer_semantic_repair = defer_semantic_repair
         self._repair_feedback = sanitize_repair_feedback(repair_feedback, slots)
+        self._repair_candidates = repair_candidates if isinstance(repair_candidates, list) else []
         self.last_repair_count = 0
         self.last_provider_call_count = 0
         self.last_diagnostics = []
         self.last_stop_error = None
         self.last_provider_events = []
         self.last_question_provenance = []
+        self.last_semantic_rejections = []
         self.last_fallback_reason = None
         self._primary_accepted = {}
         if not slots or not context_chunks:

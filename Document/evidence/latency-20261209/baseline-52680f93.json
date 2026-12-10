@@ -1,0 +1,1241 @@
+{
+  "job_id": "52680f93-92cb-49ca-b16f-e6a439770a94",
+  "status": "PARTIAL_FAILED",
+  "requested": 5,
+  "valid": 4,
+  "duration_s": 1241.972,
+  "config": {
+    "language": "vi",
+    "document_id": "15446f8c-edbc-406c-a9a7-af40cd1e3517",
+    "document_ids": [
+      "15446f8c-edbc-406c-a9a7-af40cd1e3517",
+      "e28d5304-8a8f-4803-9adb-25b7cc797ce7"
+    ],
+    "exam_profile": "THEORY",
+    "question_count": 5,
+    "question_types": [
+      "MCQ"
+    ],
+    "ability_distribution": {
+      "kha": 40,
+      "gioi": 15,
+      "trung_binh": 45
+    }
+  },
+  "stage_timings_ms": {
+    "planning": 11.27,
+    "run_wall": 1241874.85,
+    "retrieval": 1701.75,
+    "end_to_end": 1241972.33,
+    "queue_wait": 87.12,
+    "quota_wait": 2088.0,
+    "persistence": 577.83,
+    "review_validation": 0.89,
+    "review_prompt_build": 2.47,
+    "generation_and_review": 1236079.77,
+    "generation_validation": 27.12,
+    "evidence_and_duplicate": 2915.0,
+    "generation_prompt_build": 28.89,
+    "provider_review_request": 336106.0,
+    "provider_generation_request": 884147.0
+  },
+  "provider_events": [
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total_tokens": 4157,
+      "finish_reason": "stop",
+      "prompt_tokens": 2541,
+      "quota_wait_ms": 0,
+      "validation_ms": 3.6,
+      "prompt_build_ms": 5.63,
+      "reasoning_tokens": 0,
+      "completion_tokens": 1616,
+      "request_latency_ms": 50995,
+      "candidates_per_slot": 1,
+      "validation_rejections": [
+        {
+          "code": "BLOOM_DOWNGRADED_TO_REMEMBER",
+          "slot_index": 1
+        },
+        {
+          "code": "BLOOM_DOWNGRADED_TO_REMEMBER",
+          "slot_index": 2
+        },
+        {
+          "code": "SEMANTIC_BLOOM_RELABELLED",
+          "slot_index": 1
+        },
+        {
+          "code": "SEMANTIC_BLOOM_RELABELLED",
+          "slot_index": 2
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 3
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 4
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 2
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 2
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 1
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 2
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 3
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 4
+        }
+      ],
+      "parsed_candidate_count": 4,
+      "pre_review_slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "post_review_slot_indices": [],
+      "pre_review_candidate_count": 4,
+      "post_review_candidate_count": 0
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "blind_answer",
+      "slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total_tokens": 2896,
+      "finish_reason": "stop",
+      "prompt_tokens": 2536,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.09,
+      "accepted_count": 2,
+      "candidate_count": 4,
+      "prompt_build_ms": 0.15,
+      "reasoning_tokens": 0,
+      "completion_tokens": 360,
+      "request_latency_ms": 23726,
+      "actual_bloom_summary": {
+        "accepted": {
+          "Understand": 2
+        },
+        "rejected": {
+          "Remember": 1,
+          "Understand": 1
+        },
+        "unclassified_rejected": 0
+      },
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_BLOOM_RELABELLED",
+          "slot_index": 1,
+          "candidate_id": 1
+        },
+        {
+          "code": "SEMANTIC_BLOOM_RELABELLED",
+          "slot_index": 2,
+          "candidate_id": 2
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 3,
+          "candidate_id": 3
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 4,
+          "candidate_id": 4
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1,
+          "candidate_id": 1
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 2,
+          "candidate_id": 2
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1,
+          "candidate_id": 1
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 2,
+          "candidate_id": 2
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "claims",
+      "slot_indices": [
+        1,
+        2
+      ],
+      "total_tokens": 1207,
+      "finish_reason": "stop",
+      "prompt_tokens": 947,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.05,
+      "accepted_count": 0,
+      "candidate_count": 2,
+      "prompt_build_ms": 0.11,
+      "reasoning_tokens": 0,
+      "completion_tokens": 260,
+      "request_latency_ms": 15463,
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1,
+          "candidate_id": 1
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 2,
+          "candidate_id": 2
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "explanation_repair",
+      "slot_indices": [
+        1,
+        2
+      ],
+      "total_tokens": 996,
+      "finish_reason": "stop",
+      "prompt_tokens": 811,
+      "quota_wait_ms": 0,
+      "candidate_count": 2,
+      "prompt_build_ms": 0.11,
+      "reasoning_tokens": 0,
+      "completion_tokens": 185,
+      "request_latency_ms": 19936
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "claims",
+      "slot_indices": [
+        1,
+        2
+      ],
+      "total_tokens": 1379,
+      "finish_reason": "stop",
+      "prompt_tokens": 1010,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.05,
+      "accepted_count": 0,
+      "candidate_count": 2,
+      "prompt_build_ms": 0.13,
+      "reasoning_tokens": 0,
+      "completion_tokens": 369,
+      "request_latency_ms": 14179,
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1,
+          "candidate_id": 1
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 2,
+          "candidate_id": 2
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        5
+      ],
+      "total_tokens": 1395,
+      "finish_reason": "stop",
+      "prompt_tokens": 828,
+      "quota_wait_ms": 0,
+      "validation_ms": 3.6,
+      "prompt_build_ms": 1.33,
+      "reasoning_tokens": 0,
+      "completion_tokens": 567,
+      "request_latency_ms": 30894,
+      "candidates_per_slot": 1,
+      "validation_rejections": [],
+      "parsed_candidate_count": 1,
+      "pre_review_slot_indices": [
+        5
+      ],
+      "post_review_slot_indices": [
+        5
+      ],
+      "pre_review_candidate_count": 1,
+      "post_review_candidate_count": 1
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "blind_answer",
+      "slot_indices": [
+        5
+      ],
+      "total_tokens": 2129,
+      "finish_reason": "stop",
+      "prompt_tokens": 2033,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.05,
+      "accepted_count": 1,
+      "candidate_count": 1,
+      "prompt_build_ms": 0.14,
+      "reasoning_tokens": 0,
+      "completion_tokens": 96,
+      "request_latency_ms": 4947,
+      "actual_bloom_summary": {
+        "accepted": {
+          "Evaluate": 1
+        },
+        "rejected": {},
+        "unclassified_rejected": 0
+      },
+      "validation_rejections": []
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "claims",
+      "slot_indices": [
+        5
+      ],
+      "total_tokens": 1308,
+      "finish_reason": "stop",
+      "prompt_tokens": 1050,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.06,
+      "accepted_count": 1,
+      "candidate_count": 1,
+      "prompt_build_ms": 0.16,
+      "reasoning_tokens": 0,
+      "completion_tokens": 258,
+      "request_latency_ms": 15129,
+      "validation_rejections": []
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "error_code": "NETWORK_ERROR",
+      "slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "quota_wait_ms": 0,
+      "prompt_build_ms": 6.37,
+      "request_latency_ms": 90180
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total_tokens": 4829,
+      "finish_reason": "stop",
+      "prompt_tokens": 2860,
+      "quota_wait_ms": 0,
+      "validation_ms": 3.35,
+      "prompt_build_ms": 0.0,
+      "reasoning_tokens": 0,
+      "completion_tokens": 1969,
+      "request_latency_ms": 84272,
+      "candidates_per_slot": 1,
+      "validation_rejections": [
+        {
+          "code": "BLOOM_DOWNGRADED_TO_REMEMBER",
+          "slot_index": 1
+        },
+        {
+          "code": "LEXICAL_REVIEW_REQUIRED",
+          "slot_index": 2
+        },
+        {
+          "code": "INVALID_QUESTION_SCHEMA",
+          "fields": [
+            "question_rules"
+          ],
+          "issues": [
+            {
+              "type": "value_error",
+              "field": "question_rules",
+              "message": "Value error, Câu hỏi thi đóng tham chiếu học liệu/chứng cứ không có trên đề."
+            }
+          ],
+          "slot_index": 4
+        },
+        {
+          "code": "SEMANTIC_BLOOM_RELABELLED",
+          "slot_index": 2
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 3
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 1
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 3
+        }
+      ],
+      "parsed_candidate_count": 4,
+      "pre_review_slot_indices": [
+        1,
+        2,
+        3
+      ],
+      "post_review_slot_indices": [
+        2
+      ],
+      "pre_review_candidate_count": 3,
+      "post_review_candidate_count": 1
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "blind_answer",
+      "slot_indices": [
+        1,
+        2,
+        3
+      ],
+      "total_tokens": 2852,
+      "finish_reason": "stop",
+      "prompt_tokens": 2580,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.1,
+      "accepted_count": 2,
+      "candidate_count": 3,
+      "prompt_build_ms": 0.17,
+      "reasoning_tokens": 0,
+      "completion_tokens": 272,
+      "request_latency_ms": 6123,
+      "actual_bloom_summary": {
+        "accepted": {
+          "Remember": 2
+        },
+        "rejected": {
+          "Understand": 1
+        },
+        "unclassified_rejected": 0
+      },
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_BLOOM_RELABELLED",
+          "slot_index": 2,
+          "candidate_id": 2
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 3,
+          "candidate_id": 3
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1,
+          "candidate_id": 1
+        },
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1,
+          "candidate_id": 1
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "claims",
+      "slot_indices": [
+        1,
+        2
+      ],
+      "total_tokens": 1337,
+      "finish_reason": "stop",
+      "prompt_tokens": 1045,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.05,
+      "accepted_count": 1,
+      "candidate_count": 2,
+      "prompt_build_ms": 0.13,
+      "reasoning_tokens": 0,
+      "completion_tokens": 292,
+      "request_latency_ms": 13549,
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1,
+          "candidate_id": 1
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "explanation_repair",
+      "slot_indices": [
+        1
+      ],
+      "total_tokens": 689,
+      "finish_reason": "stop",
+      "prompt_tokens": 578,
+      "quota_wait_ms": 0,
+      "candidate_count": 1,
+      "prompt_build_ms": 0.15,
+      "reasoning_tokens": 0,
+      "completion_tokens": 111,
+      "request_latency_ms": 29519
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "claims",
+      "slot_indices": [
+        1
+      ],
+      "total_tokens": 914,
+      "finish_reason": "stop",
+      "prompt_tokens": 748,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.04,
+      "accepted_count": 0,
+      "candidate_count": 1,
+      "prompt_build_ms": 0.12,
+      "reasoning_tokens": 0,
+      "completion_tokens": 166,
+      "request_latency_ms": 7826,
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_CLAIM_INSUFFICIENT",
+          "slot_index": 1,
+          "candidate_id": 1
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        4
+      ],
+      "total_tokens": 2904,
+      "finish_reason": "stop",
+      "prompt_tokens": 1668,
+      "quota_wait_ms": 2088,
+      "validation_ms": 3.31,
+      "prompt_build_ms": 3.57,
+      "reasoning_tokens": 0,
+      "completion_tokens": 1236,
+      "request_latency_ms": 54479,
+      "candidates_per_slot": 2,
+      "validation_rejections": [
+        {
+          "code": "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+          "slot_index": 4
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 4
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 4
+        }
+      ],
+      "parsed_candidate_count": 2,
+      "pre_review_slot_indices": [
+        4
+      ],
+      "post_review_slot_indices": [],
+      "pre_review_candidate_count": 1,
+      "post_review_candidate_count": 0
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "blind_answer",
+      "slot_indices": [
+        4
+      ],
+      "total_tokens": 2295,
+      "finish_reason": "stop",
+      "prompt_tokens": 2199,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.05,
+      "accepted_count": 0,
+      "candidate_count": 1,
+      "prompt_build_ms": 0.14,
+      "reasoning_tokens": 0,
+      "completion_tokens": 96,
+      "request_latency_ms": 52599,
+      "actual_bloom_summary": {
+        "accepted": {},
+        "rejected": {
+          "Understand": 1
+        },
+        "unclassified_rejected": 0
+      },
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 4,
+          "candidate_id": 1
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "error_code": "NETWORK_ERROR",
+      "slot_indices": [
+        1,
+        3
+      ],
+      "quota_wait_ms": 0,
+      "prompt_build_ms": 1.53,
+      "request_latency_ms": 90169
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        3
+      ],
+      "total_tokens": 3320,
+      "finish_reason": "stop",
+      "prompt_tokens": 1571,
+      "quota_wait_ms": 0,
+      "validation_ms": 2.3,
+      "prompt_build_ms": 0.0,
+      "reasoning_tokens": 0,
+      "completion_tokens": 1749,
+      "request_latency_ms": 55775,
+      "candidates_per_slot": 2,
+      "validation_rejections": [
+        {
+          "code": "APPLICATION_FRAME_INVALID",
+          "slot_index": 3
+        },
+        {
+          "code": "BLOOM_DOWNGRADED_TO_REMEMBER",
+          "slot_index": 1
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 3
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 3
+        }
+      ],
+      "parsed_candidate_count": 3,
+      "pre_review_slot_indices": [
+        1,
+        1,
+        3
+      ],
+      "post_review_slot_indices": [
+        1
+      ],
+      "pre_review_candidate_count": 3,
+      "post_review_candidate_count": 1
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "blind_answer",
+      "slot_indices": [
+        1,
+        1,
+        3
+      ],
+      "total_tokens": 2874,
+      "finish_reason": "stop",
+      "prompt_tokens": 2602,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.06,
+      "accepted_count": 1,
+      "candidate_count": 3,
+      "prompt_build_ms": 0.17,
+      "reasoning_tokens": 0,
+      "completion_tokens": 272,
+      "request_latency_ms": 34299,
+      "actual_bloom_summary": {
+        "accepted": {
+          "Remember": 1
+        },
+        "rejected": {
+          "Remember": 1
+        },
+        "unclassified_rejected": 0
+      },
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 3,
+          "candidate_id": 3
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "claims",
+      "slot_indices": [
+        1
+      ],
+      "total_tokens": 745,
+      "finish_reason": "stop",
+      "prompt_tokens": 630,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.03,
+      "accepted_count": 1,
+      "candidate_count": 1,
+      "prompt_build_ms": 0.1,
+      "reasoning_tokens": 0,
+      "completion_tokens": 115,
+      "request_latency_ms": 4988,
+      "validation_rejections": []
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        4
+      ],
+      "total_tokens": 2313,
+      "finish_reason": "stop",
+      "prompt_tokens": 1140,
+      "quota_wait_ms": 0,
+      "validation_ms": 2.14,
+      "prompt_build_ms": 0.89,
+      "reasoning_tokens": 0,
+      "completion_tokens": 1173,
+      "request_latency_ms": 61071,
+      "candidates_per_slot": 2,
+      "validation_rejections": [
+        {
+          "code": "LEXICAL_REVIEW_REQUIRED",
+          "slot_index": 4
+        },
+        {
+          "code": "LEXICAL_REVIEW_REQUIRED",
+          "slot_index": 4
+        },
+        {
+          "code": "SEMANTIC_UNSUPPORTED_ANSWER",
+          "slot_index": 4
+        },
+        {
+          "code": "SEMANTIC_UNSUPPORTED_ANSWER",
+          "slot_index": 4
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 4
+        }
+      ],
+      "parsed_candidate_count": 2,
+      "pre_review_slot_indices": [
+        4,
+        4
+      ],
+      "post_review_slot_indices": [],
+      "pre_review_candidate_count": 2,
+      "post_review_candidate_count": 0
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "blind_answer",
+      "slot_indices": [
+        4,
+        4
+      ],
+      "total_tokens": 2564,
+      "finish_reason": "stop",
+      "prompt_tokens": 2380,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.05,
+      "accepted_count": 0,
+      "candidate_count": 2,
+      "prompt_build_ms": 0.17,
+      "reasoning_tokens": 0,
+      "completion_tokens": 184,
+      "request_latency_ms": 5321,
+      "actual_bloom_summary": {
+        "accepted": {},
+        "rejected": {
+          "Understand": 2
+        },
+        "unclassified_rejected": 0
+      },
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_UNSUPPORTED_ANSWER",
+          "slot_index": 4,
+          "candidate_id": 1
+        },
+        {
+          "code": "SEMANTIC_UNSUPPORTED_ANSWER",
+          "slot_index": 4,
+          "candidate_id": 2
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        3
+      ],
+      "total_tokens": 2968,
+      "finish_reason": "stop",
+      "prompt_tokens": 1693,
+      "quota_wait_ms": 0,
+      "validation_ms": 2.7,
+      "prompt_build_ms": 2.52,
+      "reasoning_tokens": 0,
+      "completion_tokens": 1275,
+      "request_latency_ms": 43436,
+      "candidates_per_slot": 2,
+      "validation_rejections": [
+        {
+          "code": "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+          "slot_index": 3
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 3
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 3
+        }
+      ],
+      "parsed_candidate_count": 2,
+      "pre_review_slot_indices": [
+        3
+      ],
+      "post_review_slot_indices": [],
+      "pre_review_candidate_count": 1,
+      "post_review_candidate_count": 0
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "blind_answer",
+      "slot_indices": [
+        3
+      ],
+      "total_tokens": 2255,
+      "finish_reason": "stop",
+      "prompt_tokens": 2159,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.07,
+      "accepted_count": 0,
+      "candidate_count": 1,
+      "prompt_build_ms": 0.13,
+      "reasoning_tokens": 0,
+      "completion_tokens": 96,
+      "request_latency_ms": 2838,
+      "actual_bloom_summary": {
+        "accepted": {},
+        "rejected": {
+          "Remember": 1
+        },
+        "unclassified_rejected": 0
+      },
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 3,
+          "candidate_id": 1
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        4
+      ],
+      "total_tokens": 2834,
+      "finish_reason": "stop",
+      "prompt_tokens": 1742,
+      "quota_wait_ms": 0,
+      "validation_ms": 1.17,
+      "prompt_build_ms": 2.88,
+      "reasoning_tokens": 0,
+      "completion_tokens": 1092,
+      "request_latency_ms": 86759,
+      "candidates_per_slot": 2,
+      "validation_rejections": [
+        {
+          "code": "APPLICATION_FRAME_INVALID",
+          "slot_index": 4
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 4
+        },
+        {
+          "code": "SEMANTIC_REPAIR_DEFERRED",
+          "slot_index": 4
+        }
+      ],
+      "parsed_candidate_count": 1,
+      "pre_review_slot_indices": [
+        4
+      ],
+      "post_review_slot_indices": [],
+      "pre_review_candidate_count": 1,
+      "post_review_candidate_count": 0
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "blind_answer",
+      "slot_indices": [
+        4
+      ],
+      "total_tokens": 2247,
+      "finish_reason": "stop",
+      "prompt_tokens": 2151,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.06,
+      "accepted_count": 0,
+      "candidate_count": 1,
+      "prompt_build_ms": 0.13,
+      "reasoning_tokens": 0,
+      "completion_tokens": 96,
+      "request_latency_ms": 3943,
+      "actual_bloom_summary": {
+        "accepted": {},
+        "rejected": {
+          "Understand": 1
+        },
+        "unclassified_rejected": 0
+      },
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 4,
+          "candidate_id": 1
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        3
+      ],
+      "total_tokens": 1829,
+      "finish_reason": "stop",
+      "prompt_tokens": 1177,
+      "quota_wait_ms": 0,
+      "validation_ms": 1.47,
+      "prompt_build_ms": 0.9,
+      "reasoning_tokens": 0,
+      "completion_tokens": 652,
+      "request_latency_ms": 37962,
+      "candidates_per_slot": 2,
+      "validation_rejections": [
+        {
+          "code": "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+          "slot_index": 3
+        }
+      ],
+      "parsed_candidate_count": 1,
+      "pre_review_slot_indices": [],
+      "post_review_slot_indices": [],
+      "pre_review_candidate_count": 0,
+      "post_review_candidate_count": 0
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "error_code": "NETWORK_ERROR",
+      "slot_indices": [
+        3
+      ],
+      "quota_wait_ms": 0,
+      "prompt_build_ms": 0.85,
+      "request_latency_ms": 90171
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        3
+      ],
+      "total_tokens": 2520,
+      "finish_reason": "stop",
+      "prompt_tokens": 1181,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.28,
+      "prompt_build_ms": 0.0,
+      "reasoning_tokens": 0,
+      "completion_tokens": 1339,
+      "request_latency_ms": 61310,
+      "candidates_per_slot": 2,
+      "validation_rejections": [
+        {
+          "code": "INVALID_QUESTION_SCHEMA",
+          "fields": [
+            "question_rules"
+          ],
+          "issues": [
+            {
+              "type": "value_error",
+              "field": "question_rules",
+              "message": "Value error, Câu hỏi thi đóng tham chiếu học liệu/chứng cứ không có trên đề."
+            }
+          ],
+          "slot_index": 3
+        },
+        {
+          "code": "INVALID_QUESTION_SCHEMA",
+          "fields": [
+            "question_rules"
+          ],
+          "issues": [
+            {
+              "type": "value_error",
+              "field": "question_rules",
+              "message": "Value error, Câu hỏi thi đóng tham chiếu học liệu/chứng cứ không có trên đề."
+            }
+          ],
+          "slot_index": 3
+        }
+      ],
+      "parsed_candidate_count": 2,
+      "pre_review_slot_indices": [],
+      "post_review_slot_indices": [],
+      "pre_review_candidate_count": 0,
+      "post_review_candidate_count": 0
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        4
+      ],
+      "total_tokens": 2942,
+      "finish_reason": "stop",
+      "prompt_tokens": 1733,
+      "quota_wait_ms": 0,
+      "validation_ms": 3.2,
+      "prompt_build_ms": 2.42,
+      "reasoning_tokens": 0,
+      "completion_tokens": 1209,
+      "request_latency_ms": 46674,
+      "candidates_per_slot": 2,
+      "validation_rejections": [
+        {
+          "code": "LEXICAL_REVIEW_REQUIRED",
+          "slot_index": 4
+        }
+      ],
+      "parsed_candidate_count": 2,
+      "pre_review_slot_indices": [
+        4,
+        4
+      ],
+      "post_review_slot_indices": [
+        4
+      ],
+      "pre_review_candidate_count": 2,
+      "post_review_candidate_count": 1
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "blind_answer",
+      "slot_indices": [
+        4,
+        4
+      ],
+      "total_tokens": 2680,
+      "finish_reason": "stop",
+      "prompt_tokens": 2496,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.04,
+      "accepted_count": 1,
+      "candidate_count": 2,
+      "prompt_build_ms": 0.16,
+      "reasoning_tokens": 0,
+      "completion_tokens": 184,
+      "request_latency_ms": 9211,
+      "actual_bloom_summary": {
+        "accepted": {
+          "Apply": 1
+        },
+        "rejected": {},
+        "unclassified_rejected": 0
+      },
+      "validation_rejections": []
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "claims",
+      "slot_indices": [
+        4
+      ],
+      "total_tokens": 934,
+      "finish_reason": "stop",
+      "prompt_tokens": 814,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.04,
+      "accepted_count": 1,
+      "candidate_count": 1,
+      "prompt_build_ms": 0.1,
+      "reasoning_tokens": 0,
+      "completion_tokens": 120,
+      "request_latency_ms": 72510,
+      "validation_rejections": []
+    }
+  ],
+  "rejection_counts": {
+    "NO_VALID_QUESTIONS": 4,
+    "MISSING_SLOT_OUTPUT": 12,
+    "APIVN_UNFILLED_SLOTS": 7,
+    "INVALID_QUESTION_SCHEMA": 3,
+    "LEXICAL_REVIEW_REQUIRED": 4,
+    "SEMANTIC_BLOOM_MISMATCH": 7,
+    "SEMANTIC_REPAIR_DEFERRED": 11,
+    "APPLICATION_FRAME_INVALID": 2,
+    "SEMANTIC_BLOOM_RELABELLED": 3,
+    "SEMANTIC_CLAIM_INSUFFICIENT": 6,
+    "SEMANTIC_UNSUPPORTED_ANSWER": 2,
+    "BLOOM_DOWNGRADED_TO_REMEMBER": 4,
+    "HIGH_BLOOM_ANSWER_RESTATES_STEM": 3
+  },
+  "measurement_note": "Before optimization; historical job retained unchanged."
+}
