@@ -1,0 +1,103 @@
+{
+  "job_id": "936ab626-2e00-493d-ad53-d8f209b9489a",
+  "status": "SUCCEEDED",
+  "requested": 15,
+  "stored_questions": 15,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 20,
+  "exact_quote_matches": 20,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 8,
+    "kha": 4,
+    "gioi": 3
+  },
+  "manual_observations": [
+    {
+      "question": 1,
+      "finding": "Remember key directly sourced; distractors obvious."
+    },
+    {
+      "question": 2,
+      "finding": "Remember supported, basic attribute rather than broad causality assertion."
+    },
+    {
+      "question": 3,
+      "finding": "Definition key and distinguishing distractors supported."
+    },
+    {
+      "question": 4,
+      "finding": "Attribution matches excerpt; external history not independently checked."
+    },
+    {
+      "question": 5,
+      "finding": "Directly recalls source explanation; Understand vs Remember debatable, same basic ability group."
+    },
+    {
+      "question": 6,
+      "finding": "Remember value judgement matches source."
+    },
+    {
+      "question": 7,
+      "finding": "Asks generic norm, not full legal norm, avoiding earlier broad-to-narrow definition upgrade."
+    },
+    {
+      "question": 8,
+      "finding": "Calls an introductory description of state a definition; distinguishing institutional attributes absent. Better ask about the described trait or cite complete definition."
+    },
+    {
+      "question": 9,
+      "finding": "CLEAR BLOOM LEAK: stem explicitly says administrative punishment, key says administrative liability. Stored Apply can be selected by recognizing the named sanction; existing category gate only covers vi pham wording, not trach nhiem wording."
+    },
+    {
+      "question": 10,
+      "finding": "Source says concurrently, while question asks mandatory next procedural step. Key broadly supported as a required action, but sequence and Apply depth need review."
+    },
+    {
+      "question": 11,
+      "finding": "Legality/authority given and compulsory effect sourced; public-interest premise is implicit in management-purpose wording rather than explicit."
+    },
+    {
+      "question": 12,
+      "finding": "New dates and same-authority conflict case applies quoted later-in-time rule; answer source-supported under the hypothetical assumptions."
+    },
+    {
+      "question": 13,
+      "finding": "Two competing readings present, but chiefly checking literal simultaneous conditions. Evaluate depth uncertain, teacher review needed."
+    },
+    {
+      "question": 14,
+      "finding": "Rejects overbroad consent/imposition argument using autonomy and third-party limits; avoids automatic whole-contract invalidity. Only one argument despite preferred competing-argument task."
+    },
+    {
+      "question": 15,
+      "finding": "UNSUPPORTED QUANTIFIER: many classification criteria exist does not entail that no single criterion can classify every violation. The opposing claim is stronger than the quotes. Joint-assessment format is present, but key/explanation overstate source scope."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval.",
+  "manual_reviewed_all_questions": true,
+  "manual_reviewed_orders": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ]
+}

@@ -37,6 +37,7 @@ _PASSAGE_REFERENCE = re.compile(
     rf"|\b(?:đoạn|{_VI_PASSAGE})\s+(?:(?:ở|bên)\s+)?(?:trên|dưới|đây)\b"
     rf"|\b(?:according\s+to|based\s+on|in)\s+(?:the\s+)?(?:(?:cited|provided|referenced)\s+)?"
     rf"{_EN_PASSAGE}\b(?!\s+(?:string|box|field|file)\b)"
+    r"|\b(?:được\s+nêu|được\s+đề\s+cập|đã\s+trình\s+bày)\s+trong\s+nội\s+dung\s+đã\s+học\b"
     rf"|\b(?:following\s+{_EN_PASSAGE}|{_EN_PASSAGE}\s+(?:above|below))\b",
     re.IGNORECASE,
 )

@@ -1,34 +1,30 @@
 # Trạng thái đồ án
 
-Cập nhật 10/12/2026. **Dự án chưa nghiệm thu hoàn tất**: đã tạo đủ đề ở một số lượt thử, nhưng độ đúng học thuật và tốc độ ổn định còn chưa đạt.
+Cập nhật 11/12/2026. **Chưa nghiệm thu hoàn tất**. Mẫu cuối 15 câu đạt 15/15; mẫu 20 câu chỉ đạt **19/20, PARTIAL_FAILED**, thiếu một Khá. Hai đề có lần lượt 3/4 câu gắn nhãn Giỏi; còn lỗi suy luận/Bloom qua soát tay và chưa đạt mục tiêu thời gian.
 
-## Đã làm được
+## Phân biệt đặc tả, code, test và benchmark
 
-Hệ thống có FastAPI, Next.js và PostgreSQL; quản lý tài khoản, tải học liệu, lập chỉ mục, chọn nhiều tài liệu và tạo đề. Giảng viên xem câu hỏi, đáp án, nguồn, duyệt DRAFT → REVIEWED rồi xuất PDF/DOCX. Đặc tả gốc và các thay đổi được giữ trong [SRS](../specifications/SRS.md), [kiến trúc](../specifications/SYSTEM_ARCHITECTURE.md) và [yêu cầu bổ sung](../specifications/changes).
-
-## Đặc tả, triển khai và kiểm chứng
-
-| Yêu cầu | Đã chốt đặc tả | Đã code | Đã test | Đạt benchmark/nghiệm thu? |
+| Yêu cầu | Đã chốt yêu cầu | Đã code | Bằng chứng test | Kết luận / rủi ro |
 | --- | --- | --- | --- | --- |
-| Sinh câu mới theo ma trận từ các học liệu đã chọn | Có | Có; giữ owner, packet nguồn, offsets và kiểm tra trùng | Hồi quy chọn lọc 383 test +24 subtest; có các job model thật | Chưa bảo đảm đủ câu/đúng trên mọi nguồn |
-| Giảm sinh lại khi câu Khá sai Bloom | Giữ nguyên kiểm chứng đáp án/nguồn/Bloom | Giữ tối đa hai draft nội bộ/slot, sửa đích một lần rồi quay lại chọn nguồn | Test hủy, foreign evidence, budget; một job thật dùng đúng một repair call | Đạt wiring; chưa chứng minh câu sửa luôn đúng học thuật |
-| Giảm thời gian, giữ ngân sách API | Chung 4 RPM/30k TPM; concurrency 1–3 | Local dùng 3, code/mẫu vẫn mặc định 2 | Cùng nguồn: 5/5, 446,542 s/19 lượt → 5/5, 272,849 s/14 lượt | Lượt sau nhanh hơn 38,90%; n=1/cấu hình, câu đầu xuất hiện muộn hơn |
-| Câu hỏi tự chứa dữ kiện, đáp án được nguồn chứng minh, Bloom đúng | Có | Gate tự động vẫn bật | Soát tay hai đề 5 câu phát hiện suy luận vượt nguồn, dẫn nguồn mơ hồ và Evaluate đáng nghi | **Chưa đạt học thuật**; đề QA giữ DRAFT |
-| Đủ đề 10/15/20 câu và tốc độ ổn định trên bản cuối | Giữ mục tiêu đã chốt | Luồng dùng chung | Chưa benchmark lại các cỡ này trên bản cuối | **Chưa xác nhận**, chưa có p50/p90/p95 đại diện |
-| Toàn bộ AC của hệ thống | Theo [ma trận truy vết](../specifications/TRACEABILITY.md) | Có các chức năng đã ghi nhận | Các phép thử nằm ở nhiều phiên bản, không thay cho nghiệm thu bản hiện tại | **Chưa hoàn tất nghiệm thu** |
+| FAST có câu Giỏi, giảm Bloom vừa phải | 50% Trung bình / 30% Khá / 20% Giỏi; STANDARD tùy chọn | Schema, worker và UI thống nhất ma trận | 15: 8/4/3; đề yêu cầu 20 lưu 10/5/4 thay vì 10/6/4 | 15 đạt số lượng/phân bố, 20 chưa đủ một Khá; Bloom học thuật chưa đạt nghiệm thu |
+| Tạo đủ câu | Giữ mọi gate, thiếu thì sinh bù | Gom wave, salvage JSON kín, sửa từng slot | 15/15 và 19/20, toàn bộ DRAFT | 15 đạt số lượng, 20 chưa đạt; chưa chứng minh ổn định/mọi môn |
+| Tối ưu thời gian 15/20 | Không đổi model/gói; giữ kiểm chứng | Claim tối đa 5 câu, hai nhóm đồng thời; quota wake-up, token-fit | 15: 590.210 s/31 lượt; 20: 838.374 s/44 lượt | Không cải thiện trong hai mẫu cuối; NFR1.2 p95 <30 s chưa đạt |
+| Suy luận, đáp án, nguồn, Bloom | Không đảo nhân quả/tự thêm ngưỡng; Giỏi cần lập luận/tiêu chí | Hợp đồng suy luận dùng chung, blind review và claim giữ bật | Đọc đủ 34 câu đã lưu, 49/49 quote khớp, nguồn/owner đúng | Còn lộ đáp án phân loại, suy luận mạnh hơn nguồn, Bloom chưa chắc; chưa đạt học thuật |
+| Đáp án khớp lời giải sau đảo | Giữ ý nghĩa chữ và thứ tự phương án | Guard chữ/số thứ tự, kiểm tra khóa mâu thuẫn | Hồi quy offline và đề thật; từng câu trong quality JSON | Đã code/test, không bảo đảm mọi cách diễn đạt; DRAFT cũ giữ nguyên |
+| Hủy/lỗi trong review song song | Không nhận câu chưa kiểm chứng; không chạy nhóm mới sau lỗi dừng | Chặn stop chung, thu hồi task, telemetry không đếm trùng | Mock lỗi 401, valid peer, cancellation, overlap tối đa 2; nằm trong 441 test | Đạt các ca được mô phỏng; không gọi là đủ AC toàn hệ thống |
+| Nghiệm thu toàn hệ thống | [SRS](../specifications/SRS.md), [kiến trúc](../specifications/SYSTEM_ARCHITECTURE.md), [truy vết](../specifications/TRACEABILITY.md) | Có tài khoản, upload/index, nhiều nguồn, sinh/soát/duyệt/xuất | Phiên này kiểm thử API-worker-DB-provider, không UI E2E | Chưa đo lại đủ AC, index/retrieval/CRUD và chấm độc lập |
 
-Bộ 383 test là hồi quy offline chọn lọc, dùng khóa giả; không tuyên bố đã chạy lại toàn integration suite. BE/FE đã được dừng theo yêu cầu người dùng sau lượt đo để tự khởi động lại.
+[Hồi quy cuối](../evidence/reasoning-20261211/offline-verification-final.json): 441 passed, 24 subtests; khóa giả, không fixture dọn DB. TypeScript đã đạt với UI 50/30/20; chưa build lại production trên bản cuối. 5/10 câu có số đo v3 cùng ma trận nhưng hash/ngân sách khác, chưa thử lại trên v6.
 
-## Việc cần ưu tiên
+## Việc cần giải quyết tiếp
 
-1. Chặn kết luận vượt nguồn và tình huống thiếu dữ kiện quyết định; xử lý câu còn dẫn tới tài liệu không in trên đề.
-2. Kiểm tra lại Bloom, câu lộ kết luận và ví dụ bị lặp. Giảng viên chấm câu hỏi trước khi duyệt.
-3. Đo lại 10/15/20 câu trên nguồn đủ phong phú, giữ cả mẫu lỗi; đo thời gian thấy câu đầu và tổng thời gian.
-4. Đối chiếu đủ AC/NFR trên bản cuối. Không suy ra nghiệm thu từ HTTP 200 hoặc trạng thái SUCCEEDED.
+1. Chặn các biến thể lộ nhãn đáp án và kết luận vượt nguồn; tách kiến thức định nghĩa khỏi yêu cầu đánh giá thật. Kiểm chứng cùng model vẫn để lọt lỗi.
+2. Giảng viên chấm đáp án/Bloom/phương án nhiễu theo rubric và gold labels. Không suy độ đúng từ HTTP 200, SUCCEEDED hoặc quote đúng.
+3. Đo lặp cùng điều kiện sau khi giảm ứng viên sai; phân biệt độ trễ provider, retry và pacing. Không tự tăng billing hoặc đổi tuyến model.
+4. Chạy lại toàn UI E2E và đối chiếu AC/NFR; các chỉ tiêu học thuật và p95 20 câu <30 s vẫn mở.
 
-## Đọc tiếp khi cần
+## Đọc tiếp
 
-- [Chạy BE/FE](../../README.md) và [test tay](../how-to/manual-test.md).
-- [Benchmark hiện tại](BENCHMARK_REPORT.md): số liệu, môi trường và giới hạn.
-- [Lịch sử kiểm thử](history/README.md): báo cáo đầy đủ và các mốc cũ.
-- [Snapshot trạng thái trước khi tinh gọn](history/STATUS_SNAPSHOT_20261210.md): giữ nguyên nội dung, chỉ cập nhật đường dẫn.
+- [Hướng dẫn chạy BE/FE](../../README.md) · [luồng job và FAST](../how-to/run-generation-job.md).
+- [Benchmark hiện tại](BENCHMARK_REPORT.md): thời gian, lỗi, chất lượng, môi trường và evidence.
+- [Lịch sử](history/README.md). Không xóa tài liệu hay dữ liệu cũ.

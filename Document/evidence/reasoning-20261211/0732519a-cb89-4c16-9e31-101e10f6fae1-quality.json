@@ -1,0 +1,43 @@
+{
+  "job_id": "0732519a-cb89-4c16-9e31-101e10f6fae1",
+  "status": "SUCCEEDED",
+  "requested": 15,
+  "stored_questions": 15,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 21,
+  "exact_quote_matches": 21,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 8,
+    "kha": 4,
+    "gioi": 3
+  },
+  "manual_observations": [
+    {
+      "question": 13,
+      "finding": "Critiques unsupported jump from multiple classification criteria to impossible danger assessment; source supports object importance. Distractors weak; Evaluate vs inference/Analyze should be reviewed."
+    },
+    {
+      "question": 14,
+      "finding": "Correctly limits autonomy by third-party rights without asserting automatic invalidity. General criterion and key overlap; close to Apply rather than deep evaluation; context about commitment not to protect third parties ambiguous."
+    },
+    {
+      "question": 15,
+      "finding": "Answer supported as rejecting universal standing from general capacity, but operation is checking specific condition, potentially Apply. Explanation says first option correct while stored key is third: ordinal reference not covered by existing shuffle guard. Fixed future persistence guard before final v5 trials; this draft unchanged."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval.",
+  "manual_reviewed_all_questions": false,
+  "manual_reviewed_orders": [
+    13,
+    14,
+    15
+  ]
+}

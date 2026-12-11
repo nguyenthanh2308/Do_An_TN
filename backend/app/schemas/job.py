@@ -13,6 +13,9 @@ def canonical_generation_config(config: Dict[str, Any]) -> Dict[str, Any]:
     """Normalize source sets while keeping the legacy primary field in storage."""
     ids = generation_document_ids(config)
     result = {key: value for key, value in config.items() if key not in {"document_id", "document_ids"}}
+    result.setdefault("generation_mode", "STANDARD")
+    if result["generation_mode"] == "FAST":
+        result["ability_distribution"] = {"trung_binh": 50, "kha": 30, "gioi": 20}
     result.setdefault("exam_profile", "BALANCED")
     result.setdefault("language", "vi")
     return {**result, "document_id": str(ids[0]), "document_ids": [str(value) for value in ids]}
@@ -26,6 +29,13 @@ class CreateGenerationJobRequest(BaseModel):
     question_types: List[str]
     exam_profile: str = Field(default="BALANCED")
     language: str = Field(default="vi")
+    generation_mode: str = Field(default="STANDARD", pattern="^(STANDARD|FAST)$")
+
+    @model_validator(mode="after")
+    def apply_generation_mode(self):
+        if self.generation_mode == "FAST":
+            self.ability_distribution = {"trung_binh": 50, "kha": 30, "gioi": 20}
+        return self
 
     @model_validator(mode="after")
     def validate_documents(self):

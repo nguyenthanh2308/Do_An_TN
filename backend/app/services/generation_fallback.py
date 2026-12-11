@@ -31,6 +31,7 @@ class GenerationBudget:
         self.rpm, self.tpm, self.clock, self.sleep = rpm, tpm, clock, sleep
         self.entries = deque()
         self.lock = asyncio.Lock()
+        self.changed = asyncio.Event()
 
     async def reserve(self, tokens):
         from app.services.llm_generator import GenerationError
@@ -46,8 +47,16 @@ class GenerationBudget:
                     self.entries.append(record)
                     return record
                 delay = max(.05, self.entries[0][0] + 60.05 - now)
+                self.changed.clear()
             logger.info("Generation quota pacing: wait %.1fs", delay)
-            await self.sleep(delay)
+            timer = asyncio.create_task(self.sleep(delay))
+            settled = asyncio.create_task(self.changed.wait())
+            try:
+                await asyncio.wait((timer, settled), return_when=asyncio.FIRST_COMPLETED)
+            finally:
+                timer.cancel()
+                settled.cancel()
+                await asyncio.gather(timer, settled, return_exceptions=True)
 
 
 def apivn_reservation_tokens(payload: dict, byte_bound: int) -> int:
@@ -111,6 +120,12 @@ def record_response(generator, provider, model, response, slots, reservation=Non
         if provider == "apivn":
             choices = body.get("choices")
             if isinstance(choices, list) and choices and isinstance(choices[0], dict):
+                message = choices[0].get("message")
+                if isinstance(message, dict):
+                    for field, metric in (("content", "response_content_chars"),
+                                          ("reasoning_content", "response_reasoning_chars")):
+                        if isinstance(message.get(field), str):
+                            event[metric] = len(message[field])
                 finish_reason = choices[0].get("finish_reason")
                 if finish_reason in ("stop", "length", "max_tokens", "content_filter", "tool_calls"):
                     event["finish_reason"] = finish_reason
@@ -121,6 +136,9 @@ def record_response(generator, provider, model, response, slots, reservation=Non
         if provider != "gemini" and reservation is not None and isinstance(total, int) and total >= 0:
             # Release over-reserved capacity only after measured usage is available.
             reservation[1] = total
+            budget = BUDGETS.get(provider)
+            if budget is not None:
+                budget.changed.set()
     except (ValueError, AttributeError, TypeError):
         pass
     generator.last_provider_events.append(event)
@@ -173,6 +191,32 @@ def parse_question_json(content):
     match = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", content, re.DOTALL | re.IGNORECASE)
     return json.loads(match.group(1) if match else content)
 
+
+
+def parse_complete_question_prefix(content):
+    """Recover closed JSON objects only; each still goes through schema, evidence and review gates."""
+    if not isinstance(content, str) or len(content) > 1_000_000:
+        return None
+    head = re.match(r'^\s*\{\s*"questions"\s*:\s*\[', content)
+    if head is None:
+        return None
+    decoder, rows, position = json.JSONDecoder(), [], head.end()
+    for _ in range(50):
+        while position < len(content) and content[position].isspace():
+            position += 1
+        try:
+            row, position = decoder.raw_decode(content, position)
+        except ValueError:
+            break
+        if not isinstance(row, dict):
+            break
+        rows.append(row)
+        while position < len(content) and content[position].isspace():
+            position += 1
+        if position >= len(content) or content[position] != ",":
+            break
+        position += 1
+    return {"questions": rows} if rows else None
 
 
 def _filter_wrong_language(parsed, language, diagnostics):
@@ -357,6 +401,9 @@ def _apivn_generation_instruction(slots, profile, candidate_count, evaluation_gu
         instructions.append(evaluation_guidance)
         if "ESSAY" in question_types:
             instructions.append("Create requires a new design with explicit constraints and a scored rubric.")
+    from app.services.question_quality import REASONING_CONTRACT
+    instructions.append(REASONING_CONTRACT if abilities & {"kha", "gioi"}
+                        else REASONING_CONTRACT.split("For Bloom", 1)[0])
     if "MCQ" in question_types:
         instructions.append("MCQ has four distinct plausible options with exactly one correct answer. Omit option letters.")
     if "TRUE_FALSE" in question_types:
@@ -477,6 +524,10 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
         "Balanced course: start with concepts, then application and analysis; include calculations only when the evidence supports the rule and all case data appear in the stem. "
     )
     critical_evaluation_guidance = (
+        "For conceptual or humanities sources, prefer two plausible rival arguments or interpretations, each with "
+        "a source-supported point but different assumptions or limits. Ask for the best joint assessment under "
+        "the named criterion, rather than only checking whether one listed condition is met. "
+        "Each distractor may acknowledge one true fact but must fail on a decisive inference or scope. "
         "For conceptual or humanities sources, Evaluate requires critical judgement of a NEW argument or interpretation "
         "under an explicit sourced criterion. For MCQ provide FOUR rival assessments or reasons about that argument, "
         "exactly one fully justified by the evidence and printed case; other assessments must fail on specific "
@@ -536,6 +587,8 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
     )
     if provider == "apivn":
         system = _apivn_generation_instruction(slots, exam_profile, candidate_count, evaluation_guidance)
+        if getattr(generator, "_defer_wave_review", False):
+            system += " Fast mode: match each trusted slot and its allowed Bloom levels, including Apply/Analyze when requested. Keep stems concise (basic at most 35 words, reasoning usually 60-100 words) and explanations one sentence. For Evaluate print a genuinely new disputable inference and name the decision criterion briefly, rather than copying the whole rule and answer into the stem. Make all four assessments similar in length; each distractor should contain one specific inferential error, not an absurd absolute. Start directly with the subject or case, never with Theo nội dung, Theo bài học, Theo đoạn trích, Dựa vào học liệu or similar source framing. For concepts ask directly Khái niệm nào... or Phát biểu nào giải thích..., with no reference to notes. Never ask chapter contents or document metadata. Name the thinker/theory/instrument when attribution matters; never refer to unnamed people mentioned in learned material. Do not assert present-day validity from undated notes. For full definitions ask for the complete definition and use comparable-length plausible distractors. Do not upgrade a broad generic statement to a full definition of a narrower concept. For application, print decisive case facts and ask only outcomes entailed by a sourced rule; a prohibition alone does not establish a specific sanction or invalidity. All distractors must be false under the exact scope."
     base_system = system
     repair_drafts = _repair_drafts(generator, slots, full_catalog)
     if repair_drafts:
@@ -604,7 +657,7 @@ def compact_payload(generator, slots, full_catalog, existing_stems, provider="gr
                                  {"role": "user", "content": text + "\nJSON schema: " + json.dumps(request_schema, ensure_ascii=False, separators=(",", ":"))}],
                     "max_tokens": completion_limit}
             if provider == "apivn":
-                payload.update(thinking={"type": "disabled"}, response_format={"type": "json_object"})
+                payload.update(thinking={"type": "disabled"}, reasoning_effort="low", response_format={"type": "json_object"})
             return payload
         return {"model": settings.GROQ_GENERATION_MODEL,
                 "messages": [{"role": "system", "content": system + " MCQ answer_text must equal the correct option text."}, {"role": "user", "content": text}],
@@ -918,11 +971,18 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
             try:
                 data = parsed_body if provider == "ninerouter" else response.json()
                 choice = data["choices"][0]
+                output = None
                 if choice.get("finish_reason") != "stop":
                     if choice.get("finish_reason") in {"length", "max_tokens"}:
                         response_truncated = truncated_output = True
-                    raise ValueError("Incomplete generation")
-                output = parse_question_json(choice["message"]["content"])
+                        if provider == "apivn":
+                            output = parse_complete_question_prefix(choice["message"].get("content"))
+                    if output is None:
+                        raise ValueError("Incomplete generation")
+                    if generation_event is not None:
+                        generation_event["truncated_complete_candidates"] = len(output["questions"])
+                else:
+                    output = parse_question_json(choice["message"]["content"])
                 if provider == "apivn":
                     output = _validate_application_citations(
                         output, pending, generator.last_diagnostics,
@@ -941,7 +1001,7 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                 if generation_event is not None:
                     generation_event["pre_review_candidate_count"] = len(candidates)
                     generation_event["pre_review_slot_indices"] = [question.slot_index for question in candidates]
-                if semantic_enabled and candidates:
+                if semantic_enabled and candidates and not getattr(generator, "_defer_wave_review", False):
                     from app.services.semantic_verifier import verify_candidates
                     reviewed_slots = {question.slot_index for question in candidates}
                     review_started = time.monotonic()
@@ -961,8 +1021,9 @@ async def groq_generate(generator, slots, chunks, language, existing_stems, prov
                 for question in candidates:
                     accepted.setdefault(question.slot_index, question)
                 if generation_event is not None:
-                    generation_event["post_review_candidate_count"] = len(candidates)
-                    generation_event["post_review_slot_indices"] = [question.slot_index for question in candidates]
+                    prefix = "deferred_review" if getattr(generator, "_defer_wave_review", False) else "post_review"
+                    generation_event[prefix + "_candidate_count"] = len(candidates)
+                    generation_event[prefix + "_slot_indices"] = [question.slot_index for question in candidates]
             except (ValueError, KeyError, IndexError, TypeError):
                 code = "GENERATION_OUTPUT_TRUNCATED" if response_truncated else "INVALID_GENERATION_JSON"
                 generator.last_diagnostics.append({"code": code})
@@ -1023,6 +1084,9 @@ async def generate_with_fallback(generator, slots, chunks, language, existing_st
     if not providers:
         raise ProviderUnavailableError("Chưa có provider sinh đề khả dụng.")
 
+    # A deferred wave must be reviewed as APIVN before any candidate is persisted.
+    if getattr(generator, "_defer_wave_review", False):
+        providers = ["apivn"]
     merged = {}
     previous_error = None
     generator.last_question_provenance = []

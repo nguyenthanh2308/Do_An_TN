@@ -252,3 +252,71 @@ def test_oversized_batch_splits_into_largest_fitting_groups(monkeypatch):
             generator, group, catalog, [], provider="ninerouter")
         assert bound <= two_bound
         assert {f"E{slot['slot_index']}" for slot in group} <= set(scoped_catalog)
+
+
+@pytest.mark.asyncio
+async def test_settled_token_reservation_wakes_waiter_without_waiting_full_minute(monkeypatch):
+    import asyncio
+    from types import SimpleNamespace
+    budget=generation_fallback.GenerationBudget(4,30000)
+    first=await budget.reserve(14000)
+    await budget.reserve(14000)
+    monkeypatch.setitem(generation_fallback.BUDGETS,"apivn",budget)
+    task=asyncio.create_task(budget.reserve(6000))
+    await asyncio.sleep(.01)
+    assert not task.done()
+    response=SimpleNamespace(status_code=200,json=lambda:{"usage":{"total_tokens":1000}},headers={})
+    generation_fallback.record_response(SimpleNamespace(last_provider_events=[]),"apivn","test",response,[],reservation=first)
+    try:
+        reservation=await asyncio.wait_for(task,.3)
+        assert reservation[1]==6000
+    finally:
+        task.cancel()
+
+
+@pytest.mark.asyncio
+async def test_settlement_never_bypasses_rpm_or_cancellation(monkeypatch):
+    import asyncio
+    from types import SimpleNamespace
+    budget=generation_fallback.GenerationBudget(1,30000)
+    first=await budget.reserve(14000)
+    monkeypatch.setitem(generation_fallback.BUDGETS,"apivn",budget)
+    task=asyncio.create_task(budget.reserve(1000))
+    await asyncio.sleep(.01)
+    response=SimpleNamespace(status_code=200,json=lambda:{"usage":{"total_tokens":100}},headers={})
+    generation_fallback.record_response(SimpleNamespace(last_provider_events=[]),"apivn","test",response,[],reservation=first)
+    await asyncio.sleep(.02)
+    assert not task.done()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):await task
+
+
+def test_apivn_review_fits_estimated_tokens_without_dropping_evidence(monkeypatch):
+    from types import SimpleNamespace
+    from test_semantic_verifier import question
+    from app.services.semantic_verifier import build_review_payload
+    monkeypatch.setattr(settings,"APIVN_GENERATION_TPM_BUDGET",30000)
+    monkeypatch.setattr(generation_fallback.tiktoken,"get_encoding",lambda _:SimpleNamespace(encode=lambda *_args,**_kwargs:[0]*4000))
+    candidates=[]
+    for index in range(1,9):
+        q=question(slot=index)
+        quote=("Quy tắc về điều kiện và giới hạn trách nhiệm phải được áp dụng đúng phạm vi. "*28)+str(index)
+        source=q.sources[0].model_copy(update={"evidence_quote":quote,"evidence_end":len(quote)})
+        candidates.append(q.model_copy(update={"sources":[source]}))
+    payload,tokens=build_review_payload(candidates,"apivn")
+    assert tokens==5000+256+settings.APIVN_MAX_COMPLETION_TOKENS
+    data=json.loads(payload["messages"][-1]["content"].split("\nJSON schema: ",1)[0])
+    assert len(data["candidates"])==8
+    assert [e["quote"] for e in data["evidence"]]==[q.sources[0].evidence_quote for q in candidates]
+    monkeypatch.setattr(settings,"APIVN_GENERATION_TPM_BUDGET",1000)
+    with pytest.raises(GenerationError) as exc:build_review_payload(candidates,"apivn")
+    assert exc.value.code=="GENERATION_BUDGET_TOO_LARGE"
+
+
+def test_theory_gioi_prefers_competing_arguments_over_condition_lookup():
+    from types import SimpleNamespace
+    slots,catalog=_planned(1)
+    slots[0].update(ability_level="gioi",allowed_bloom_levels=["Evaluate"],exam_profile="THEORY")
+    payload,_,_=generation_fallback.compact_payload(SimpleNamespace(exam_profile="THEORY"),slots,catalog,[],provider="apivn")
+    assert "two plausible rival arguments" in payload["messages"][0]["content"]
+    assert "rather than only checking whether one listed condition is met" in payload["messages"][0]["content"]

@@ -1,0 +1,127 @@
+{
+  "job_id": "d42c2285-33b9-4801-9cc2-5aef92f1b11d",
+  "status": "PARTIAL_FAILED",
+  "requested": 20,
+  "stored_questions": 19,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 29,
+  "exact_quote_matches": 29,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 10,
+    "kha": 5,
+    "gioi": 4
+  },
+  "manual_observations": [
+    {
+      "orders": [
+        1,
+        3,
+        4,
+        7,
+        9,
+        10
+      ],
+      "finding": "Direct factual/definition recall matches source. Some distractors are obvious negations, or correct choice noticeably longer. Historical attribution checked against course only."
+    },
+    {
+      "orders": [
+        2,
+        5,
+        6
+      ],
+      "finding": "Why questions mostly repeat source relationship. Basic Remember/Understand boundary uncertain; no higher-level achievement claimed."
+    },
+    {
+      "orders": [
+        8
+      ],
+      "finding": "Introductory description of state used as full definition; needs scope and distinguishing attributes rather than only descriptive importance."
+    },
+    {
+      "orders": [
+        11
+      ],
+      "finding": "Administrative classification printed but decisive contrast is absence of employment/dependency needed for disciplinary liability. Source supports this contrast; no need to reject valid capacity premise. Low-depth Apply, requires teacher rubric."
+    },
+    {
+      "orders": [
+        12
+      ],
+      "finding": "Source supports accountability steps and sanction; simple paraphrase of procedural list in a new named case, Apply versus Understand debatable. Mandatory temporal sequence stronger than source simultaneous wording."
+    },
+    {
+      "orders": [
+        13
+      ],
+      "finding": "Authority, public interest and legal basis printed, source supports binding effect/coercion in general; exact procedural safeguards not covered."
+    },
+    {
+      "orders": [
+        14
+      ],
+      "finding": "Payment obligation already given verbatim in stem. Correct choice repeats obligation; case is decorated recall/Understand rather than demonstrated Apply despite label."
+    },
+    {
+      "orders": [
+        15
+      ],
+      "finding": "Later rule for same issuing agency source-backed but case should state both instruments applicable/in force at relevant time to avoid assumptions."
+    },
+    {
+      "orders": [
+        16
+      ],
+      "finding": "Correctly rejects using one conjunct as sufficient; too close to exact worked example in course, originality and Evaluate versus Apply uncertain. Source quoted law not independently checked for current validity."
+    },
+    {
+      "orders": [
+        17
+      ],
+      "finding": "Affected legal interests not necessarily infringed legal interests. Stem says affect, conclusion relies on infringe; needs precise harmful/unlawful-interference premise. Only one argument critiqued despite rival-argument task."
+    },
+    {
+      "orders": [
+        18
+      ],
+      "finding": "Two rival positions explicitly distinguish social participation from legal eligibility; supported by two rule citations. Evaluate depth remains teacher judgement."
+    },
+    {
+      "orders": [
+        19
+      ],
+      "finding": "Rejection of two listed conditions as sufficient supported by additional independent-assets requirement. Checking missing condition may be Apply rather than Evaluate; not a complete exhaustive definition of legal personality."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval.",
+  "manual_reviewed_all_questions": true,
+  "manual_reviewed_orders": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "manual_numbering_note": "Final partial paper renumbered continuously1..19. Missing original target slot16 is Kha; final paper question16 is Gioi, not the missing item."
+}

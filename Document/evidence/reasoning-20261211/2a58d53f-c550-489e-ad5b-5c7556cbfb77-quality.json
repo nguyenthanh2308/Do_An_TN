@@ -1,0 +1,66 @@
+{
+  "job_id": "2a58d53f-c550-489e-ad5b-5c7556cbfb77",
+  "status": "SUCCEEDED",
+  "requested": 10,
+  "stored_questions": 10,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 15,
+  "exact_quote_matches": 15,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 5,
+    "kha": 3,
+    "gioi": 2
+  },
+  "manual_observations": [
+    {
+      "question": 1,
+      "finding": "Remember key directly sourced, distractors weak."
+    },
+    {
+      "question": 2,
+      "finding": "Remember key directly sourced."
+    },
+    {
+      "question": 3,
+      "finding": "Full-definition scope clear and key sourced."
+    },
+    {
+      "question": 4,
+      "finding": "Historical attribution matches selected quote; external historical accuracy not independently verified."
+    },
+    {
+      "question": 5,
+      "finding": "Source cause directly recalled, Remember appropriate."
+    },
+    {
+      "question": 6,
+      "finding": "Exclusion of criminal conduct from administrative-violation definition applied to given case; not a sanction-label lookup. Capacity premise earlier wrongly filtered, fixed on final build."
+    },
+    {
+      "question": 7,
+      "finding": "Maximum-sanction case matches source bound, no unsupported automatic invalidity asserted."
+    },
+    {
+      "question": 8,
+      "finding": "Authority, legal basis and public-interest assumptions explicitly given; compulsory effect supported by quoted rule."
+    },
+    {
+      "question": 9,
+      "finding": "Missing-concurrent-condition case framed as critique, but likely Apply rather than strong Evaluate; model Bloom inconsistent with similar rejected variants."
+    },
+    {
+      "question": 10,
+      "finding": "Explicit claim of right to impose terms rejected using autonomy/third-party-rights sources. Could be rule application rather than Evaluate; final source task now prefers competing arguments."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval.",
+  "manual_reviewed_all_questions": true
+}

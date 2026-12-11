@@ -1,0 +1,151 @@
+{
+  "date_local": "2026-12-11",
+  "runs": [
+    {
+      "job_id": "017fd59a-64ac-4554-ae7b-8d60f9c0d69c",
+      "status": "CANCELLED",
+      "requested": 10,
+      "valid": 6,
+      "duration_s": 523.124,
+      "provider_events": 27,
+      "measurement_note": "Diagnostic50/30/20 v1; QA cancelled after truncation and classification-label leak discovered. Not a completion benchmark.",
+      "code_sha256_recorded": true,
+      "evidence_file": "017fd59a-64ac-4554-ae7b-8d60f9c0d69c.json",
+      "count_as_final_v6": false
+    },
+    {
+      "job_id": "0732519a-cb89-4c16-9e31-101e10f6fae1",
+      "status": "SUCCEEDED",
+      "requested": 15,
+      "valid": 15,
+      "duration_s": 809.98,
+      "provider_events": 30,
+      "measurement_note": "v4 diagnostic15 completed before proactive claim split and capacity false-positive fix; not final build.",
+      "code_sha256_recorded": true,
+      "evidence_file": "0732519a-cb89-4c16-9e31-101e10f6fae1.json",
+      "count_as_final_v6": false
+    },
+    {
+      "job_id": "1622d63d-4dc5-406f-88c6-9a6b1768fc2b",
+      "status": "SUCCEEDED",
+      "requested": 5,
+      "valid": 5,
+      "duration_s": 81.748,
+      "provider_events": 6,
+      "measurement_note": "FINAL v2 FAST50/30/20; reasoning contract, grouped3Kha2Gioi, wake settled quota, token-fit review, complete-prefix salvage, category guard; same law corpus; baseline60/40 differs in difficulty",
+      "code_sha256_recorded": true,
+      "evidence_file": "1622d63d-4dc5-406f-88c6-9a6b1768fc2b.json",
+      "count_as_final_v6": false
+    },
+    {
+      "job_id": "2a58d53f-c550-489e-ad5b-5c7556cbfb77",
+      "status": "SUCCEEDED",
+      "requested": 10,
+      "valid": 10,
+      "duration_s": 423.55,
+      "provider_events": 18,
+      "measurement_note": "FINAL v3 FAST50/30/20; low reasoning fallback, inference contract, grouped3Kha2Gioi, quota wake, token-fit review, prefix salvage, category guard; same law corpus; baseline60/40 differs in difficulty",
+      "code_sha256_recorded": true,
+      "evidence_file": "2a58d53f-c550-489e-ad5b-5c7556cbfb77.json",
+      "count_as_final_v6": false
+    },
+    {
+      "job_id": "3ebe3c2c-0184-4552-b8c8-cf0405badcfa",
+      "status": "CANCELLED",
+      "requested": 10,
+      "valid": 6,
+      "duration_s": 240.607,
+      "provider_events": 9,
+      "measurement_note": "Diagnostic v2, QA cancelled after confirming long gateway reasoning despite thinking disabled; not final completion benchmark.",
+      "code_sha256_recorded": true,
+      "evidence_file": "3ebe3c2c-0184-4552-b8c8-cf0405badcfa.json",
+      "count_as_final_v6": false
+    },
+    {
+      "job_id": "59a9973f-3a51-4423-b01d-94c2ab85cfc7",
+      "status": "SUCCEEDED",
+      "requested": 5,
+      "valid": 5,
+      "duration_s": 161.104,
+      "provider_events": 12,
+      "measurement_note": "FINAL v3 FAST50/30/20; low reasoning fallback, inference contract, grouped3Kha2Gioi, quota wake, token-fit review, prefix salvage, category guard; same law corpus; baseline60/40 differs in difficulty",
+      "code_sha256_recorded": true,
+      "evidence_file": "59a9973f-3a51-4423-b01d-94c2ab85cfc7.json",
+      "count_as_final_v6": false
+    },
+    {
+      "job_id": "65c60c15-23be-4f3c-a93d-e0e3f1a16c90",
+      "status": "SUCCEEDED",
+      "requested": 20,
+      "valid": 20,
+      "duration_s": 620.667,
+      "provider_events": 35,
+      "measurement_note": "FINAL v5 FAST50/30/20; THEORY slot requires competing arguments; ordinal option guard; proactive claim split5 and capacity-premise guard; competing THEORY arguments;6RPM45kTPM; low reasoning fallback, inference contract, grouped3Kha2Gioi, quota wake, token-fit review, prefix salvage, category guard; same law corpus; baseline60/40 differs in difficulty",
+      "code_sha256_recorded": true,
+      "evidence_file": "65c60c15-23be-4f3c-a93d-e0e3f1a16c90.json",
+      "count_as_final_v6": false
+    },
+    {
+      "job_id": "6dd21d5c-53b7-47d6-b285-fc141acf0377",
+      "status": "SUCCEEDED",
+      "requested": 5,
+      "valid": 5,
+      "duration_s": 192.191,
+      "provider_events": 9,
+      "measurement_note": "Warmup50/30/20 before pacing notification fix; NOT final benchmark. Runtime hashes from prior offline verification.",
+      "code_sha256_recorded": true,
+      "evidence_file": "6dd21d5c-53b7-47d6-b285-fc141acf0377.json",
+      "count_as_final_v6": false
+    },
+    {
+      "job_id": "936ab626-2e00-493d-ad53-d8f209b9489a",
+      "status": "SUCCEEDED",
+      "requested": 15,
+      "valid": 15,
+      "duration_s": 459.596,
+      "provider_events": 25,
+      "measurement_note": "FINAL v5 FAST50/30/20; THEORY slot requires competing arguments; ordinal option guard; proactive claim split5 and capacity-premise guard; competing THEORY arguments;6RPM45kTPM; low reasoning fallback, inference contract, grouped3Kha2Gioi, quota wake, token-fit review, prefix salvage, category guard; same law corpus; baseline60/40 differs in difficulty",
+      "code_sha256_recorded": true,
+      "evidence_file": "936ab626-2e00-493d-ad53-d8f209b9489a.json",
+      "count_as_final_v6": false
+    },
+    {
+      "job_id": "b38121fc-cd16-4bc2-80bb-46fcc1045c58",
+      "status": "SUCCEEDED",
+      "requested": 5,
+      "valid": 5,
+      "duration_s": 97.311,
+      "provider_events": 6,
+      "measurement_note": "FAST 50/30/20; reasoning contract + grouped3Kha2Gioi; same law source; includes Evaluate; baseline60/40 has different difficulty",
+      "code_sha256_recorded": true,
+      "evidence_file": "b38121fc-cd16-4bc2-80bb-46fcc1045c58.json",
+      "count_as_final_v6": false
+    },
+    {
+      "job_id": "d42c2285-33b9-4801-9cc2-5aef92f1b11d",
+      "status": "PARTIAL_FAILED",
+      "requested": 20,
+      "valid": 19,
+      "duration_s": 838.374,
+      "provider_events": 44,
+      "measurement_note": "FINAL v6 FAST50/30/20; parallel claim batches2 within semaphore and shared stop; liability-label guard; THEORY slot requires competing arguments; ordinal option guard; proactive claim split5 and capacity-premise guard; competing THEORY arguments;6RPM45kTPM; low reasoning fallback, inference contract, grouped3Kha2Gioi, quota wake, token-fit review, prefix salvage, category guard; same law corpus; baseline60/40 differs in difficulty",
+      "code_sha256_recorded": true,
+      "evidence_file": "d42c2285-33b9-4801-9cc2-5aef92f1b11d.json",
+      "count_as_final_v6": true
+    },
+    {
+      "job_id": "f607ddc0-4650-4454-b9be-2709f0bcac86",
+      "status": "SUCCEEDED",
+      "requested": 15,
+      "valid": 15,
+      "duration_s": 590.21,
+      "provider_events": 31,
+      "measurement_note": "FINAL v6 FAST50/30/20; parallel claim batches2 within semaphore and shared stop; liability-label guard; THEORY slot requires competing arguments; ordinal option guard; proactive claim split5 and capacity-premise guard; competing THEORY arguments;6RPM45kTPM; low reasoning fallback, inference contract, grouped3Kha2Gioi, quota wake, token-fit review, prefix salvage, category guard; same law corpus; baseline60/40 differs in difficulty",
+      "code_sha256_recorded": true,
+      "evidence_file": "f607ddc0-4650-4454-b9be-2709f0bcac86.json",
+      "count_as_final_v6": true
+    }
+  ],
+  "cancelled_runs_are_diagnostics": true,
+  "limitation": "Versions and budgets differ. Two intentionally cancelled 6/10 diagnostic jobs are retained, not counted as completed benchmarks. Historical notes preserved in experiment-log-before-final.json."
+}

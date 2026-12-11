@@ -136,8 +136,14 @@ Nhập email hợp lệ và **mật khẩu admin đã tạo** khi được hỏi
 
 **Không chạy pytest trên database ứng dụng hoặc database test đang có dữ liệu cần giữ.** Một số fixture xóa bảng dữ liệu trong database test. Xem [cách chuẩn bị demo](Document/how-to/prepare-ai-demo.md) nếu cần gọi model thật.
 
-Trong worker APIVN, mỗi nhóm tối đa 4 câu cơ bản, 2 câu Khá hoặc 1 câu Giỏi; giới hạn còn giảm theo `APIVN_BATCH_SIZE`. Cấu hình mẫu sinh tối đa hai nhóm câu song song (`APIVN_GENERATION_CONCURRENCY=2`, cho phép 1–3), cùng dùng ngân sách RPM/TPM trong `.env`. Máy thử hiện đặt 3 để chạy sớm cả ba nhóm năng lực; mẫu 5 câu có tổng thời gian thấp hơn nhưng câu đầu xuất hiện muộn hơn và chưa đạt chất lượng học thuật. Không coi một mẫu này là bảo đảm tốc độ/độ đúng của đề 10–20 câu. Mỗi request có giới hạn tổng 100 giây; tuyến sinh thử tối đa hai lần (`APIVN_WALL_TIMEOUT_SECONDS`, `APIVN_REQUEST_ATTEMPTS`). Giảm concurrency về 1 nếu nhà cung cấp giới hạn lượt đồng thời. Khởi động lại backend sau khi đổi cấu hình. Các thông số này không tăng quota của tài khoản và không bảo đảm mọi đề đều đủ câu. Xem số đo thực tế trong [báo cáo benchmark](Document/reports/BENCHMARK_REPORT.md).
+Trong worker APIVN, chế độ chuẩn có mỗi nhóm tối đa 4 câu cơ bản, 2 câu Khá hoặc 1 câu Giỏi; chế độ FAST dùng tối đa 4/3/2 câu tương ứng; giới hạn còn giảm theo `APIVN_BATCH_SIZE`. Cấu hình mẫu sinh tối đa hai nhóm câu song song (`APIVN_GENERATION_CONCURRENCY=2`, cho phép 1–3), cùng dùng ngân sách RPM/TPM trong `.env`. Máy thử hiện đặt concurrency 3, ngân sách ứng dụng 6 RPM/45.000 TPM; cấu hình mặc định vẫn bảo thủ hơn. Đây không phải quota tài khoản đã được xác nhận. Kiểm chứng claim chia tối đa 5 câu/nhóm và tối đa hai nhóm đồng thời trong cùng semaphore; kiểm chứng đáp án/Bloom vẫn giữ đầy đủ. Hai lượt cuối có câu Giỏi: 15/15 nhưng đề 20 chỉ được19/20; vẫn còn vấn đề học thuật và thời gian dài. Xem bằng chứng trước khi dùng để thi. Mỗi request có giới hạn tổng 100 giây; tuyến sinh thử tối đa hai lần (`APIVN_WALL_TIMEOUT_SECONDS`, `APIVN_REQUEST_ATTEMPTS`). Giảm concurrency về 1 nếu nhà cung cấp giới hạn lượt đồng thời. Khởi động lại backend sau khi đổi cấu hình. Các thông số này không tăng quota của tài khoản và không bảo đảm mọi đề đều đủ câu. Xem số đo thực tế trong [báo cáo benchmark](Document/reports/BENCHMARK_REPORT.md).
 
 ## Tài liệu đồ án
 
 Bắt đầu tại [trang đọc tài liệu](Document/README.md). Báo cáo hiện tại phân biệt phần đã code, đã test và chất lượng còn mở; không coi README này là bằng chứng đồ án đã nghiệm thu.
+
+### Chọn chế độ tạo nhanh
+
+Trong **Tạo đề thi → Chế độ tạo đề**, chọn **Tạo nhanh — có câu Giỏi (50/30/20)**. Hệ thống đặt 50% Trung bình, 30% Khá, 20% Giỏi và khóa thanh tỷ lệ; vẫn có Apply/Analyze và Evaluate (Create chỉ cho tự luận). Chọn **Theo ma trận tùy chỉnh** để dùng lại các mức Khá/Giỏi.
+
+FAST gom bước kiểm chứng trên APIVN, giữ kiểm tra đáp án/nguồn và trùng câu. Đề vẫn là DRAFT, cần giảng viên soát trước khi duyệt. Tốc độ phụ thuộc model, quota và chất lượng nguồn; xem [benchmark](Document/reports/BENCHMARK_REPORT.md). Không cần thêm API key hoặc thay gói thanh toán.

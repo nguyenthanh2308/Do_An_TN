@@ -6,6 +6,7 @@ from itertools import groupby
 import json
 import logging
 import random
+import re
 import time
 import uuid
 from typing import Any, Dict, List, Optional
@@ -120,7 +121,17 @@ def _mcq_answer_positions(slots, rng=None) -> dict[int, int]:
 
 
 def _ordered_mcq_options(question: GeneratedQuestion, correct_position: int | None):
-    if correct_position is None:
+    # Keep explicit option references aligned with the stored options.
+    letter_reference = re.search(
+        r"\b(?:phương\s+án|đáp\s+án|lựa\s+chọn|option|answer)\s*"
+        r"(?:(?:đúng|sai|được\s+chọn)\s*)?(?:(?:là|is)\s*)?[:\-]?\s*[\(\[]?\s*[A-D]\b",
+        question.explanation, re.IGNORECASE)
+    ordinal_reference = re.search(
+        r"\b(?:phương\s+án|đáp\s+án|lựa\s+chọn)\s+"
+        r"(?:[1-4]|thứ\s+(?:nhất|hai|ba|tư|bốn)|đầu(?:\s+tiên)?|cuối(?:\s+cùng)?)\b"
+        r"|\b(?:first|second|third|fourth|last)\s+(?:option|answer)\b",
+        question.explanation, re.IGNORECASE)
+    if correct_position is None or letter_reference or ordinal_reference:
         return question.options
     correct = next(option for option in question.options if option.is_correct)
     distractors = [option for option in question.options if not option.is_correct]
@@ -234,8 +245,22 @@ async def _compact_question_order(db, exam_id):
         question.order_index = position
 
 
+def _generation_batches(pending, batch_size, *, apivn=False, fast=False):
+    groups = ([list(group) for _, group in groupby(pending, key=lambda slot: slot["ability_level"])]
+              if apivn else [pending])
+    batches = []
+    for group in groups:
+        limit = batch_size
+        if apivn:
+            # FAST reviews the wave together; two Evaluate items can share one generation request.
+            caps = {"kha": 3, "gioi": 2} if fast else {"kha": 2, "gioi": 1}
+            limit = min(limit, caps.get(group[0]["ability_level"], limit))
+        batches.extend(group[offset:offset + limit] for offset in range(0, len(group), limit))
+    return batches
+
+
 async def _generate_wave(generator, batch_slots, chunks, language, existing_stems, rejection_by_slot,
-                         repair_candidates_by_slot=None):
+                         repair_candidates_by_slot=None, combined_review=False, job_id=None):
     async def run_batch(slots):
         batch_generator = generator
         if len(batch_slots) > 1:
@@ -243,7 +268,7 @@ async def _generate_wave(generator, batch_slots, chunks, language, existing_stem
             batch_generator.exam_profile = generator.exam_profile
             # Planning filled this cache and the batch generators only read its entries.
             batch_generator._catalog_cache = generator._catalog_cache
-        repair_options = {}
+        repair_options = {"defer_semantic_review": True} if combined_review else {}
         drafts = [repair_candidates_by_slot[slot["slot_index"]] for slot in slots
                   if slot["slot_index"] in (repair_candidates_by_slot or {})]
         if drafts:
@@ -260,9 +285,45 @@ async def _generate_wave(generator, batch_slots, chunks, language, existing_stem
         except Exception as error:
             return batch_generator, [], error
 
-    if len(batch_slots) == 1:
-        return [await run_batch(batch_slots[0])]
-    return await asyncio.gather(*(run_batch(slots) for slots in batch_slots))
+    results = ([await run_batch(batch_slots[0])] if len(batch_slots) == 1 else
+               await asyncio.gather(*(run_batch(slots) for slots in batch_slots)))
+    if not combined_review:
+        return results
+    # Raw candidates never leave this branch without the shared blind/claim gates.
+    candidates = [question for _, questions, _ in results for question in questions]
+    if not candidates:
+        return results
+    if job_id is not None:
+        async with get_session_factory()() as db:
+            job = await db.get(GenerationJob, job_id)
+            if job.cancel_requested_at is not None:
+                return [(child, [], error) for child, _, error in results]
+    from app.services.semantic_verifier import verify_candidates
+    reviewer = LLMGenerator(api_key=generator.api_key, use_mock=generator.use_mock)
+    review_error = None
+    diagnostics = []
+    accepted = []
+    try:
+        accepted, diagnostics = await verify_candidates(
+            reviewer, candidates, [slot for batch in batch_slots for slot in batch],
+            "apivn", existing_stems=list(existing_stems))
+    except Exception as error:
+        review_error = (error if isinstance(error, GenerationError) else
+                        GenerationError("SEMANTIC_REVIEW_PROVIDER_ERROR", "Không thể kiểm chứng nhóm câu hỏi."))
+    first = results[0][0]
+    first.last_provider_call_count += reviewer.last_provider_call_count
+    first.last_provider_events.extend(reviewer.last_provider_events)
+    first.last_semantic_rejections.extend(reviewer.last_semantic_rejections)
+    first.last_stop_error = reviewer.last_stop_error or review_error or first.last_stop_error
+    verified = {question.slot_index: question for question in accepted}
+    reviewed_results = []
+    for index, (child, questions, error) in enumerate(results):
+        indices = {slot["slot_index"] for slot in batch_slots[index]}
+        child.last_diagnostics.extend(item for item in diagnostics
+            if item.get("slot_index") in indices or index == 0 and item.get("slot_index") is None)
+        reviewed_results.append((child, [verified[slot_index] for slot_index in dict.fromkeys(q.slot_index for q in questions)
+            if slot_index in verified], error or (review_error if index == 0 else None)))
+    return reviewed_results
 
 
 async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
@@ -286,7 +347,8 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
             document_id = job.document_id
             document_ids = generation_document_ids({**config, "document_id": str(document_id)})
             total = int(config["question_count"])
-            ability_distribution = config["ability_distribution"]
+            ability_distribution = ({"trung_binh": 50, "kha": 30, "gioi": 20}
+                                    if config.get("generation_mode") == "FAST" else config["ability_distribution"])
             stage_timings_ms = {key: 0.0 for key in (
                 "retrieval", "planning", "generation_and_review", "evidence_and_duplicate", "persistence")}
             stage_timings_ms["queue_wait"] = queue_wait_ms
@@ -387,6 +449,8 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
         wave_size = 1
         apivn_job = (settings.GENERATION_PRIMARY_PROVIDER == "apivn" and bool(settings.APIVN_API_KEY)
                      and custom_generator is None)
+        fast_job = (apivn_job and config.get("generation_mode") == "FAST"
+                    and settings.GENERATION_SEMANTIC_REVIEW_ENABLED and not generator.use_mock)
         if apivn_job:
             batch_size = settings.APIVN_BATCH_SIZE
             wave_size = settings.APIVN_GENERATION_CONCURRENCY
@@ -417,16 +481,7 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                 plans = {**{slot["slot_index"]: slot for slot in fresh}, **repaired_plans}
                 pending = [plans[slot["slot_index"]] for slot in pending]
             current_batch_size = (1 if len(pending) <= 2 else min(2, batch_size)) if final_rescue else batch_size
-            groups = ([list(group) for _, group in groupby(pending, key=lambda slot: slot["ability_level"])]
-                      if apivn_job else [pending])
-            round_batches = []
-            for group in groups:
-                limit = current_batch_size
-                if apivn_job:
-                    # Longer reasoning items need smaller prompts and responses;
-                    # the request semaphore and RPM/TPM budget still bound the wave.
-                    limit = min(limit, {"kha": 2, "gioi": 1}.get(group[0]["ability_level"], limit))
-                round_batches.extend(group[offset:offset + limit] for offset in range(0, len(group), limit))
+            round_batches = _generation_batches(pending, current_batch_size, apivn=apivn_job, fast=fast_job)
             for offset in range(0, len(round_batches), wave_size):
                 wave_slots = round_batches[offset:offset + wave_size]
                 async with get_session_factory()() as db:
@@ -445,7 +500,7 @@ async def _execute_generation_job(job_id: uuid.UUID, owner_id: uuid.UUID,
                 generation_started = time.monotonic()
                 wave_results = await _generate_wave(
                     generator, wave_slots, chunks, config.get("language", "vi"), existing_stems, rejection_by_slot,
-                    repair_candidates_by_slot=wave_repairs)
+                    repair_candidates_by_slot=wave_repairs, combined_review=fast_job, job_id=job_id)
                 stage_timings_ms["generation_and_review"] += (time.monotonic() - generation_started) * 1000
                 for batch_generator, _, _ in wave_results:
                     repair_count += getattr(batch_generator, "last_repair_count", 0)

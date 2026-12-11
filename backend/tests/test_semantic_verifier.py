@@ -619,3 +619,78 @@ def test_gemini_review_uses_simple_wire_schema_but_keeps_strict_local_limits():
     accepted, diagnostics = review.review_verdicts({"verdicts": [bad]}, [question()], [slot_for(question())])
     assert accepted == []
     assert diagnostics[0]["code"] == "SEMANTIC_REVIEW_INVALID_VERDICT"
+
+
+@pytest.mark.asyncio
+async def test_apivn_claim_review_splits_before_oversized_thinking_call(monkeypatch):
+    monkeypatch.setattr(settings,"APIVN_API_KEY","unit-apivn-secret")
+    monkeypatch.setattr(settings,"APIVN_GENERATION_TPM_BUDGET",100000)
+    requests=[]
+    async def post(self,url,**kwargs):
+        payload=kwargs["json"]
+        data=json.loads(payload["messages"][-1]["content"].split("\nJSON schema: ",1)[0])
+        requests.append(len(data["candidates"]))
+        assert len(data["candidates"])<=5
+        verdicts=[{"candidate_id":c["candidate_id"],"claims":[{"claim":"Supported key","status":"SUPPORTED","evidence_id":c["evidence_ids"][0],"quote":data["evidence"][0]["quote"]}]} for c in data["candidates"]]
+        return httpx.Response(200,json={"choices":[{"finish_reason":"stop","message":{"content":json.dumps({"verdicts":verdicts})}}]},request=httpx.Request("POST",url))
+    monkeypatch.setattr(httpx.AsyncClient,"post",post)
+    generator=LLMGenerator();candidates=[question(slot=i) for i in range(1,12)]
+    accepted,diagnostics=await review.verify_candidates(generator,candidates,[slot_for(q) for q in candidates],"apivn",claims=True)
+    assert len(accepted)==11 and not diagnostics
+    assert sum(requests)==11 and max(requests)<=5
+
+
+@pytest.mark.parametrize("explanation",["Chỉ phương án đầu đúng vì đáp ứng điều kiện.","Phương án thứ nhất là đúng.","Đáp án 1 là đúng.","The first option is correct."])
+def test_explicit_ordinal_key_conflict_is_rejected_before_provider(explanation):
+    q=question().model_copy(update={"explanation":explanation})
+    assert review._precheck_candidates([q])==([q],[])
+    wrong=q.model_copy(update={"options":[q.options[1],q.options[2],q.options[0],q.options[3]]})
+    accepted,diagnostics=review._precheck_candidates([wrong])
+    assert not accepted and diagnostics==[{"code":"EXPLICIT_ANSWER_KEY_CONFLICT","slot_index":q.slot_index}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("scenario",["success","stop","cancel"])
+async def test_claim_batches_overlap_but_remain_bounded_and_fail_closed(monkeypatch,scenario):
+    monkeypatch.setattr(settings,"APIVN_API_KEY","unit-apivn-secret")
+    monkeypatch.setattr(settings,"APIVN_GENERATION_TPM_BUDGET",100000)
+    monkeypatch.setattr(settings,"APIVN_GENERATION_CONCURRENCY",2)
+    barrier=asyncio.Event();release=asyncio.Event();active=peak=0;calls=[]
+    async def post(self,url,**kwargs):
+        nonlocal active,peak
+        data=json.loads(kwargs["json"]["messages"][-1]["content"].split("\nJSON schema: ",1)[0])
+        indices=[c["stem"] for c in data["candidates"]]
+        group=int(indices[0].split("|")[0])
+        calls.append((group,len(indices)));active+=1;peak=max(peak,active)
+        if active==2:barrier.set()
+        try:
+            await barrier.wait()
+            if scenario=="cancel":await release.wait()
+            if scenario=="stop" and group==1:
+                return httpx.Response(401,json={"error":{"message":"unauthorized"}},request=httpx.Request("POST",url))
+            await asyncio.sleep(.01)
+            rows=[{"candidate_id":c["candidate_id"],"claims":[{"claim":"Supported key","status":"SUPPORTED","evidence_id":c["evidence_ids"][0],"quote":data["evidence"][0]["quote"]}]} for c in data["candidates"]]
+            return httpx.Response(200,json={"choices":[{"finish_reason":"stop","message":{"content":json.dumps({"verdicts":rows})}}]},request=httpx.Request("POST",url))
+        finally:active-=1
+    monkeypatch.setattr(httpx.AsyncClient,"post",post)
+    generator=LLMGenerator();candidates=[question(slot=i).model_copy(update={"stem":str(i)+"|Khóa chính có vai trò gì?"}) for i in range(1,17)]
+    task=asyncio.create_task(review.verify_candidates(generator,candidates,[slot_for(q) for q in candidates],"apivn",claims=True))
+    try:
+        await asyncio.wait_for(barrier.wait(),.5)
+        if scenario=="cancel":
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):await task
+            assert active==0 and len(calls)==2
+        else:
+            accepted,diagnostics=await asyncio.wait_for(task,2)
+            assert peak==2
+            if scenario=="success":
+                assert len(accepted)==16 and not diagnostics
+                assert generator.last_provider_call_count==4 and len(generator.last_provider_events)==4
+            else:
+                assert {q.slot_index for q in accepted}==set(range(6,11))
+                assert generator.last_stop_error.code=="SEMANTIC_REVIEW_UNAVAILABLE"
+                assert len(calls)==2
+    finally:
+        task.cancel()
+        await asyncio.gather(task,return_exceptions=True)

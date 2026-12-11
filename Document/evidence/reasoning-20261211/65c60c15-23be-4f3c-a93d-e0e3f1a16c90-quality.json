@@ -1,0 +1,128 @@
+{
+  "job_id": "65c60c15-23be-4f3c-a93d-e0e3f1a16c90",
+  "status": "SUCCEEDED",
+  "requested": 20,
+  "stored_questions": 20,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 30,
+  "exact_quote_matches": 30,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 10,
+    "kha": 6,
+    "gioi": 4
+  },
+  "manual_observations": [
+    {
+      "question": 1,
+      "finding": "Remember key sourced; distractors obvious."
+    },
+    {
+      "question": 2,
+      "finding": "Own object/method directly sourced."
+    },
+    {
+      "question": 3,
+      "finding": "Complete definition supported; alternative defining features distinguish key."
+    },
+    {
+      "question": 4,
+      "finding": "Attribution matches excerpt; not independently verified against external history."
+    },
+    {
+      "question": 5,
+      "finding": "Source cause recalled directly, Understand vs Remember uncertain within basic group."
+    },
+    {
+      "question": 6,
+      "finding": "Why answer is direct source recall, same Bloom caveat; no decisive source gap found."
+    },
+    {
+      "question": 7,
+      "finding": "Generic norm scope correctly limited rather than upgraded to complete legal-norm definition."
+    },
+    {
+      "question": 8,
+      "finding": "Correct descriptive statement, but explanation calls introductory description a definition."
+    },
+    {
+      "question": 9,
+      "finding": "Definition supported with plausible near-distractors; key longest."
+    },
+    {
+      "question": 10,
+      "finding": "Management purpose source supports key; distinct fact from question1 but related topic."
+    },
+    {
+      "question": 11,
+      "finding": "Capacity premise alone does not reveal classification; internal-rule vs administrative facts support application and key. New liability-label guard must preserve this valid case."
+    },
+    {
+      "question": 12,
+      "finding": "Statutory coercive liability applied to refusal based on missing prior consent; source supports key without assuming a numerical sanction."
+    },
+    {
+      "question": 13,
+      "finding": "Authority/legal basis/public interest given, but lack of hearing input can be procedural issue; make overall lawfulness assumption explicit to avoid exception ambiguity."
+    },
+    {
+      "question": 14,
+      "finding": "Concrete demolition enforcement relies on general coercion rule and competent order given; exact procedural conditions not in packet, teacher should assess scope."
+    },
+    {
+      "question": 15,
+      "finding": "Later-in-time same-authority rule applied, but explicitly state both texts in force at resolution time, as the15-question version did."
+    },
+    {
+      "question": 16,
+      "finding": "Case largely asks taught purpose of civil liability; likely Remember/Understand rather than Apply despite company context."
+    },
+    {
+      "question": 17,
+      "finding": "GOOD critique of two distinct invalid inferences: favorable conditions do not imply automatic success; serving domestic goals does not imply no reverse influence. Source supports key, meaningful Evaluate candidate."
+    },
+    {
+      "question": 18,
+      "finding": "Rejects automatic prevention and separation of recognition/liability using cited chain to measures; sourced and substantive inference critique, though only one argument rather than requested rivals."
+    },
+    {
+      "question": 19,
+      "finding": "Ambiguity: actual participation in a legal relationship can already entail being its subject; should say participation in social activity or seeking entry into a legal relationship. Opposing general rule is sourced but premise can be circular."
+    },
+    {
+      "question": 20,
+      "finding": "Right vs compulsory duty criticism source-supported; stem long and prints both rule and criterion, Evaluate vs conceptual understanding needs teacher review."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval.",
+  "manual_reviewed_all_questions": true,
+  "manual_reviewed_orders": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ]
+}

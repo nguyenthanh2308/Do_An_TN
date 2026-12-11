@@ -1,0 +1,46 @@
+{
+  "job_id": "1622d63d-4dc5-406f-88c6-9a6b1768fc2b",
+  "status": "SUCCEEDED",
+  "requested": 5,
+  "stored_questions": 5,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 9,
+  "exact_quote_matches": 9,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 3,
+    "kha": 1,
+    "gioi": 1
+  },
+  "manual_observations": [
+    {
+      "question": 1,
+      "finding": "Remember answer sourced; distractors absolute/easy."
+    },
+    {
+      "question": 2,
+      "finding": "Remember directly supported; no decisive source gap found."
+    },
+    {
+      "question": 3,
+      "finding": "Full-definition scope correctly excludes incomplete definitions; answer sourced."
+    },
+    {
+      "question": 4,
+      "finding": "Ambiguous coercion: refusing a conditional offer or stronger finances alone does not establish unlawful imposed consent. Needs an explicit act defeating free choice; new contract now addresses this."
+    },
+    {
+      "question": 5,
+      "finding": "Critiques leap from standing to request divorce to compulsory judicial outcome; evidence supports insufficiency of that argument. Actual conclusion not asserted mandatory. Stem overlong and copies source example/criteria, teacher should assess novelty and Evaluate depth."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval.",
+  "manual_reviewed_all_questions": true
+}

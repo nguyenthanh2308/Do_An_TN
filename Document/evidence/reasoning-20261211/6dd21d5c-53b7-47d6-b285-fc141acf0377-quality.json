@@ -1,0 +1,46 @@
+{
+  "job_id": "6dd21d5c-53b7-47d6-b285-fc141acf0377",
+  "status": "SUCCEEDED",
+  "requested": 5,
+  "stored_questions": 5,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 7,
+  "exact_quote_matches": 7,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 3,
+    "kha": 1,
+    "gioi": 1
+  },
+  "manual_observations": [
+    {
+      "question": 1,
+      "finding": "Answer and Remember supported; distractors overly absolute."
+    },
+    {
+      "question": 2,
+      "finding": "Answer and Remember supported; distractors obvious negations."
+    },
+    {
+      "question": 3,
+      "finding": "Complete definition supported; correct option lengthy."
+    },
+    {
+      "question": 4,
+      "finding": "New third-party pressure case applies sourced autonomy principle; no unsupported invalidity/sanction conclusion."
+    },
+    {
+      "question": 5,
+      "finding": "Critiques universal entitlement inference using differentiated conditions; source-supported, but stem copies full governing criterion, overlong and reveals decisive reasoning. Evaluate depth needs teacher review."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval.",
+  "manual_reviewed_all_questions": true
+}

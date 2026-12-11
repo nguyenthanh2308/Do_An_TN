@@ -1,0 +1,562 @@
+{
+  "job_id": "3ebe3c2c-0184-4552-b8c8-cf0405badcfa",
+  "status": "CANCELLED",
+  "requested": 10,
+  "valid": 6,
+  "failed": 2,
+  "config": {
+    "language": "vi",
+    "document_id": "8fe82385-7e46-4146-b124-cc4f4ff74c9d",
+    "document_ids": [
+      "8fe82385-7e46-4146-b124-cc4f4ff74c9d"
+    ],
+    "exam_profile": "THEORY",
+    "question_count": 10,
+    "question_types": [
+      "MCQ"
+    ],
+    "generation_mode": "FAST",
+    "ability_distribution": {
+      "kha": 30,
+      "gioi": 20,
+      "trung_binh": 50
+    }
+  },
+  "exam_id": "c95d72bf-72ba-4d19-9d01-28a196ec84f3",
+  "duration_s": 240.607,
+  "provider_events": [
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "total_tokens": 3704,
+      "finish_reason": "stop",
+      "prompt_tokens": 2316,
+      "quota_wait_ms": 0,
+      "validation_ms": 3.86,
+      "prompt_build_ms": 2.98,
+      "reasoning_tokens": 0,
+      "repair_trace_ids": [],
+      "completion_tokens": 1329,
+      "request_latency_ms": 12915,
+      "candidates_per_slot": 1,
+      "validation_rejections": [],
+      "parsed_candidate_count": 4,
+      "response_content_chars": 3380,
+      "pre_review_slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "pre_review_candidate_count": 4,
+      "deferred_review_slot_indices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "deferred_review_candidate_count": 4
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "blind_answer",
+      "slot_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "total_tokens": 5662,
+      "finish_reason": "stop",
+      "prompt_tokens": 4950,
+      "quota_wait_ms": 11944,
+      "validation_ms": 0.15,
+      "accepted_count": 6,
+      "candidate_count": 8,
+      "prompt_build_ms": 2.17,
+      "reasoning_tokens": 0,
+      "completion_tokens": 712,
+      "request_latency_ms": 5626,
+      "actual_bloom_summary": {
+        "accepted": {
+          "Apply": 2,
+          "Remember": 2,
+          "Understand": 2
+        },
+        "rejected": {
+          "Remember": 1,
+          "Understand": 1
+        },
+        "unclassified_rejected": 0
+      },
+      "validation_rejections": [
+        {
+          "code": "SEMANTIC_BLOOM_RELABELLED",
+          "slot_index": 4,
+          "candidate_id": 4
+        },
+        {
+          "code": "SEMANTIC_UNRELATED_CITATION",
+          "slot_index": 5,
+          "candidate_id": 5
+        },
+        {
+          "code": "SEMANTIC_BLOOM_MISMATCH",
+          "slot_index": 7,
+          "candidate_id": 7
+        }
+      ],
+      "response_content_chars": 2407,
+      "rejected_candidate_trace_ids": [
+        "cc48b9aceafc3521f458",
+        "c90b3a9f2c334877c1c9"
+      ],
+      "mcq_truth_metadata_normalized_count": 0
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "semantic_review",
+      "provider": "apivn",
+      "http_status": 200,
+      "review_stage": "claims",
+      "slot_indices": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8
+      ],
+      "total_tokens": 5200,
+      "finish_reason": "stop",
+      "prompt_tokens": 3726,
+      "quota_wait_ms": 7333,
+      "validation_ms": 0.16,
+      "accepted_count": 6,
+      "candidate_count": 6,
+      "prompt_build_ms": 1.63,
+      "reasoning_tokens": 0,
+      "completion_tokens": 1474,
+      "request_latency_ms": 11182,
+      "validation_rejections": [],
+      "response_content_chars": 3707
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        5
+      ],
+      "total_tokens": 1360,
+      "finish_reason": "stop",
+      "prompt_tokens": 1202,
+      "quota_wait_ms": 12916,
+      "validation_ms": 0.52,
+      "prompt_build_ms": 2.13,
+      "reasoning_tokens": 0,
+      "repair_trace_ids": [],
+      "completion_tokens": 158,
+      "request_latency_ms": 2776,
+      "candidates_per_slot": 1,
+      "validation_rejections": [],
+      "parsed_candidate_count": 1,
+      "response_content_chars": 428,
+      "pre_review_slot_indices": [
+        5
+      ],
+      "pre_review_candidate_count": 1,
+      "deferred_review_slot_indices": [
+        5
+      ],
+      "deferred_review_candidate_count": 1
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        6,
+        7,
+        8
+      ],
+      "total_tokens": 4817,
+      "finish_reason": "stop",
+      "prompt_tokens": 3843,
+      "quota_wait_ms": 29577,
+      "validation_ms": 3.55,
+      "prompt_build_ms": 8.45,
+      "reasoning_tokens": 0,
+      "repair_trace_ids": [],
+      "completion_tokens": 974,
+      "request_latency_ms": 9602,
+      "candidates_per_slot": 1,
+      "validation_rejections": [
+        {
+          "code": "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+          "slot_index": 6
+        }
+      ],
+      "parsed_candidate_count": 3,
+      "response_content_chars": 2406,
+      "pre_review_slot_indices": [
+        7,
+        8
+      ],
+      "pre_review_candidate_count": 2,
+      "deferred_review_slot_indices": [
+        7,
+        8
+      ],
+      "deferred_review_candidate_count": 2
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        6
+      ],
+      "total_tokens": 3072,
+      "finish_reason": "stop",
+      "prompt_tokens": 2393,
+      "quota_wait_ms": 0,
+      "validation_ms": 2.99,
+      "prompt_build_ms": 3.68,
+      "reasoning_tokens": 0,
+      "repair_trace_ids": [],
+      "completion_tokens": 679,
+      "request_latency_ms": 8121,
+      "candidates_per_slot": 2,
+      "validation_rejections": [],
+      "parsed_candidate_count": 2,
+      "response_content_chars": 1747,
+      "pre_review_slot_indices": [
+        6,
+        6
+      ],
+      "pre_review_candidate_count": 2,
+      "deferred_review_slot_indices": [
+        6,
+        6
+      ],
+      "deferred_review_candidate_count": 2
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "error_code": "NETWORK_TIMEOUT",
+      "slot_indices": [
+        9,
+        10
+      ],
+      "quota_wait_ms": 3041,
+      "prompt_build_ms": 5.77,
+      "request_latency_ms": 90174
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        9,
+        10
+      ],
+      "total_tokens": 4013,
+      "finish_reason": "stop",
+      "prompt_tokens": 2813,
+      "quota_wait_ms": 0,
+      "validation_ms": 16.89,
+      "prompt_build_ms": 0.0,
+      "reasoning_tokens": 0,
+      "repair_trace_ids": [],
+      "completion_tokens": 1200,
+      "request_latency_ms": 32407,
+      "candidates_per_slot": 1,
+      "validation_rejections": [
+        {
+          "code": "HIGH_BLOOM_ANSWER_RESTATES_STEM",
+          "slot_index": 9
+        }
+      ],
+      "parsed_candidate_count": 2,
+      "response_content_chars": 2834,
+      "pre_review_slot_indices": [
+        10
+      ],
+      "pre_review_candidate_count": 1,
+      "deferred_review_slot_indices": [
+        10
+      ],
+      "deferred_review_candidate_count": 1
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "purpose": "generation",
+      "provider": "apivn",
+      "http_status": 200,
+      "slot_indices": [
+        9
+      ],
+      "total_tokens": 10421,
+      "finish_reason": "length",
+      "prompt_tokens": 2229,
+      "quota_wait_ms": 0,
+      "validation_ms": 0.34,
+      "prompt_build_ms": 3.28,
+      "reasoning_tokens": 0,
+      "repair_trace_ids": [],
+      "completion_tokens": 8192,
+      "request_latency_ms": 24673,
+      "candidates_per_slot": 2,
+      "validation_rejections": [
+        {
+          "code": "GENERATION_OUTPUT_TRUNCATED"
+        }
+      ],
+      "response_content_chars": 26000,
+      "response_reasoning_chars": 26000
+    }
+  ],
+  "rejection_counts": {
+    "MISSING_SLOT_OUTPUT": 2,
+    "SEMANTIC_BLOOM_MISMATCH": 1,
+    "SEMANTIC_BLOOM_RELABELLED": 1,
+    "SEMANTIC_UNRELATED_CITATION": 1,
+    "HIGH_BLOOM_ANSWER_RESTATES_STEM": 1
+  },
+  "stage_timings_ms": {
+    "planning": 152.74,
+    "run_wall": 240589.9,
+    "retrieval": 313.54,
+    "end_to_end": 240606.78,
+    "queue_wait": 65.17,
+    "quota_wait": 64811.0,
+    "persistence": 252.18,
+    "review_validation": 0.31,
+    "review_prompt_build": 3.8,
+    "generation_and_review": 237761.69,
+    "generation_validation": 28.15,
+    "evidence_and_duplicate": 1957.66,
+    "generation_prompt_build": 26.29,
+    "provider_review_request": 16808.0,
+    "provider_generation_request": 180668.0
+  },
+  "source_plan": [
+    {
+      "slot_index": 1,
+      "exam_profile": "THEORY",
+      "ability_level": "trung_binh",
+      "learning_task": "Identify or explain the cited concept/relationship; do not invent a scenario to disguise simple recall.",
+      "question_type": "MCQ",
+      "allowed_bloom_levels": [
+        "Remember",
+        "Understand"
+      ],
+      "preferred_evidence_ids": [
+        "C2S24"
+      ],
+      "supporting_evidence_ids": [
+        "C2S24"
+      ]
+    },
+    {
+      "slot_index": 2,
+      "exam_profile": "THEORY",
+      "ability_level": "trung_binh",
+      "learning_task": "Identify or explain the cited concept/relationship; do not invent a scenario to disguise simple recall.",
+      "question_type": "MCQ",
+      "allowed_bloom_levels": [
+        "Remember",
+        "Understand"
+      ],
+      "preferred_evidence_ids": [
+        "C3S33"
+      ],
+      "supporting_evidence_ids": [
+        "C3S33"
+      ]
+    },
+    {
+      "slot_index": 3,
+      "exam_profile": "THEORY",
+      "ability_level": "trung_binh",
+      "learning_task": "Identify or explain the cited concept/relationship; do not invent a scenario to disguise simple recall.",
+      "question_type": "MCQ",
+      "allowed_bloom_levels": [
+        "Remember",
+        "Understand"
+      ],
+      "preferred_evidence_ids": [
+        "C4S2"
+      ],
+      "supporting_evidence_ids": [
+        "C4S2"
+      ]
+    },
+    {
+      "slot_index": 4,
+      "exam_profile": "THEORY",
+      "ability_level": "trung_binh",
+      "learning_task": "Identify or explain the cited concept/relationship; do not invent a scenario to disguise simple recall.",
+      "question_type": "MCQ",
+      "allowed_bloom_levels": [
+        "Remember",
+        "Understand"
+      ],
+      "preferred_evidence_ids": [
+        "C5S19"
+      ],
+      "supporting_evidence_ids": [
+        "C5S19"
+      ]
+    },
+    {
+      "slot_index": 5,
+      "exam_profile": "THEORY",
+      "ability_level": "trung_binh",
+      "learning_task": "Identify or explain the cited concept/relationship; do not invent a scenario to disguise simple recall.",
+      "question_type": "MCQ",
+      "allowed_bloom_levels": [
+        "Remember",
+        "Understand"
+      ],
+      "preferred_evidence_ids": [
+        "C6S7"
+      ],
+      "supporting_evidence_ids": [
+        "C6S7"
+      ]
+    },
+    {
+      "slot_index": 6,
+      "exam_profile": "THEORY",
+      "ability_level": "kha",
+      "learning_task": "Use the preferred evidence for Apply or Analyze, whichever operation its content supports. Apply a sourced rule or causal relationship to discriminating facts in a new concrete case; or Analyze how two sourced facts interact when their relation is explicit in the packet. Ask for the consequence, status or interaction without naming the subject's answer in the stem. Use only outcomes relevant to the subject; do not force numerical exercises without sourced data. The correct option must require reasoning, not recall a definition or paraphrase the stem.",
+      "question_type": "MCQ",
+      "allowed_bloom_levels": [
+        "Apply",
+        "Analyze"
+      ],
+      "preferred_evidence_ids": [
+        "C20S7"
+      ],
+      "supporting_evidence_ids": [
+        "C20S7",
+        "C20S8",
+        "C20S10",
+        "C20S11"
+      ]
+    },
+    {
+      "slot_index": 7,
+      "exam_profile": "THEORY",
+      "ability_level": "kha",
+      "learning_task": "Use the preferred evidence for Apply or Analyze, whichever operation its content supports. Apply a sourced rule or causal relationship to discriminating facts in a new concrete case; or Analyze how two sourced facts interact when their relation is explicit in the packet. Ask for the consequence, status or interaction without naming the subject's answer in the stem. Use only outcomes relevant to the subject; do not force numerical exercises without sourced data. The correct option must require reasoning, not recall a definition or paraphrase the stem.",
+      "question_type": "MCQ",
+      "allowed_bloom_levels": [
+        "Apply",
+        "Analyze"
+      ],
+      "preferred_evidence_ids": [
+        "C12S1"
+      ],
+      "supporting_evidence_ids": [
+        "C12S1",
+        "C12S2",
+        "C12S3",
+        "C12S5"
+      ]
+    },
+    {
+      "slot_index": 8,
+      "exam_profile": "THEORY",
+      "ability_level": "kha",
+      "learning_task": "Use the preferred evidence for Apply or Analyze, whichever operation its content supports. Apply a sourced rule or causal relationship to discriminating facts in a new concrete case; or Analyze how two sourced facts interact when their relation is explicit in the packet. Ask for the consequence, status or interaction without naming the subject's answer in the stem. Use only outcomes relevant to the subject; do not force numerical exercises without sourced data. The correct option must require reasoning, not recall a definition or paraphrase the stem.",
+      "question_type": "MCQ",
+      "allowed_bloom_levels": [
+        "Apply",
+        "Analyze"
+      ],
+      "preferred_evidence_ids": [
+        "C18S10"
+      ],
+      "supporting_evidence_ids": [
+        "C18S8",
+        "C18S9",
+        "C18S10",
+        "C18S11"
+      ]
+    },
+    {
+      "slot_index": 9,
+      "exam_profile": "THEORY",
+      "ability_level": "gioi",
+      "learning_task": "Critically evaluate a new argument or interpretation under an explicit sourced criterion. For MCQ offer four rival assessments or reasons, exactly one fully justified; for TRUE_FALSE judge a new inference under that criterion. Require a substantive judgement about validity, assumptions or limits, not a quoted benefit lookup. Do not force operational plans, numerical costs or resource scenarios. All subject rules must remain sourced; print the new argument and case assumptions in the stem.",
+      "question_type": "MCQ",
+      "allowed_bloom_levels": [
+        "Evaluate",
+        "Create"
+      ],
+      "preferred_evidence_ids": [
+        "C24S4"
+      ],
+      "supporting_evidence_ids": [
+        "C24S2",
+        "C24S3",
+        "C24S4",
+        "C24S6"
+      ]
+    },
+    {
+      "slot_index": 10,
+      "exam_profile": "THEORY",
+      "ability_level": "gioi",
+      "learning_task": "Critically evaluate a new argument or interpretation under an explicit sourced criterion. For MCQ offer four rival assessments or reasons, exactly one fully justified; for TRUE_FALSE judge a new inference under that criterion. Require a substantive judgement about validity, assumptions or limits, not a quoted benefit lookup. Do not force operational plans, numerical costs or resource scenarios. All subject rules must remain sourced; print the new argument and case assumptions in the stem.",
+      "question_type": "MCQ",
+      "allowed_bloom_levels": [
+        "Evaluate",
+        "Create"
+      ],
+      "preferred_evidence_ids": [
+        "C27S12"
+      ],
+      "supporting_evidence_ids": [
+        "C27S9",
+        "C27S11",
+        "C27S12",
+        "C27S14"
+      ]
+    }
+  ],
+  "measurement_note": "Diagnostic v2, QA cancelled after confirming long gateway reasoning despite thinking disabled; not final completion benchmark.",
+  "code_sha256": {
+    "app/services/job_runner.py": "53fdf5d61e803a32af2b7c8929a40d2ec9ee5928f0dc8d0946a626dd539cad33",
+    "app/services/generation_fallback.py": "88f1f7d7bfe8536d9a55144baa23f87ef365d8f70f531d7b1b49d3188854852f",
+    "app/services/llm_generator.py": "a84a5b77e8e69e951821fb26350b475ec8a723ac65c23b775f18f7ef3cc23bea",
+    "app/services/semantic_verifier.py": "17bf7a7b7e2b33fc1aa26d7dc611ee9a0660dc3b591f4790874fdb17f331b52b",
+    "app/schemas/job.py": "0da7ffc37bf6bd8e209f609d2de2c58e7830a160e1469a00241274bed319eb17",
+    "app/services/question_quality.py": "c27584a0388d3944de99cfe782715cc9eaf723f572212258c1f4014580adafcf",
+    "app/schemas/question.py": "b5b0c0a6c3b9369af0adfd298622ec163176c7eb9e8f49944d06448baf2fbf38"
+  }
+}

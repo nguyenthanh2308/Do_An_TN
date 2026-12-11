@@ -1,0 +1,108 @@
+{
+  "job_id": "f607ddc0-4650-4454-b9be-2709f0bcac86",
+  "status": "SUCCEEDED",
+  "requested": 15,
+  "stored_questions": 15,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 20,
+  "exact_quote_matches": 20,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 8,
+    "kha": 4,
+    "gioi": 3
+  },
+  "manual_observations": [
+    {
+      "orders": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "finding": "Direct factual/definition recall supported by supplied quotes. Some distractors are obvious negations. Historical attribution checked only against course source, not independently established."
+    },
+    {
+      "orders": [
+        5,
+        6
+      ],
+      "finding": "Why questions repeat a causal sentence in source. Remember versus Understand uncertain, within basic group."
+    },
+    {
+      "orders": [
+        8
+      ],
+      "finding": "An introductory description is presented as the definition of state; distinguishing attributes and scope need teacher review."
+    },
+    {
+      "orders": [
+        9
+      ],
+      "finding": "Apply classification leaks named administrative punishment in stem. Capacity premise is legitimate, but sanction label reveals the category. Automatic guard still missed this wording."
+    },
+    {
+      "orders": [
+        10
+      ],
+      "finding": "Source supports giving opportunity to explain, but explanation upgrades simultaneous steps to mandatory prior sequence. Precise procedure not proved by cited sentence."
+    },
+    {
+      "orders": [
+        11
+      ],
+      "finding": "Hypothetical authority allocation explicitly printed, supports scope-of-authority answer without claiming current land-law allocation."
+    },
+    {
+      "orders": [
+        12
+      ],
+      "finding": "General administrative coercion rule cited; precise prerequisites/procedure for environmental enforcement are not explicit. Needs qualified-case wording."
+    },
+    {
+      "orders": [
+        13
+      ],
+      "finding": "Multiple available classification criteria do not prove a single criterion cannot classify all violations. Stronger conclusion than source; retained despite checks. Ordinal explanation remains aligned with first correct option."
+    },
+    {
+      "orders": [
+        14
+      ],
+      "finding": "Combines identification and accountability arguments; source-backed distinction, but awkward claim that processing precedes accountability makes distractor obvious. Evaluate depth requires independent rubric."
+    },
+    {
+      "orders": [
+        15
+      ],
+      "finding": "General versus relationship-specific eligibility source supports rejecting automatic universal eligibility; evaluates one argument, not two independent rival arguments. Evaluate versus Understand/Apply uncertain."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval.",
+  "manual_reviewed_all_questions": true,
+  "manual_reviewed_orders": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ]
+}

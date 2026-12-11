@@ -1,0 +1,56 @@
+{
+  "date_local": "2026-12-11",
+  "note": "Diagnostic/warmup observations preserved, not final low-effort ladder. Cancelled jobs are not completed papers.",
+  "experiments": [
+    {
+      "job_id": "6dd21d5c-53b7-47d6-b285-fc141acf0377",
+      "stage": "warmup_before_quota_wake",
+      "status": "SUCCEEDED",
+      "requested": 5,
+      "valid": 5,
+      "duration_s": 192.191,
+      "calls": 9,
+      "used_in_final_benchmark": false
+    },
+    {
+      "job_id": "b38121fc-cd16-4bc2-80bb-46fcc1045c58",
+      "stage": "v1_contract_and_quota_wake",
+      "status": "SUCCEEDED",
+      "requested": 5,
+      "valid": 5,
+      "duration_s": 97.311,
+      "calls": 6,
+      "used_in_final_benchmark": false
+    },
+    {
+      "job_id": "017fd59a-64ac-4554-ae7b-8d60f9c0d69c",
+      "stage": "v1_diagnostic_cancelled_due_truncation_and_classification_leak",
+      "status": "CANCELLED",
+      "requested": 10,
+      "valid": 6,
+      "duration_s": 523.124,
+      "calls": 27,
+      "used_in_final_benchmark": false
+    },
+    {
+      "job_id": "1622d63d-4dc5-406f-88c6-9a6b1768fc2b",
+      "stage": "v2_token_fit_prefix_salvage_category_guard",
+      "status": "SUCCEEDED",
+      "requested": 5,
+      "valid": 5,
+      "duration_s": 81.748,
+      "calls": 6,
+      "used_in_final_benchmark": false
+    },
+    {
+      "job_id": "3ebe3c2c-0184-4552-b8c8-cf0405badcfa",
+      "stage": "v2_diagnostic_cancelled_to_bound_gateway_reasoning",
+      "status": "CANCELLED",
+      "requested": 10,
+      "valid": 6,
+      "duration_s": 240.607,
+      "calls": 9,
+      "used_in_final_benchmark": false
+    }
+  ]
+}

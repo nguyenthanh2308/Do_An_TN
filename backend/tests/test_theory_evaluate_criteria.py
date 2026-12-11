@@ -114,3 +114,10 @@ def test_lexically_valid_critique_still_requires_independent_semantic_approval(v
     assert len(candidates) == 1, diagnostics
     accepted, _ = review_verdicts({"verdicts": verdicts}, candidates, [_slot()])
     assert len(accepted) == expected_count
+
+
+def test_theory_gioi_source_plan_requires_competing_arguments():
+    from test_generation_semantic_gate import chunk
+    planned=LLMGenerator().plan_source_focus([_slot()],[chunk(SOURCE)])
+    assert "Compare two plausible rival arguments" in planned[0]["learning_task"]
+    assert "not merely whether one listed condition is met" in planned[0]["learning_task"]

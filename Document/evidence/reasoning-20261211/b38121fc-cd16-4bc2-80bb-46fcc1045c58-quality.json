@@ -1,0 +1,46 @@
+{
+  "job_id": "b38121fc-cd16-4bc2-80bb-46fcc1045c58",
+  "status": "SUCCEEDED",
+  "requested": 5,
+  "stored_questions": 5,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 8,
+  "exact_quote_matches": 8,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 3,
+    "kha": 1,
+    "gioi": 1
+  },
+  "manual_observations": [
+    {
+      "question": 1,
+      "finding": "Remember answer directly supported; distractors mostly obvious."
+    },
+    {
+      "question": 2,
+      "finding": "Source supports independence and own object/method; classification explanation defensible but not advanced thinking."
+    },
+    {
+      "question": 3,
+      "finding": "Explicit complete-definition scope avoids accepting incomplete subsets; answer supported."
+    },
+    {
+      "question": 4,
+      "finding": "Applies autonomy rule without automatic invalidity/sanction. Government authority context could require exceptions not in packet; private third-party pressure would be less ambiguous."
+    },
+    {
+      "question": 5,
+      "finding": "Critiques missing concurrent condition under explicit complex-hypothesis criterion; sourced rule supports answer. Criterion concise, unlike warmup. First option longer than distractors; teacher should confirm Evaluate depth."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval.",
+  "manual_reviewed_all_questions": true
+}

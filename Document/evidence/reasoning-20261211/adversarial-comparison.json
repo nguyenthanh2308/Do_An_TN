@@ -1,0 +1,41 @@
+{
+  "date_local": "2026-12-11",
+  "sample_n": 7,
+  "labels": "Six technical review flags plus one direct-fact control; not faculty gold labels",
+  "baseline": {
+    "blind_accepted_slots": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "claim_accepted_slots": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "duration_s": 194.773
+  },
+  "counterexample_instruction": {
+    "blind_accepted_slots": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "claim_accepted_slots": [
+      1,
+      4,
+      5,
+      6,
+      7
+    ],
+    "duration_s": 171.28
+  },
+  "decision": "Not adopted: no additional flagged case rejected in this one paired-input trial; positive control passed both; stochastic outputs and labels not gold. No accuracy percentage claimed."
+}

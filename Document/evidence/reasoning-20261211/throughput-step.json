@@ -1,0 +1,14 @@
+{
+  "date_local": "2026-12-11",
+  "before": {
+    "APIVN_GENERATION_RPM_BUDGET": null,
+    "APIVN_GENERATION_TPM_BUDGET": null
+  },
+  "trial": {
+    "APIVN_GENERATION_RPM_BUDGET": 6,
+    "APIVN_GENERATION_TPM_BUDGET": 45000
+  },
+  "concurrency": 3,
+  "scope": "Local application budget only; no billing/provider/model/key changes; not verified account quota",
+  "reason": "Test15/20 after slow4RPM ladder, observe429 and failures"
+}

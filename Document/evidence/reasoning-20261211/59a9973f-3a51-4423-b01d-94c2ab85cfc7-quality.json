@@ -1,0 +1,46 @@
+{
+  "job_id": "59a9973f-3a51-4423-b01d-94c2ab85cfc7",
+  "status": "SUCCEEDED",
+  "requested": 5,
+  "stored_questions": 5,
+  "exam_status": "DRAFT",
+  "exam_owner_matches": true,
+  "exam_source_links_match_selection": true,
+  "mcq_four_distinct_options_one_correct": true,
+  "sources_total": 6,
+  "exact_quote_matches": 6,
+  "every_question_has_sources": true,
+  "source_documents_all_selected": true,
+  "source_owners_all_match": true,
+  "exact_stems_unique": true,
+  "ability_counts": {
+    "trung_binh": 3,
+    "kha": 1,
+    "gioi": 1
+  },
+  "manual_observations": [
+    {
+      "question": 1,
+      "finding": "Remember directly supported; distractors obvious/absolute."
+    },
+    {
+      "question": 2,
+      "finding": "Remember answer supported; close to earlier basic drafts."
+    },
+    {
+      "question": 3,
+      "finding": "Complete definition supported; incomplete alternatives correctly scoped."
+    },
+    {
+      "question": 4,
+      "finding": "Third-party imposition now explicit, supports autonomy application without automatic invalidity or sanction."
+    },
+    {
+      "question": 5,
+      "finding": "Challenges universal capacity claim, but dependence on lawful existence and definition of self-liability do not clearly establish further conditions for every type of offense. Source fragment lacks an explicit subject; Evaluate depth and sufficiency need teacher review."
+    }
+  ],
+  "academic_quality_approved": false,
+  "note": "Structural checks and exact sources do not prove academic correctness, Bloom or current legal validity; no teacher approval.",
+  "manual_reviewed_all_questions": true
+}

@@ -288,7 +288,9 @@ class LLMGenerator:
         defer_semantic_repair: bool = False,
         repair_feedback: Optional[List[Dict[str, Any]]] = None,
         repair_candidates: Optional[List[Dict[str, Any]]] = None,
+        defer_semantic_review: bool = False,
     ) -> BatchGenerationOutput:
+        self._defer_wave_review = defer_semantic_review
         self._defer_semantic_repair = defer_semantic_repair
         self._repair_feedback = sanitize_repair_feedback(repair_feedback, slots)
         self._repair_candidates = repair_candidates if isinstance(repair_candidates, list) else []
@@ -572,7 +574,9 @@ class LLMGenerator:
                         "Print all case premises; do not merely identify a quoted rule. "
                         "If neither operation is supported, omit the slot."),
                 "gioi": (
-                    "Critically evaluate a new argument or interpretation under an explicit sourced criterion. "
+                    "Compare two plausible rival arguments or interpretations, each using a sourced point but "
+                    "with different assumptions or limits. Critically evaluate both under an explicit sourced criterion; "
+                    "ask which joint assessment is justified, not merely whether one listed condition is met. "
                     "For MCQ offer four rival assessments or reasons, exactly one fully justified; for TRUE_FALSE "
                     "judge a new inference under that criterion. Require a substantive judgement about validity, "
                     "assumptions or limits, not a quoted benefit lookup. Do not force operational plans, numerical "
@@ -655,6 +659,10 @@ class LLMGenerator:
                     self.last_diagnostics.append({"code": "UNKNOWN_EVIDENCE_ID"})
                     continue
                 raw_question = {**raw_question, "sources": resolved_sources}
+            if (getattr(self, "_defer_wave_review", False) and isinstance(raw_question, dict)
+                    and isinstance(raw_question.get("stem"), str)):
+                from app.services.question_quality import normalize_fast_stem
+                raw_question = {**raw_question, "stem": normalize_fast_stem(raw_question["stem"])}
             try:
                 question = GeneratedQuestion.model_validate(raw_question)
             except ValidationError as exc:

@@ -6,6 +6,14 @@ Chọn nhiều học liệu được mô tả trong [bổ sung ngày 05/11](../s
 
 Theo cho phép rõ ràng của người dùng ngày 05/11/2026, đoạn kiến thức trần thuật trong “Gợi ý nghiên cứu” được xét làm nguồn. Ngoại lệ này không nhận câu hỏi, phương án MCQ, khóa đáp án hoặc câu trả lời/bài giải mẫu; không phải phê duyệt học thuật của giảng viên. Xem [quy tắc nguồn](question-contract.md#adapter-provider-hiện-hành--cập-nhật-23102026).
 
+## Chế độ tạo nhanh — cập nhật 11/12/2026
+
+Request tạo job có thêm `generation_mode`, nhận `STANDARD` (mặc định) hoặc `FAST`. Bỏ trường này giữ luồng theo ma trận tùy chỉnh. Với `FAST`, server chuẩn hóa phân bố thành `{"trung_binh":50,"kha":30,"gioi":20}` trước khi tính hash và lưu cấu hình. Câu mới giữ Remember/Understand, Apply/Analyze và 20% Giỏi (Evaluate với câu đóng, Create có thể dùng cho tự luận). Không đổi nhãn câu sai để cho qua.
+
+Ví dụ phần cấu hình FAST: `"generation_mode":"FAST", "ability_distribution":{"trung_binh":50,"kha":30,"gioi":20}`. Các trường nguồn, số câu, dạng câu và profile giữ hợp đồng cũ. Không thêm cột database hay trường nội bộ vào response công khai.
+
+Ở tuyến APIVN có bật kiểm chứng ngữ nghĩa, nhóm câu được sinh riêng rồi chấm chung trong mỗi wave. Blind review và claim review theo cấu hình hiện hành, exact evidence/owner và kiểm tra trùng vẫn chạy trước khi lưu. Packet chấm quá lớn được chia theo ngân sách hiện có. Số lượt gọi không cố định vì có retry, chia packet và sửa câu thiếu. Giữ DRAFT để giảng viên duyệt.
+
 ## Quy ước
 
 | Mục | Giá trị |

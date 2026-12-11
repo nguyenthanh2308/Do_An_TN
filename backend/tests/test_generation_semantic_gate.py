@@ -632,7 +632,7 @@ async def test_generation_prompts_allow_explicit_case_tradeoffs_without_fabricat
 def test_theory_learning_task_requires_new_argument_judgement_instead_of_operational_plans():
     _generator, _source, slots = evaluate_packet("THEORY")
     task = slots[0]["learning_task"].casefold()
-    assert "new argument or interpretation" in task
+    assert "rival arguments or interpretations" in task and "new argument" in task
     assert "rival assessments" in task and "sourced criterion" in task
     assert "at least two rule-compliant feasible alternatives" not in task
 

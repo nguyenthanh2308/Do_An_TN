@@ -12,6 +12,24 @@ from app.schemas.question import GeneratedQuestion
 # These lexical heuristics identify candidates for a separate semantic review.
 # They remain rejection reasons until that review positively verifies the item.
 # Structural, source-policy and Bloom failures must never be bypassed here.
+REASONING_CONTRACT = (
+    "Inference audit: a quoted benefit or positive association is not a necessary or sufficient condition. "
+    "Do not reverse an implication, infer a certain decrease from removing one contributing factor, or infer "
+    "legal invalidity, a sanction or loss of status from a prohibition or practical difficulty alone. "
+    "A premise needed to decide the answer must be in the case; a governing rule, threshold, exception or "
+    "definition must be in the cited evidence. Not yet punished does not mean no liability. "
+    "Unequal bargaining power or refusal of a conditional offer alone does not establish coercion; "
+    "a case about forced consent must print the act that defeats voluntary choice. "
+    "Do not turn a broad generic definition into the complete definition of a narrower category. "
+    "Avoid current-law or present-day claims when the source version is unknown. "
+    "For Bloom strip decorative names and settings: recognizing a printed conclusion is Remember/Understand. "
+    "Apply must actually use a learned rule on discriminating new facts; Analyze must derive a relation not "
+    "already stated in the case. Evaluate must critique a NEW argument under an explicit criterion, identify "
+    "its decisive assumption or limit, or weigh feasible alternatives with explicit trade-offs; selecting "
+    "the only permitted action is just Apply. Do not reuse the source example with renamed people."
+)
+
+
 LEXICAL_COVERAGE_ISSUES: frozenset[str] = frozenset({
     "LOW_EVIDENCE_STEM_COVERAGE",
     "LOW_EVIDENCE_ANSWER_COVERAGE",
@@ -88,10 +106,27 @@ _EDITORIAL_METADATA = re.compile(
     r"|\bkhóa\s*luận|luận\s*văn\b",
     re.IGNORECASE | re.DOTALL,
 )
+_CHAPTER_CONTENT_METADATA = re.compile(
+    r"\bchương\s+(?:\d+|[ivx]+)\b.{0,50}\b(?:đề\s+cập|giới\s+thiệu|trình\s+bày|bao\s+gồm)\b"
+    r".{0,70}\b(?:nội\s+dung|vấn\s+đề|chủ\s+đề)\b", re.IGNORECASE | re.DOTALL,
+)
+_CONTEXT_DEPENDENT_SOURCE = re.compile(
+    r"^\s*(?:(?:trong|với|từ)\s+(?:bối\s+cảnh|điều\s+kiện|tình\s+huống)\s+(?:ấy|này|đó)\b"
+    r"|(?:vai\s+trò|chức\s+năng|nhiệm\s+vụ|quyền\s+hạn|đặc\s+điểm|tính\s+chất|quan\s+điểm)\s+(?:này|ấy|đó)\b)",
+    re.IGNORECASE,
+)
 _QUESTION_LIKE_PROPOSITION = re.compile(
     r"\?|\b(?:tại\s+sao|vì\s+sao|như\s+thế\s+nào|bao\s+nhiêu|là\s+gì)\b",
     re.IGNORECASE,
 )
+
+
+def normalize_fast_stem(stem: str) -> str:
+    """Remove only a redundant source-intro clause; all content gates still follow."""
+    remainder = re.sub(r"^\s*Theo\s+(?:nội\s+dung\s+(?:đã\s+(?:học|nêu)|được\s+(?:trích\s+dẫn|đề\s+cập))|tài\s+liệu)\s*,\s*", "", stem, flags=re.IGNORECASE)
+    if remainder != stem and len(remainder.split()) >= 6 and "?" in remainder:
+        return remainder[:1].upper() + remainder[1:]
+    return stem
 
 
 def source_is_proposition(quote: str) -> bool:
@@ -113,7 +148,8 @@ def source_is_proposition(quote: str) -> bool:
 def source_is_complete_proposition(quote: str) -> bool:
     """Reject truncated lines and lesson outlines even if they contain a predicate word."""
     body = quote.strip()
-    if _QUESTION_LIKE_PROPOSITION.search(body) or _EDITORIAL_METADATA.search(body):
+    if (_QUESTION_LIKE_PROPOSITION.search(body) or _EDITORIAL_METADATA.search(body)
+            or _CHAPTER_CONTENT_METADATA.search(body)):
         return False
     clean = re.sub(r"^(?:[-+•*]\s*|\d+(?:\.\d+)*[.)]?\s*)+", "", body).strip()
     if clean and clean[0].islower():
@@ -144,7 +180,8 @@ def source_is_complete_proposition(quote: str) -> bool:
 
 def source_can_anchor_question(quote: str) -> bool:
     """Assign only substantial complete facts as primary evidence."""
-    return len(quote.strip()) >= 50 and source_is_complete_proposition(quote)
+    return (len(quote.strip()) >= 50 and source_is_complete_proposition(quote)
+            and not _CONTEXT_DEPENDENT_SOURCE.search(quote))
 
 
 
@@ -179,7 +216,8 @@ def meta_framing_issue(question: GeneratedQuestion) -> str | None:
 
 
 def source_metadata_issue(question: GeneratedQuestion) -> str | None:
-    if _DOCUMENT_METADATA_QUESTION.search(question.stem):
+    if (_DOCUMENT_METADATA_QUESTION.search(question.stem)
+            or _CHAPTER_CONTENT_METADATA.search(question.stem)):
         return "SOURCE_METADATA_QUESTION"
     return None
 
@@ -243,18 +281,30 @@ def bloom_operation_issue(question: GeneratedQuestion) -> str | None:
         # names the very legal category selected by the correct option. This
         # happened in real 15/20-question papers despite the semantic judge.
         answer_label = question.answer_text.split(",", 1)[0].strip().rstrip(".")
-        category = re.fullmatch(r"vi\s+phạm\s+(hành\s+chính|kỷ\s+luật|hình\s+sự|dân\s+sự)",
-                                answer_label, re.IGNORECASE)
+        category = re.fullmatch(
+            r"(?:vi\s+phạm|(?:(?:phải\s+)?chịu\s+)?trách\s+nhiệm(?:\s+pháp\s+lý)?)\s+"
+            r"(hành\s+chính|kỷ\s+luật|hình\s+sự|dân\s+sự)", answer_label, re.IGNORECASE)
+        # Capacity is a legitimate case premise, not the classification or sanction being asked for.
+        classification_stem = re.sub(
+            r"\bnăng\s+lực\s+trách\s+nhiệm\s+(?:hành\s+chính|kỷ\s+luật|hình\s+sự|dân\s+sự)\b",
+            "", question.stem, flags=re.IGNORECASE)
         if (category and (
-                (re.search(r"\bloại\s+vi\s+phạm\b", question.stem, re.IGNORECASE)
+                (re.search(r"\bloại\s+(?:vi\s+phạm|trách\s+nhiệm(?:\s+pháp\s+lý)?)\b", classification_stem, re.IGNORECASE)
                  and re.search(r"\b" + re.escape(category.group(1)) + r"\b",
-                               question.stem, re.IGNORECASE))
+                               classification_stem, re.IGNORECASE))
                 or (re.search(r"\b" + re.escape(category.group(0)) + r"\b",
-                              question.stem, re.IGNORECASE)
-                    and re.search(r"\b(?:loại\s+vi\s+phạm|(?:hành\s+vi|việc)\s+.{0,80}?(?:là\s+gì|"
+                              classification_stem, re.IGNORECASE)
+                    and re.search(r"\b(?:loại\s+(?:vi\s+phạm|trách\s+nhiệm(?:\s+pháp\s+lý)?)|(?:hành\s+vi|việc)\s+.{0,80}?(?:là\s+gì|"
                                   r"được\s+xác\s+định\s+là\s+gì)|thuộc\s+loại\s+nào)\b",
-                                  question.stem, re.IGNORECASE)))):
+                                  classification_stem, re.IGNORECASE)))):
             return "HIGH_BLOOM_ANSWER_RESTATES_STEM"
+        if category and re.search(r"\b(?:thuộc\s+loại\s+(?:vi\s+phạm\s+)?nào|loại\s+(?:vi\s+phạm|trách\s+nhiệm(?:\s+pháp\s+lý)?))\b",
+                                  classification_stem, re.IGNORECASE):
+            named_outcome = re.search(r"\b(?:bị|chịu)\s+(?:xử\s+phạt|xử\s+lý|trách\s+nhiệm)\s+"
+                                      + re.escape(category.group(1)) + r"\b", classification_stem, re.IGNORECASE)
+            if (named_outcome and not re.search(r"\bkhông(?:\s+phải)?\s*$",
+                                                classification_stem[:named_outcome.start()], re.IGNORECASE)):
+                return "HIGH_BLOOM_ANSWER_RESTATES_STEM"
         if re.search(r"liên\s+quan\s+(?:trực\s+tiếp\s+)?đến\s+(?:nội\s+dung|khái\s+niệm|"
                      r"vấn\s+đề)\s+nào\b", question.stem, re.IGNORECASE):
             return "SOURCE_RECALL_AS_HIGH_BLOOM"
@@ -318,6 +368,8 @@ def evidence_answer_issue(question: GeneratedQuestion) -> str | None:
 
 def evidence_coverage_issue(question: GeneratedQuestion) -> str | None:
     """Reject severe quote/question mismatch; lexical coverage is not entailment."""
+    if all(_CONTEXT_DEPENDENT_SOURCE.search(source.evidence_quote) for source in question.sources):
+        return "SOURCE_ONLY_TOPIC_OUTLINE"
     supporting = [source_is_complete_proposition(source.evidence_quote) for source in question.sources]
     if not any(supporting):
         return "SOURCE_ONLY_TOPIC_OUTLINE"
